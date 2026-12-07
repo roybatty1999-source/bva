@@ -37,6 +37,7 @@ interface PartitaRecord {
   palestraId?: string | null;
   palestra: string;
   allenatore: string;
+  dirigente: string;
   refertista: string;
   dae: string;
   addettoArbitro: string;
@@ -70,6 +71,7 @@ interface PayloadPartitaDb {
   palestra_id: string;
   palestra: string;
   allenatore: string | null;
+  dirigente: string | null;
   refertista: string | null;
   dae: string | null;
   addetto_arbitro: string | null;
@@ -92,6 +94,7 @@ interface InfoPopupPalestra {
 interface InfoPopupStaff {
   intestazioneGara: string;
   allenatore: string;
+  dirigente: string;
   refertista: string;
   dae: string;
   addettoArbitro: string;
@@ -596,6 +599,7 @@ export default function App() {
   const [palestraIdSelezionata, setPalestraIdSelezionata] = useState<string>('');
   const [testoRicercaPalestra, setTestoRicercaPalestra] = useState<string>('');
   const [allenatoreValore, setAllenatoreValore] = useState<string>('');
+  const [dirigenteValore, setDirigenteValore] = useState<string>('');
   const [refertistaValore, setRefertistaValore] = useState<string>('');
   const [daeValore, setDaeValore] = useState<string>('');
   const [addettoArbitroValore, setAddettoArbitroValore] = useState<string>('');
@@ -753,7 +757,7 @@ export default function App() {
     const { data, error } = await supabase
       .from('partite')
       .select(
-        'id, numero, evento, team_id, squadra, avversario, data, giorno, orario, casa, palestra_id, palestra, allenatore, refertista, dae, addetto_arbitro, arbitro, note'
+        'id, numero, evento, team_id, squadra, avversario, data, giorno, orario, casa, palestra_id, palestra, allenatore, dirigente, refertista, dae, addetto_arbitro, arbitro, note'
       );
 
     if (error) {
@@ -780,6 +784,7 @@ export default function App() {
         palestraId: riga.palestra_id ? String(riga.palestra_id) : null,
         palestra: String(riga.palestra ?? ''),
         allenatore: riga.allenatore ? String(riga.allenatore) : '',
+        dirigente: riga.dirigente ? String(riga.dirigente) : '',
         refertista: riga.refertista ? String(riga.refertista) : '',
         dae: riga.dae ? String(riga.dae) : '',
         addettoArbitro: riga.addetto_arbitro ? String(riga.addetto_arbitro) : '',
@@ -842,16 +847,21 @@ export default function App() {
       }
     });
     partite.forEach((p) => {
-      [p.allenatore, p.refertista, p.dae, p.addettoArbitro, p.arbitro].forEach(
-        (valoreCampo) => {
-          if (valoreCampo && valoreCampo.trim() !== '') {
-            const chiave = normalizzaTesto(valoreCampo);
-            if (!mappa.has(chiave)) {
-              mappa.set(chiave, valoreCampo.trim());
-            }
+      [
+        p.allenatore,
+        p.dirigente,
+        p.refertista,
+        p.dae,
+        p.addettoArbitro,
+        p.arbitro,
+      ].forEach((valoreCampo) => {
+        if (valoreCampo && valoreCampo.trim() !== '') {
+          const chiave = normalizzaTesto(valoreCampo);
+          if (!mappa.has(chiave)) {
+            mappa.set(chiave, valoreCampo.trim());
           }
         }
-      );
+      });
     });
     return Array.from(mappa.values())
       .sort((a, b) => a.localeCompare(b, 'it'))
@@ -927,6 +937,7 @@ export default function App() {
     setPopupStaff({
       intestazioneGara: descriviGaraBreve(partita),
       allenatore: partita.allenatore,
+      dirigente: partita.dirigente,
       refertista: partita.refertista,
       dae: partita.dae,
       addettoArbitro: partita.addettoArbitro,
@@ -1214,6 +1225,7 @@ export default function App() {
     setPalestraIdSelezionata('');
     setTestoRicercaPalestra('');
     setAllenatoreValore('');
+    setDirigenteValore('');
     setRefertistaValore('');
     setDaeValore('');
     setAddettoArbitroValore('');
@@ -1252,6 +1264,7 @@ export default function App() {
     setPalestraIdSelezionata(matchPalestra?.id ?? '');
     setTestoRicercaPalestra(matchPalestra?.name ?? partita.palestra);
     setAllenatoreValore(partita.allenatore);
+    setDirigenteValore(partita.dirigente);
     setRefertistaValore(partita.refertista);
     setDaeValore(partita.dae);
     setAddettoArbitroValore(partita.addettoArbitro);
@@ -1305,6 +1318,7 @@ export default function App() {
     const avversarioPulito = avversarioSelezionato.trim();
     const giornoCalcolato = calcolaGiornoSettimana(dataPulita) || giornoPartita.trim();
     const allenatorePulito = allenatoreValore.trim();
+    const dirigentePulito = dirigenteValore.trim();
     const refertistaPulito = refertistaValore.trim();
     const daePulito = daeValore.trim();
     const addettoArbitroPulito = addettoArbitroValore.trim();
@@ -1362,6 +1376,7 @@ export default function App() {
         palestra_id: palestraScelta.id,
         palestra: palestraScelta.name,
         allenatore: allenatorePulito !== '' ? allenatorePulito : null,
+        dirigente: dirigentePulito !== '' ? dirigentePulito : null,
         refertista: refertistaPulito !== '' ? refertistaPulito : null,
         dae: daePulito !== '' ? daePulito : null,
         addetto_arbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
@@ -2040,6 +2055,18 @@ export default function App() {
 
             <div className="md:col-span-2">
               <CampoRicercabile
+                idInput="selectDirigente"
+                etichetta="Dirigente"
+                placeholder="Cerca staff..."
+                testoRicerca={dirigenteValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setDirigenteValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setDirigenteValore(opzione.name)}
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <CampoRicercabile
                 idInput="selectRefertista"
                 etichetta="Refertista"
                 placeholder="Cerca staff..."
@@ -2062,7 +2089,7 @@ export default function App() {
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <CampoRicercabile
                 idInput="selectAddettoArbitro"
                 etichetta="Addetto Arbitro"
@@ -2074,7 +2101,7 @@ export default function App() {
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <CampoRicercabile
                 idInput="selectArbitro"
                 etichetta="Arbitro"
@@ -2837,6 +2864,12 @@ export default function App() {
                 <span className="font-semibold text-slate-600">Allenatore:</span>
                 <span className="text-right font-medium text-slate-900">
                   {popupStaff.allenatore || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Dirigente:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.dirigente || '—'}
                 </span>
               </div>
               <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
