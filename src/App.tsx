@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 
 type TipoCampoGara = 'Casa' | 'Trasferta' | 'N/A';
+type ModalitaFiltroPeriodo = 'mese' | 'settimana' | 'giorno';
 
 interface OpzioneEntita {
   id: string;
@@ -66,6 +67,17 @@ interface BozzaValidazione {
 interface InfoPopupPalestra {
   nomePalestra: string;
   dettaglio: PalestraDettaglio | null;
+}
+
+interface CampoRicercabileProps {
+  idInput: string;
+  etichetta: string;
+  placeholder: string;
+  testoRicerca: string;
+  opzioni: OpzioneEntita[];
+  obbligatorio?: boolean;
+  onCambioTesto: (nuovoTesto: string) => void;
+  onSelezionaOpzione: (opzione: OpzioneEntita) => void;
 }
 
 const GIORNI_SETTIMANA = [
@@ -145,6 +157,58 @@ function dataGgMmAaaaInIso(dataGgMmAaaa: string): string {
   const match = pulita.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!match) return '';
   return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+function ottieniDataOggiIso(): string {
+  const oggi = new Date();
+  const anno = String(oggi.getFullYear());
+  const mese = String(oggi.getMonth() + 1).padStart(2, '0');
+  const giorno = String(oggi.getDate()).padStart(2, '0');
+  return `${anno}-${mese}-${giorno}`;
+}
+
+function formattaDataLocaleIso(dataObj: Date): string {
+  const anno = String(dataObj.getFullYear());
+  const mese = String(dataObj.getMonth() + 1).padStart(2, '0');
+  const giorno = String(dataObj.getDate()).padStart(2, '0');
+  return `${anno}-${mese}-${giorno}`;
+}
+
+function calcolaIntervalloSettimanaIso(valoreSettimana: string): {
+  lunediIso: string;
+  domenicaIso: string;
+  etichetta: string;
+} | null {
+  const match = valoreSettimana.match(/^(\d{4})-W(\d{2})$/);
+  if (!match) return null;
+
+  const anno = Number(match[1]);
+  const numeroSettimana = Number(match[2]);
+  if (Number.isNaN(anno) || Number.isNaN(numeroSettimana)) return null;
+
+  // Il 4 gennaio appartiene sempre alla settimana ISO 1
+  const quattroGennaio = new Date(anno, 0, 4);
+  const giornoQuattroGennaio = quattroGennaio.getDay() || 7; // 1 = lunedi, 7 = domenica
+  const lunediSettimanaUno = new Date(anno, 0, 4 - (giornoQuattroGennaio - 1));
+
+  const lunediTarget = new Date(
+    lunediSettimanaUno.getFullYear(),
+    lunediSettimanaUno.getMonth(),
+    lunediSettimanaUno.getDate() + (numeroSettimana - 1) * 7
+  );
+  const domenicaTarget = new Date(
+    lunediTarget.getFullYear(),
+    lunediTarget.getMonth(),
+    lunediTarget.getDate() + 6
+  );
+
+  const lunediIso = formattaDataLocaleIso(lunediTarget);
+  const domenicaIso = formattaDataLocaleIso(domenicaTarget);
+  const etichetta = `${normalizzaDataGgMmAaaa(lunediIso)} – ${normalizzaDataGgMmAaaa(
+    domenicaIso
+  )}`;
+
+  return { lunediIso, domenicaIso, etichetta };
 }
 
 function calcolaGiornoSettimana(dataGgMmAaaa: string): string {
@@ -303,6 +367,116 @@ function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
   return { partiteCoinvolteIds, dettaglioPerPartita };
 }
 
+function CampoRicercabile({
+  idInput,
+  etichetta,
+  placeholder,
+  testoRicerca,
+  opzioni,
+  obbligatorio = false,
+  onCambioTesto,
+  onSelezionaOpzione,
+}: CampoRicercabileProps) {
+  const [aperto, setAperto] = useState<boolean>(false);
+  const contenitoreRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function gestisciClickEsterno(eventoMouse: MouseEvent) {
+      if (
+        contenitoreRef.current &&
+        !contenitoreRef.current.contains(eventoMouse.target as Node)
+      ) {
+        setAperto(false);
+      }
+    }
+    document.addEventListener('mousedown', gestisciClickEsterno);
+    return () => {
+      document.removeEventListener('mousedown', gestisciClickEsterno);
+    };
+  }, []);
+
+  const opzioniFiltrate = useMemo(() => {
+    const queryPulita = normalizzaTesto(testoRicerca);
+    if (queryPulita === '') return opzioni;
+    return opzioni.filter((opzioneItem) =>
+      normalizzaTesto(opzioneItem.name).includes(queryPulita)
+    );
+  }, [opzioni, testoRicerca]);
+
+  return (
+    <div ref={contenitoreRef} className="relative">
+      <label
+        htmlFor={idInput}
+        className="mb-1 block text-xs font-semibold text-slate-700"
+      >
+        {etichetta}
+      </label>
+      <div className="relative">
+        <input
+          id={idInput}
+          type="text"
+          autoComplete="off"
+          required={obbligatorio}
+          placeholder={placeholder}
+          value={testoRicerca}
+          onFocus={() => setAperto(true)}
+          onChange={(evento) => {
+            onCambioTesto(evento.target.value);
+            setAperto(true);
+          }}
+          className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 pr-7 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+        />
+        {testoRicerca !== '' && (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={`Svuota ${etichetta}`}
+            onClick={() => {
+              onCambioTesto('');
+              setAperto(true);
+            }}
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-1 text-[11px] font-bold text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      {aperto && (
+        <ul className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded border border-slate-300 bg-white py-1 text-xs shadow-lg">
+          {opzioniFiltrate.length === 0 ? (
+            <li className="px-2.5 py-1.5 text-slate-500">Nessun risultato trovato</li>
+          ) : (
+            opzioniFiltrate.map((opzioneItem) => {
+              const selezionata =
+                normalizzaTesto(opzioneItem.name) === normalizzaTesto(testoRicerca);
+              return (
+                <li key={opzioneItem.id}>
+                  <button
+                    type="button"
+                    onMouseDown={(evento) => {
+                      evento.preventDefault();
+                      onSelezionaOpzione(opzioneItem);
+                      setAperto(false);
+                    }}
+                    className={`w-full px-2.5 py-1.5 text-left hover:bg-blue-50 ${
+                      selezionata
+                        ? 'bg-blue-50/80 font-semibold text-blue-900'
+                        : 'text-slate-800'
+                    }`}
+                  >
+                    {opzioneItem.name}
+                  </button>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const [listaEventi, setListaEventi] = useState<string[]>([]);
   const [colonnaEventoDb, setColonnaEventoDb] = useState<string>('nome');
@@ -315,6 +489,9 @@ export default function App() {
   const [salvataggioInCorso, setSalvataggioInCorso] = useState<boolean>(false);
   const [erroreMessaggio, setErroreMessaggio] = useState<string>('');
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
+
+  // Toggle vista partite: solo date a venire (default) oppure intero calendario (incluse partite disputate)
+  const [mostraPartiteDisputate, setMostraPartiteDisputate] = useState<boolean>(false);
 
   // Popup indirizzo palestra dalla riga della tabella
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
@@ -344,20 +521,26 @@ export default function App() {
   const [nuovaPalestraProvincia, setNuovaPalestraProvincia] = useState<string>('');
   const [aggiuntaPalestraInCorso, setAggiuntaPalestraInCorso] = useState<boolean>(false);
 
-  // Stato del form Nuova Partita / Modifica Partita
+  // Stato del form Nuova Partita / Modifica Partita (con ricerca testuale rapida)
   const [idInModifica, setIdInModifica] = useState<string | null>(null);
   const [numeroPartita, setNumeroPartita] = useState<string>('');
   const [eventoSelezionato, setEventoSelezionato] = useState<string>('');
   const [teamIdSelezionato, setTeamIdSelezionato] = useState<string>('');
+  const [testoRicercaSquadra, setTestoRicercaSquadra] = useState<string>('');
   const [avversarioSelezionato, setAvversarioSelezionato] = useState<string>('');
   const [dataPartita, setDataPartita] = useState<string>('');
   const [giornoPartita, setGiornoPartita] = useState<string>('');
   const [orarioPartita, setOrarioPartita] = useState<string>('');
   const [casaTrasferta, setCasaTrasferta] = useState<TipoCampoGara>('N/A');
   const [palestraIdSelezionata, setPalestraIdSelezionata] = useState<string>('');
+  const [testoRicercaPalestra, setTestoRicercaPalestra] = useState<string>('');
 
   // Filtri vista
+  const [filtroNumero, setFiltroNumero] = useState<string>('');
+  const [modalitaPeriodo, setModalitaPeriodo] = useState<ModalitaFiltroPeriodo>('mese');
   const [filtroMese, setFiltroMese] = useState<string>('');
+  const [filtroSettimana, setFiltroSettimana] = useState<string>('');
+  const [filtroDataGiorno, setFiltroDataGiorno] = useState<string>('');
   const [filtroGiorno, setFiltroGiorno] = useState<string>('tutti');
   const [filtroEvento, setFiltroEvento] = useState<string>('tutti');
   const [filtroAvversario, setFiltroAvversario] = useState<string>('tutti');
@@ -507,10 +690,42 @@ export default function App() {
     void caricaPartite();
   }, []);
 
+  const opzioniEventiRicerca = useMemo<OpzioneEntita[]>(() => {
+    return listaEventi.map((nomeEvento) => ({
+      id: nomeEvento,
+      name: nomeEvento,
+    }));
+  }, [listaEventi]);
+
+  const opzioniAvversariRicerca = useMemo<OpzioneEntita[]>(() => {
+    return listaAvversari.map((nomeAvversario) => ({
+      id: nomeAvversario,
+      name: nomeAvversario,
+    }));
+  }, [listaAvversari]);
+
+  const opzioniPalestreRicerca = useMemo<OpzioneEntita[]>(() => {
+    return listaPalestre.map((palestraItem) => ({
+      id: palestraItem.id,
+      name: palestraItem.name,
+    }));
+  }, [listaPalestre]);
+
   const palestraCorrente = useMemo(() => {
-    if (!palestraIdSelezionata) return null;
-    return listaPalestre.find((item) => item.id === palestraIdSelezionata) ?? null;
-  }, [listaPalestre, palestraIdSelezionata]);
+    if (palestraIdSelezionata) {
+      const trovataPerId = listaPalestre.find(
+        (item) => item.id === palestraIdSelezionata
+      );
+      if (trovataPerId) return trovataPerId;
+    }
+    const nomePulito = normalizzaTesto(testoRicercaPalestra);
+    if (nomePulito !== '') {
+      return (
+        listaPalestre.find((item) => normalizzaTesto(item.name) === nomePulito) ?? null
+      );
+    }
+    return null;
+  }, [listaPalestre, palestraIdSelezionata, testoRicercaPalestra]);
 
   const mappaPalestrePerId = useMemo(() => {
     const mappa = new Map<string, PalestraDettaglio>();
@@ -618,6 +833,7 @@ export default function App() {
     await caricaSquadre();
     if (data?.id) {
       setTeamIdSelezionato(String(data.id));
+      setTestoRicercaSquadra(String(data.name ?? nomePulito));
     }
   }
 
@@ -744,6 +960,7 @@ export default function App() {
     await caricaPalestre();
     if (data?.id) {
       setPalestraIdSelezionata(String(data.id));
+      setTestoRicercaPalestra(String(data.name ?? nomePulito));
     }
   }
 
@@ -752,12 +969,14 @@ export default function App() {
     setNumeroPartita('');
     setEventoSelezionato('');
     setTeamIdSelezionato('');
+    setTestoRicercaSquadra('');
     setAvversarioSelezionato('');
     setDataPartita('');
     setGiornoPartita('');
     setOrarioPartita('');
     setCasaTrasferta('N/A');
     setPalestraIdSelezionata('');
+    setTestoRicercaPalestra('');
     setBozzaValidazione(null);
   }
 
@@ -773,6 +992,7 @@ export default function App() {
     const matchSquadraPerNome = listaSquadre.find(
       (item) => normalizzaTesto(item.name) === normalizzaTesto(partita.squadra)
     );
+    const squadraRisolta = matchSquadraPerId ?? matchSquadraPerNome;
 
     const matchPalestra = trovaDettaglioPalestra(partita.palestraId, partita.palestra);
     const dataFormattata = normalizzaDataGgMmAaaa(partita.data);
@@ -780,13 +1000,15 @@ export default function App() {
 
     setNumeroPartita(partita.numero);
     setEventoSelezionato(partita.evento);
-    setTeamIdSelezionato(matchSquadraPerId?.id ?? matchSquadraPerNome?.id ?? '');
+    setTeamIdSelezionato(squadraRisolta?.id ?? '');
+    setTestoRicercaSquadra(squadraRisolta?.name ?? partita.squadra);
     setAvversarioSelezionato(partita.avversario);
     setDataPartita(dataFormattata);
     setGiornoPartita(partita.giorno || calcolaGiornoSettimana(dataFormattata));
     setOrarioPartita(orarioFormattato);
     setCasaTrasferta(partita.casa);
     setPalestraIdSelezionata(matchPalestra?.id ?? '');
+    setTestoRicercaPalestra(matchPalestra?.name ?? partita.palestra);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -795,17 +1017,28 @@ export default function App() {
     setErroreMessaggio('');
     setAvvisoSuccesso('');
 
-    const squadraScelta = listaSquadre.find(
-      (squadraItem) => squadraItem.id === teamIdSelezionato
-    );
-    const palestraScelta = listaPalestre.find(
-      (palestraItem) => palestraItem.id === palestraIdSelezionata
-    );
+    const squadraScelta =
+      listaSquadre.find((item) => item.id === teamIdSelezionato) ??
+      listaSquadre.find(
+        (item) => normalizzaTesto(item.name) === normalizzaTesto(testoRicercaSquadra)
+      );
+
+    const palestraScelta =
+      listaPalestre.find((item) => item.id === palestraIdSelezionata) ??
+      listaPalestre.find(
+        (item) => normalizzaTesto(item.name) === normalizzaTesto(testoRicercaPalestra)
+      );
+
     const dataPulita = normalizzaDataGgMmAaaa(dataPartita);
     const orarioNuovoPulito = formattaOrario(orarioPartita);
 
-    if (!squadraScelta || !palestraScelta) {
-      setErroreMessaggio('Seleziona squadra e palestra.');
+    if (!squadraScelta) {
+      setErroreMessaggio('Seleziona una squadra valida dall’elenco.');
+      return;
+    }
+
+    if (!palestraScelta) {
+      setErroreMessaggio('Seleziona una palestra valida dall’elenco.');
       return;
     }
 
@@ -943,6 +1176,11 @@ export default function App() {
     setEsitoControllo(null);
   }
 
+  const intervalloSettimanaCorrente = useMemo(() => {
+    if (!filtroSettimana) return null;
+    return calcolaIntervalloSettimanaIso(filtroSettimana);
+  }, [filtroSettimana]);
+
   const opzioniEventiFiltro = useMemo(() => {
     const mappa = new Map<string, string>();
     listaEventi.forEach((ev) => {
@@ -993,15 +1231,53 @@ export default function App() {
   }, [listaPalestre, partite]);
 
   const partiteFiltrate = useMemo(() => {
+    const dataOggiIso = ottieniDataOggiIso();
+
     return partite.filter((item) => {
+      const dataPartitaIso = dataGgMmAaaaInIso(item.data);
+
+      // Di default mostra solo le partite con data odierna o futura
+      if (!mostraPartiteDisputate) {
+        if (!dataPartitaIso || dataPartitaIso < dataOggiIso) {
+          return false;
+        }
+      }
+
       if (mostraSoloConflitti && esitoControllo) {
         if (!esitoControllo.partiteCoinvolteIds.has(item.id)) {
           return false;
         }
       }
-      if (filtroMese && !dataGgMmAaaaInIso(item.data).startsWith(filtroMese)) {
-        return false;
+
+      if (filtroNumero.trim() !== '') {
+        const numeroCercato = normalizzaTesto(filtroNumero);
+        if (!normalizzaTesto(item.numero).includes(numeroCercato)) {
+          return false;
+        }
       }
+
+      if (modalitaPeriodo === 'mese' && filtroMese) {
+        if (!dataPartitaIso.startsWith(filtroMese)) {
+          return false;
+        }
+      }
+
+      if (modalitaPeriodo === 'settimana' && intervalloSettimanaCorrente) {
+        if (
+          !dataPartitaIso ||
+          dataPartitaIso < intervalloSettimanaCorrente.lunediIso ||
+          dataPartitaIso > intervalloSettimanaCorrente.domenicaIso
+        ) {
+          return false;
+        }
+      }
+
+      if (modalitaPeriodo === 'giorno' && filtroDataGiorno) {
+        if (dataPartitaIso !== filtroDataGiorno) {
+          return false;
+        }
+      }
+
       if (
         filtroGiorno !== 'tutti' &&
         normalizzaTesto(item.giorno) !== normalizzaTesto(filtroGiorno)
@@ -1043,9 +1319,14 @@ export default function App() {
     });
   }, [
     partite,
+    mostraPartiteDisputate,
     mostraSoloConflitti,
     esitoControllo,
+    filtroNumero,
+    modalitaPeriodo,
     filtroMese,
+    intervalloSettimanaCorrente,
+    filtroDataGiorno,
     filtroGiorno,
     filtroEvento,
     filtroAvversario,
@@ -1060,6 +1341,19 @@ export default function App() {
     return partite.filter((gara) => esitoControllo.partiteCoinvolteIds.has(gara.id));
   }, [esitoControllo, partite]);
 
+  const haFiltriAttivi =
+    filtroNumero.trim() !== '' ||
+    filtroMese !== '' ||
+    filtroSettimana !== '' ||
+    filtroDataGiorno !== '' ||
+    filtroGiorno !== 'tutti' ||
+    filtroEvento !== 'tutti' ||
+    filtroAvversario !== 'tutti' ||
+    filtroPalestra !== 'tutte' ||
+    filtroSquadra !== 'tutte' ||
+    filtroCampo !== 'tutti' ||
+    mostraSoloConflitti;
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
@@ -1070,18 +1364,34 @@ export default function App() {
               Calendario Bollate 2026/27 — Foglio Partite
             </h1>
             <p className="mt-0.5 text-xs text-slate-600">
-              Visualizzazione a griglia stile foglio di calcolo, filtri e controllo concomitanze
+              {mostraPartiteDisputate
+                ? 'Visualizzazione intero calendario (incluse partite disputate)'
+                : 'Visualizzazione gare a venire (da oggi in poi)'}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={eseguiControlloCalendario}
-            disabled={caricamento || partite.length === 0}
-            className="rounded border border-amber-700 bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 disabled:opacity-50"
-          >
-            Controlla calendario
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMostraPartiteDisputate((prev) => !prev)}
+              className={`rounded border px-4 py-2 text-xs font-semibold shadow-xs ${
+                mostraPartiteDisputate
+                  ? 'border-blue-700 bg-blue-600 text-white hover:bg-blue-700'
+                  : 'border-slate-400 bg-white text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              {mostraPartiteDisputate ? 'Solo partite a venire' : 'Partite disputate'}
+            </button>
+
+            <button
+              type="button"
+              onClick={eseguiControlloCalendario}
+              disabled={caricamento || partite.length === 0}
+              className="rounded border border-amber-700 bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 disabled:opacity-50"
+            >
+              Controlla calendario
+            </button>
+          </div>
         </header>
 
         {/* Messaggi di stato / errore */}
@@ -1226,74 +1536,53 @@ export default function App() {
               />
             </div>
 
-            {/* Menu a tendina Evento collegato alla tabella evento */}
+            {/* Campo ricercabile Evento */}
             <div className="md:col-span-2">
-              <label
-                htmlFor="selectEvento"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Evento
-              </label>
-              <select
-                id="selectEvento"
-                value={eventoSelezionato}
-                onChange={(evento) => setEventoSelezionato(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">Seleziona evento</option>
-                {listaEventi.map((eventoItem) => (
-                  <option key={eventoItem} value={eventoItem}>
-                    {eventoItem}
-                  </option>
-                ))}
-              </select>
+              <CampoRicercabile
+                idInput="selectEvento"
+                etichetta="Evento"
+                placeholder="Cerca evento..."
+                testoRicerca={eventoSelezionato}
+                opzioni={opzioniEventiRicerca}
+                onCambioTesto={(nuovoTesto) => setEventoSelezionato(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setEventoSelezionato(opzione.name)}
+              />
             </div>
 
-            {/* Menu a tendina Squadra collegato alla tabella teams */}
+            {/* Campo ricercabile Squadra */}
             <div className="md:col-span-2">
-              <label
-                htmlFor="selectSquadra"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Squadra *
-              </label>
-              <select
-                id="selectSquadra"
-                required
-                value={teamIdSelezionato}
-                onChange={(evento) => setTeamIdSelezionato(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">Seleziona squadra</option>
-                {listaSquadre.map((squadraItem) => (
-                  <option key={squadraItem.id} value={squadraItem.id}>
-                    {squadraItem.name}
-                  </option>
-                ))}
-              </select>
+              <CampoRicercabile
+                idInput="selectSquadra"
+                etichetta="Squadra *"
+                placeholder="Cerca squadra..."
+                obbligatorio
+                testoRicerca={testoRicercaSquadra}
+                opzioni={listaSquadre}
+                onCambioTesto={(nuovoTesto) => {
+                  setTestoRicercaSquadra(nuovoTesto);
+                  const corrispondenzaEsatta = listaSquadre.find(
+                    (item) => normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
+                  );
+                  setTeamIdSelezionato(corrispondenzaEsatta?.id ?? '');
+                }}
+                onSelezionaOpzione={(opzione) => {
+                  setTeamIdSelezionato(opzione.id);
+                  setTestoRicercaSquadra(opzione.name);
+                }}
+              />
             </div>
 
-            {/* Menu a tendina Avversario collegato alla tabella avversari */}
+            {/* Campo ricercabile Avversario */}
             <div className="md:col-span-2">
-              <label
-                htmlFor="selectAvversario"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Avversario
-              </label>
-              <select
-                id="selectAvversario"
-                value={avversarioSelezionato}
-                onChange={(evento) => setAvversarioSelezionato(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">Seleziona avversario</option>
-                {listaAvversari.map((avversarioItem) => (
-                  <option key={avversarioItem} value={avversarioItem}>
-                    {avversarioItem}
-                  </option>
-                ))}
-              </select>
+              <CampoRicercabile
+                idInput="selectAvversario"
+                etichetta="Avversario"
+                placeholder="Cerca avversario..."
+                testoRicerca={avversarioSelezionato}
+                opzioni={opzioniAvversariRicerca}
+                onCambioTesto={(nuovoTesto) => setAvversarioSelezionato(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setAvversarioSelezionato(opzione.name)}
+              />
             </div>
 
             {/* Campo Data in formato gg/mm/aaaa */}
@@ -1352,7 +1641,7 @@ export default function App() {
                 placeholder="hh:mm"
                 value={orarioPartita}
                 onChange={(evento) => gestisciCambioOrarioPartita(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
               />
             </div>
 
@@ -1377,28 +1666,27 @@ export default function App() {
               </select>
             </div>
 
-            {/* Menu a tendina Palestra collegato alla tabella palestre */}
+            {/* Campo ricercabile Palestra */}
             <div className="md:col-span-4">
-              <label
-                htmlFor="selectPalestra"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Palestra *
-              </label>
-              <select
-                id="selectPalestra"
-                required
-                value={palestraIdSelezionata}
-                onChange={(evento) => setPalestraIdSelezionata(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">Seleziona palestra</option>
-                {listaPalestre.map((palestraItem) => (
-                  <option key={palestraItem.id} value={palestraItem.id}>
-                    {palestraItem.name}
-                  </option>
-                ))}
-              </select>
+              <CampoRicercabile
+                idInput="selectPalestra"
+                etichetta="Palestra *"
+                placeholder="Cerca palestra..."
+                obbligatorio
+                testoRicerca={testoRicercaPalestra}
+                opzioni={opzioniPalestreRicerca}
+                onCambioTesto={(nuovoTesto) => {
+                  setTestoRicercaPalestra(nuovoTesto);
+                  const corrispondenzaEsatta = listaPalestre.find(
+                    (item) => normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
+                  );
+                  setPalestraIdSelezionata(corrispondenzaEsatta?.id ?? '');
+                }}
+                onSelezionaOpzione={(opzione) => {
+                  setPalestraIdSelezionata(opzione.id);
+                  setTestoRicercaPalestra(opzione.name);
+                }}
+              />
             </div>
 
             {/* Dati portati dietro automaticamente dalla palestra selezionata */}
@@ -1418,7 +1706,8 @@ export default function App() {
                   </div>
                 ) : (
                   <span className="text-slate-500">
-                    Seleziona una palestra per visualizzare indirizzo, comune e provincia.
+                    Digita e seleziona una palestra per visualizzare indirizzo, comune e
+                    provincia.
                   </span>
                 )}
               </div>
@@ -1621,16 +1910,75 @@ export default function App() {
             Filtra vista:
           </span>
 
+          {/* Ricerca per numero partita */}
           <input
-            type="month"
-            aria-label="Filtra per mese"
-            value={filtroMese}
-            onChange={(evento) => setFiltroMese(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+            type="text"
+            aria-label="Filtra per numero partita"
+            placeholder="N° partita..."
+            value={filtroNumero}
+            onChange={(evento) => setFiltroNumero(evento.target.value)}
+            className="w-28 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
           />
 
+          {/* Selettore modalità periodo: Mese / Settimana (lun-dom) / Giorno */}
+          <div className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1">
+            <select
+              aria-label="Tipo filtro periodo"
+              value={modalitaPeriodo}
+              onChange={(evento) => {
+                const nuovaModalita = evento.target.value as ModalitaFiltroPeriodo;
+                setModalitaPeriodo(nuovaModalita);
+                setFiltroMese('');
+                setFiltroSettimana('');
+                setFiltroDataGiorno('');
+              }}
+              className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none"
+            >
+              <option value="mese">Per mese</option>
+              <option value="settimana">Per settimana (lun–dom)</option>
+              <option value="giorno">Per giorno</option>
+            </select>
+
+            {modalitaPeriodo === 'mese' && (
+              <input
+                type="month"
+                aria-label="Filtra per mese"
+                value={filtroMese}
+                onChange={(evento) => setFiltroMese(evento.target.value)}
+                className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+            )}
+
+            {modalitaPeriodo === 'settimana' && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="week"
+                  aria-label="Filtra per settimana da lunedì a domenica"
+                  value={filtroSettimana}
+                  onChange={(evento) => setFiltroSettimana(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+                {intervalloSettimanaCorrente && (
+                  <span className="whitespace-nowrap text-[11px] font-medium text-slate-600">
+                    ({intervalloSettimanaCorrente.etichetta})
+                  </span>
+                )}
+              </div>
+            )}
+
+            {modalitaPeriodo === 'giorno' && (
+              <input
+                type="date"
+                aria-label="Filtra per data specifica"
+                value={filtroDataGiorno}
+                onChange={(evento) => setFiltroDataGiorno(evento.target.value)}
+                className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+            )}
+          </div>
+
           <select
-            aria-label="Filtra per giorno"
+            aria-label="Filtra per giorno della settimana"
             value={filtroGiorno}
             onChange={(evento) => setFiltroGiorno(evento.target.value)}
             className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
@@ -1713,18 +2061,14 @@ export default function App() {
             <option value="Trasferta">Trasferta</option>
           </select>
 
-          {(filtroMese ||
-            filtroGiorno !== 'tutti' ||
-            filtroEvento !== 'tutti' ||
-            filtroAvversario !== 'tutti' ||
-            filtroPalestra !== 'tutte' ||
-            filtroSquadra !== 'tutte' ||
-            filtroCampo !== 'tutti' ||
-            mostraSoloConflitti) && (
+          {haFiltriAttivi && (
             <button
               type="button"
               onClick={() => {
+                setFiltroNumero('');
                 setFiltroMese('');
+                setFiltroSettimana('');
+                setFiltroDataGiorno('');
                 setFiltroGiorno('tutti');
                 setFiltroEvento('tutti');
                 setFiltroAvversario('tutti');
@@ -1743,7 +2087,10 @@ export default function App() {
         {/* Tabella stile Foglio Excel */}
         <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
-            <span>Foglio 1 · Partite ({partiteFiltrate.length} righe)</span>
+            <span>
+              Foglio 1 · Partite ({partiteFiltrate.length} righe
+              {mostraPartiteDisputate ? ' · intero calendario' : ' · solo a venire'})
+            </span>
           </div>
 
           <div className="overflow-x-auto">
