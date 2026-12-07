@@ -30,6 +30,12 @@ interface PartitaRecord {
   casa: TipoCampoGara;
   palestraId?: string | null;
   palestra: string;
+  allenatore: string;
+  refertista: string;
+  dae: string;
+  addettoArbitro: string;
+  arbitro: string;
+  note: string;
 }
 
 interface SegnalazioneGara {
@@ -45,20 +51,28 @@ interface EsitoControlloCalendario {
   dettaglioPerPartita: Map<string, SegnalazioneGara[]>;
 }
 
+interface PayloadPartitaDb {
+  numero: string | null;
+  evento: string | null;
+  team_id: string;
+  squadra: string;
+  avversario: string | null;
+  data: string;
+  giorno: string | null;
+  orario: string;
+  casa: TipoCampoGara;
+  palestra_id: string;
+  palestra: string;
+  allenatore: string | null;
+  refertista: string | null;
+  dae: string | null;
+  addetto_arbitro: string | null;
+  arbitro: string | null;
+  note: string | null;
+}
+
 interface BozzaValidazione {
-  payload: {
-    numero: string | null;
-    evento: string | null;
-    team_id: string;
-    squadra: string;
-    avversario: string | null;
-    data: string;
-    giorno: string | null;
-    orario: string;
-    casa: TipoCampoGara;
-    palestra_id: string;
-    palestra: string;
-  };
+  payload: PayloadPartitaDb;
   palestraSelezionata: PalestraDettaglio | null;
   partiteDelGiorno: PartitaRecord[];
   segnalazioni: SegnalazioneGara[];
@@ -67,6 +81,20 @@ interface BozzaValidazione {
 interface InfoPopupPalestra {
   nomePalestra: string;
   dettaglio: PalestraDettaglio | null;
+}
+
+interface InfoPopupStaff {
+  intestazioneGara: string;
+  allenatore: string;
+  refertista: string;
+  dae: string;
+  addettoArbitro: string;
+  arbitro: string;
+}
+
+interface InfoPopupNote {
+  intestazioneGara: string;
+  note: string;
 }
 
 interface CampoRicercabileProps {
@@ -269,7 +297,16 @@ function badgeCampoClasse(campo: TipoCampoGara): string {
 }
 
 function estraiValoreSingoloCampo(riga: Record<string, unknown>): string {
-  const candidati = ['nome', 'name', 'avversario', 'evento', 'codice', 'id'];
+  const candidati = [
+    'nome',
+    'name',
+    'nominativo',
+    'staff',
+    'avversario',
+    'evento',
+    'codice',
+    'id',
+  ];
   for (let indice = 0; indice < candidati.length; indice += 1) {
     const chiave = candidati[indice];
     const valore = riga[chiave];
@@ -364,6 +401,13 @@ function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
   }
 
   return { partiteCoinvolteIds, dettaglioPerPartita };
+}
+
+function descriviGaraBreve(partita: PartitaRecord): string {
+  const prefissoNumero = partita.numero ? `#${partita.numero} · ` : '';
+  const dataOra = `${partita.data}${partita.orario ? ` ${formattaOrario(partita.orario)}` : ''}`;
+  const avversarioParte = partita.avversario ? ` vs ${partita.avversario}` : '';
+  return `${prefissoNumero}${partita.squadra}${avversarioParte} (${dataOra})`;
 }
 
 function CampoRicercabile({
@@ -481,6 +525,7 @@ export default function App() {
   const [colonnaEventoDb, setColonnaEventoDb] = useState<string>('nome');
   const [listaAvversari, setListaAvversari] = useState<string[]>([]);
   const [colonnaAvversarioDb, setColonnaAvversarioDb] = useState<string>('nome');
+  const [listaStaff, setListaStaff] = useState<string[]>([]);
   const [listaSquadre, setListaSquadre] = useState<OpzioneEntita[]>([]);
   const [listaPalestre, setListaPalestre] = useState<PalestraDettaglio[]>([]);
   const [partite, setPartite] = useState<PartitaRecord[]>([]);
@@ -491,6 +536,8 @@ export default function App() {
 
   const [mostraPartiteDisputate, setMostraPartiteDisputate] = useState<boolean>(false);
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
+  const [popupStaff, setPopupStaff] = useState<InfoPopupStaff | null>(null);
+  const [popupNote, setPopupNote] = useState<InfoPopupNote | null>(null);
 
   const [esitoControllo, setEsitoControllo] = useState<EsitoControlloCalendario | null>(
     null
@@ -524,6 +571,12 @@ export default function App() {
   const [casaTrasferta, setCasaTrasferta] = useState<TipoCampoGara>('N/A');
   const [palestraIdSelezionata, setPalestraIdSelezionata] = useState<string>('');
   const [testoRicercaPalestra, setTestoRicercaPalestra] = useState<string>('');
+  const [allenatoreValore, setAllenatoreValore] = useState<string>('');
+  const [refertistaValore, setRefertistaValore] = useState<string>('');
+  const [daeValore, setDaeValore] = useState<string>('');
+  const [addettoArbitroValore, setAddettoArbitroValore] = useState<string>('');
+  const [arbitroValore, setArbitroValore] = useState<string>('');
+  const [noteValore, setNoteValore] = useState<string>('');
 
   const inputCalendarioNascostoRef = useRef<HTMLInputElement | null>(null);
 
@@ -591,6 +644,28 @@ export default function App() {
     );
   }
 
+  async function caricaStaff() {
+    const { data, error } = await supabase.from('staff').select('*');
+
+    if (error) {
+      setErroreMessaggio(`Errore caricamento staff: ${error.message}`);
+      return;
+    }
+
+    const righe = (data ?? []) as Record<string, unknown>[];
+    const valoriUnici = new Map<string, string>();
+    righe.forEach((riga) => {
+      const valore = estraiValoreSingoloCampo(riga);
+      if (valore !== '') {
+        valoriUnici.set(normalizzaTesto(valore), valore);
+      }
+    });
+
+    setListaStaff(
+      Array.from(valoriUnici.values()).sort((a, b) => a.localeCompare(b, 'it'))
+    );
+  }
+
   async function caricaSquadre() {
     const { data, error } = await supabase
       .from('teams')
@@ -634,7 +709,7 @@ export default function App() {
     const { data, error } = await supabase
       .from('partite')
       .select(
-        'id, numero, evento, team_id, squadra, avversario, data, giorno, orario, casa, palestra_id, palestra'
+        'id, numero, evento, team_id, squadra, avversario, data, giorno, orario, casa, palestra_id, palestra, allenatore, refertista, dae, addetto_arbitro, arbitro, note'
       );
 
     if (error) {
@@ -660,6 +735,12 @@ export default function App() {
         casa: normalizzaCampoGara(riga.casa),
         palestraId: riga.palestra_id ? String(riga.palestra_id) : null,
         palestra: String(riga.palestra ?? ''),
+        allenatore: riga.allenatore ? String(riga.allenatore) : '',
+        refertista: riga.refertista ? String(riga.refertista) : '',
+        dae: riga.dae ? String(riga.dae) : '',
+        addettoArbitro: riga.addetto_arbitro ? String(riga.addetto_arbitro) : '',
+        arbitro: riga.arbitro ? String(riga.arbitro) : '',
+        note: riga.note ? String(riga.note) : '',
       };
     });
 
@@ -676,6 +757,7 @@ export default function App() {
   useEffect(() => {
     void caricaEventi();
     void caricaAvversari();
+    void caricaStaff();
     void caricaSquadre();
     void caricaPalestre();
     void caricaPartite();
@@ -694,6 +776,33 @@ export default function App() {
       name: nomeAvversario,
     }));
   }, [listaAvversari]);
+
+  const opzioniStaffRicerca = useMemo<OpzioneEntita[]>(() => {
+    const mappa = new Map<string, string>();
+    listaStaff.forEach((persona) => {
+      if (persona.trim() !== '') {
+        mappa.set(normalizzaTesto(persona), persona.trim());
+      }
+    });
+    partite.forEach((p) => {
+      [p.allenatore, p.refertista, p.dae, p.addettoArbitro, p.arbitro].forEach(
+        (valoreCampo) => {
+          if (valoreCampo && valoreCampo.trim() !== '') {
+            const chiave = normalizzaTesto(valoreCampo);
+            if (!mappa.has(chiave)) {
+              mappa.set(chiave, valoreCampo.trim());
+            }
+          }
+        }
+      );
+    });
+    return Array.from(mappa.values())
+      .sort((a, b) => a.localeCompare(b, 'it'))
+      .map((persona) => ({
+        id: persona,
+        name: persona,
+      }));
+  }, [listaStaff, partite]);
 
   const opzioniPalestreRicerca = useMemo<OpzioneEntita[]>(() => {
     return listaPalestre.map((palestraItem) => ({
@@ -754,6 +863,24 @@ export default function App() {
     setPopupPalestra({
       nomePalestra: dettaglio?.name || partita.palestra || 'Palestra',
       dettaglio,
+    });
+  }
+
+  function apriPopupStaff(partita: PartitaRecord) {
+    setPopupStaff({
+      intestazioneGara: descriviGaraBreve(partita),
+      allenatore: partita.allenatore,
+      refertista: partita.refertista,
+      dae: partita.dae,
+      addettoArbitro: partita.addettoArbitro,
+      arbitro: partita.arbitro,
+    });
+  }
+
+  function apriPopupNote(partita: PartitaRecord) {
+    setPopupNote({
+      intestazioneGara: descriviGaraBreve(partita),
+      note: partita.note,
     });
   }
 
@@ -989,6 +1116,12 @@ export default function App() {
     setCasaTrasferta('N/A');
     setPalestraIdSelezionata('');
     setTestoRicercaPalestra('');
+    setAllenatoreValore('');
+    setRefertistaValore('');
+    setDaeValore('');
+    setAddettoArbitroValore('');
+    setArbitroValore('');
+    setNoteValore('');
     setBozzaValidazione(null);
   }
 
@@ -1021,6 +1154,12 @@ export default function App() {
     setCasaTrasferta(partita.casa);
     setPalestraIdSelezionata(matchPalestra?.id ?? '');
     setTestoRicercaPalestra(matchPalestra?.name ?? partita.palestra);
+    setAllenatoreValore(partita.allenatore);
+    setRefertistaValore(partita.refertista);
+    setDaeValore(partita.dae);
+    setAddettoArbitroValore(partita.addettoArbitro);
+    setArbitroValore(partita.arbitro);
+    setNoteValore(partita.note);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1068,6 +1207,13 @@ export default function App() {
     const eventoPulito = eventoSelezionato.trim();
     const avversarioPulito = avversarioSelezionato.trim();
     const giornoCalcolato = calcolaGiornoSettimana(dataPulita) || giornoPartita.trim();
+    const allenatorePulito = allenatoreValore.trim();
+    const refertistaPulito = refertistaValore.trim();
+    const daePulito = daeValore.trim();
+    const addettoArbitroPulito = addettoArbitroValore.trim();
+    const arbitroPulito = arbitroValore.trim();
+    const notePulito = noteValore.trim();
+
     const altrePartite = partite.filter((item) => item.id !== idInModifica);
     const partiteDelGiorno = altrePartite
       .filter((item) => normalizzaDataGgMmAaaa(item.data) === dataPulita)
@@ -1118,6 +1264,12 @@ export default function App() {
         casa: casaTrasferta,
         palestra_id: palestraScelta.id,
         palestra: palestraScelta.name,
+        allenatore: allenatorePulito !== '' ? allenatorePulito : null,
+        refertista: refertistaPulito !== '' ? refertistaPulito : null,
+        dae: daePulito !== '' ? daePulito : null,
+        addetto_arbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
+        arbitro: arbitroPulito !== '' ? arbitroPulito : null,
+        note: notePulito !== '' ? notePulito : null,
       },
       palestraSelezionata: palestraScelta,
       partiteDelGiorno,
@@ -1588,7 +1740,6 @@ export default function App() {
               />
             </div>
 
-            {/* Campo Data (gg/mm/aaaa) con selettore calendario associato */}
             <div className="md:col-span-2">
               <label
                 htmlFor="inputData"
@@ -1741,6 +1892,85 @@ export default function App() {
                   </span>
                 )}
               </div>
+            </div>
+
+            {/* Campi Staff (da tabella Staff) */}
+            <div className="md:col-span-2">
+              <CampoRicercabile
+                idInput="selectAllenatore"
+                etichetta="Allenatore"
+                placeholder="Cerca staff..."
+                testoRicerca={allenatoreValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setAllenatoreValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setAllenatoreValore(opzione.name)}
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <CampoRicercabile
+                idInput="selectRefertista"
+                etichetta="Refertista"
+                placeholder="Cerca staff..."
+                testoRicerca={refertistaValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setRefertistaValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setRefertistaValore(opzione.name)}
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <CampoRicercabile
+                idInput="selectDae"
+                etichetta="DAE"
+                placeholder="Cerca staff..."
+                testoRicerca={daeValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setDaeValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setDaeValore(opzione.name)}
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <CampoRicercabile
+                idInput="selectAddettoArbitro"
+                etichetta="Addetto Arbitro"
+                placeholder="Cerca staff..."
+                testoRicerca={addettoArbitroValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setAddettoArbitroValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setAddettoArbitroValore(opzione.name)}
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <CampoRicercabile
+                idInput="selectArbitro"
+                etichetta="Arbitro"
+                placeholder="Cerca staff..."
+                testoRicerca={arbitroValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setArbitroValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) => setArbitroValore(opzione.name)}
+              />
+            </div>
+
+            {/* Campo Note alfanumerico */}
+            <div className="md:col-span-12">
+              <label
+                htmlFor="inputNotePartita"
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Note
+              </label>
+              <input
+                id="inputNotePartita"
+                type="text"
+                placeholder="Annotazioni gara, ritardi, comunicazioni..."
+                value={noteValore}
+                onChange={(evento) => setNoteValore(evento.target.value)}
+                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
             </div>
 
             <div className="md:col-span-12">
@@ -2234,6 +2464,20 @@ export default function App() {
                             </button>
                             <button
                               type="button"
+                              onClick={() => apriPopupStaff(partita)}
+                              className="rounded border border-indigo-300 bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100"
+                            >
+                              Staff
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => apriPopupNote(partita)}
+                              className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-200"
+                            >
+                              Note
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => avviaModificaPartita(partita)}
                               className="rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
                             >
@@ -2258,6 +2502,7 @@ export default function App() {
         </section>
       </div>
 
+      {/* Popup indirizzo palestra */}
       {popupPalestra && (
         <div
           role="dialog"
@@ -2319,6 +2564,126 @@ export default function App() {
         </div>
       )}
 
+      {/* Popup Staff */}
+      {popupStaff && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupStaff"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupStaff"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Staff partita
+                </h3>
+                <p className="text-xs text-slate-500">{popupStaff.intestazioneGara}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupStaff(null)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs text-slate-800">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Allenatore:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.allenatore || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Refertista:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.refertista || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">DAE:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.dae || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Addetto Arbitro:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.addettoArbitro || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="font-semibold text-slate-600">Arbitro:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.arbitro || '—'}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => setPopupStaff(null)}
+                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup Note */}
+      {popupNote && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupNote"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupNote"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Note partita
+                </h3>
+                <p className="text-xs text-slate-500">{popupNote.intestazioneGara}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupNote(null)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs whitespace-pre-wrap text-slate-800">
+              {popupNote.note || 'Nessuna nota inserita per questa partita.'}
+            </div>
+
+            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => setPopupNote(null)}
+                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup di verifica pre-validazione */}
       {bozzaValidazione && (
         <div
           role="dialog"
