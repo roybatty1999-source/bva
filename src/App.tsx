@@ -111,13 +111,6 @@ function normalizzaCampoGara(valore: unknown): TipoCampoGara {
   return 'N/A';
 }
 
-function formattaMascheraData(valoreInput: string): string {
-  const soloCifre = valoreInput.replace(/\D/g, '').slice(0, 8);
-  if (soloCifre.length <= 2) return soloCifre;
-  if (soloCifre.length <= 4) return `${soloCifre.slice(0, 2)}/${soloCifre.slice(2)}`;
-  return `${soloCifre.slice(0, 2)}/${soloCifre.slice(2, 4)}/${soloCifre.slice(4)}`;
-}
-
 function normalizzaDataGgMmAaaa(valore: unknown): string {
   if (!valore) return '';
   const testo = String(valore).trim();
@@ -186,9 +179,8 @@ function calcolaIntervalloSettimanaIso(valoreSettimana: string): {
   const numeroSettimana = Number(match[2]);
   if (Number.isNaN(anno) || Number.isNaN(numeroSettimana)) return null;
 
-  // Il 4 gennaio appartiene sempre alla settimana ISO 1
   const quattroGennaio = new Date(anno, 0, 4);
-  const giornoQuattroGennaio = quattroGennaio.getDay() || 7; // 1 = lunedi, 7 = domenica
+  const giornoQuattroGennaio = quattroGennaio.getDay() || 7;
   const lunediSettimanaUno = new Date(anno, 0, 4 - (giornoQuattroGennaio - 1));
 
   const lunediTarget = new Date(
@@ -521,14 +513,14 @@ export default function App() {
   const [nuovaPalestraProvincia, setNuovaPalestraProvincia] = useState<string>('');
   const [aggiuntaPalestraInCorso, setAggiuntaPalestraInCorso] = useState<boolean>(false);
 
-  // Stato del form Nuova Partita / Modifica Partita (con ricerca testuale rapida)
+  // Stato del form Nuova Partita / Modifica Partita (con ricerca testuale rapida e date picker)
   const [idInModifica, setIdInModifica] = useState<string | null>(null);
   const [numeroPartita, setNumeroPartita] = useState<string>('');
   const [eventoSelezionato, setEventoSelezionato] = useState<string>('');
   const [teamIdSelezionato, setTeamIdSelezionato] = useState<string>('');
   const [testoRicercaSquadra, setTestoRicercaSquadra] = useState<string>('');
   const [avversarioSelezionato, setAvversarioSelezionato] = useState<string>('');
-  const [dataPartita, setDataPartita] = useState<string>('');
+  const [dataPartitaIso, setDataPartitaIso] = useState<string>('');
   const [giornoPartita, setGiornoPartita] = useState<string>('');
   const [orarioPartita, setOrarioPartita] = useState<string>('');
   const [casaTrasferta, setCasaTrasferta] = useState<TipoCampoGara>('N/A');
@@ -766,10 +758,10 @@ export default function App() {
     });
   }
 
-  function gestisciCambioDataPartita(valoreInput: string) {
-    const maschera = formattaMascheraData(valoreInput);
-    setDataPartita(maschera);
-    setGiornoPartita(calcolaGiornoSettimana(maschera));
+  function gestisciCambioDataCalendario(valoreIso: string) {
+    setDataPartitaIso(valoreIso);
+    const dataGgMmAaaa = normalizzaDataGgMmAaaa(valoreIso);
+    setGiornoPartita(calcolaGiornoSettimana(dataGgMmAaaa));
   }
 
   function gestisciCambioOrarioPartita(valoreInput: string) {
@@ -971,7 +963,7 @@ export default function App() {
     setTeamIdSelezionato('');
     setTestoRicercaSquadra('');
     setAvversarioSelezionato('');
-    setDataPartita('');
+    setDataPartitaIso('');
     setGiornoPartita('');
     setOrarioPartita('');
     setCasaTrasferta('N/A');
@@ -996,6 +988,7 @@ export default function App() {
 
     const matchPalestra = trovaDettaglioPalestra(partita.palestraId, partita.palestra);
     const dataFormattata = normalizzaDataGgMmAaaa(partita.data);
+    const dataIso = dataGgMmAaaaInIso(dataFormattata);
     const orarioFormattato = formattaOrario(partita.orario);
 
     setNumeroPartita(partita.numero);
@@ -1003,7 +996,7 @@ export default function App() {
     setTeamIdSelezionato(squadraRisolta?.id ?? '');
     setTestoRicercaSquadra(squadraRisolta?.name ?? partita.squadra);
     setAvversarioSelezionato(partita.avversario);
-    setDataPartita(dataFormattata);
+    setDataPartitaIso(dataIso);
     setGiornoPartita(partita.giorno || calcolaGiornoSettimana(dataFormattata));
     setOrarioPartita(orarioFormattato);
     setCasaTrasferta(partita.casa);
@@ -1029,7 +1022,7 @@ export default function App() {
         (item) => normalizzaTesto(item.name) === normalizzaTesto(testoRicercaPalestra)
       );
 
-    const dataPulita = normalizzaDataGgMmAaaa(dataPartita);
+    const dataPulita = normalizzaDataGgMmAaaa(dataPartitaIso);
     const orarioNuovoPulito = formattaOrario(orarioPartita);
 
     if (!squadraScelta) {
@@ -1042,8 +1035,8 @@ export default function App() {
       return;
     }
 
-    if (!dataGgMmAaaaValida(dataPulita)) {
-      setErroreMessaggio('Inserisci una data valida nel formato gg/mm/aaaa.');
+    if (!dataPartitaIso || !dataGgMmAaaaValida(dataPulita)) {
+      setErroreMessaggio('Seleziona una data valida dal calendario.');
       return;
     }
 
@@ -1234,11 +1227,10 @@ export default function App() {
     const dataOggiIso = ottieniDataOggiIso();
 
     return partite.filter((item) => {
-      const dataPartitaIso = dataGgMmAaaaInIso(item.data);
+      const dataPartitaIsoItem = dataGgMmAaaaInIso(item.data);
 
-      // Di default mostra solo le partite con data odierna o futura
       if (!mostraPartiteDisputate) {
-        if (!dataPartitaIso || dataPartitaIso < dataOggiIso) {
+        if (!dataPartitaIsoItem || dataPartitaIsoItem < dataOggiIso) {
           return false;
         }
       }
@@ -1257,23 +1249,23 @@ export default function App() {
       }
 
       if (modalitaPeriodo === 'mese' && filtroMese) {
-        if (!dataPartitaIso.startsWith(filtroMese)) {
+        if (!dataPartitaIsoItem.startsWith(filtroMese)) {
           return false;
         }
       }
 
       if (modalitaPeriodo === 'settimana' && intervalloSettimanaCorrente) {
         if (
-          !dataPartitaIso ||
-          dataPartitaIso < intervalloSettimanaCorrente.lunediIso ||
-          dataPartitaIso > intervalloSettimanaCorrente.domenicaIso
+          !dataPartitaIsoItem ||
+          dataPartitaIsoItem < intervalloSettimanaCorrente.lunediIso ||
+          dataPartitaIsoItem > intervalloSettimanaCorrente.domenicaIso
         ) {
           return false;
         }
       }
 
       if (modalitaPeriodo === 'giorno' && filtroDataGiorno) {
-        if (dataPartitaIso !== filtroDataGiorno) {
+        if (dataPartitaIsoItem !== filtroDataGiorno) {
           return false;
         }
       }
@@ -1585,23 +1577,20 @@ export default function App() {
               />
             </div>
 
-            {/* Campo Data in formato gg/mm/aaaa */}
+            {/* Campo Data con calendario nativo */}
             <div className="md:col-span-2">
               <label
                 htmlFor="inputData"
                 className="mb-1 block text-xs font-semibold text-slate-700"
               >
-                Data (gg/mm/aaaa) *
+                Data *
               </label>
               <input
                 id="inputData"
-                type="text"
-                inputMode="numeric"
-                maxLength={10}
+                type="date"
                 required
-                placeholder="gg/mm/aaaa"
-                value={dataPartita}
-                onChange={(evento) => gestisciCambioDataPartita(evento.target.value)}
+                value={dataPartitaIso}
+                onChange={(evento) => gestisciCambioDataCalendario(evento.target.value)}
                 className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
               />
             </div>
