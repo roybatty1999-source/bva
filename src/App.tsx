@@ -46,7 +46,7 @@ interface PartitaRecord {
 }
 
 interface SegnalazioneGara {
-  tipo: 'stessaSquadraGiorno' | 'stessaPalestraOrario';
+  tipo: 'stessaSquadraGiorno' | 'stessaPalestraOrario' | 'stessoStaffGiorno';
   titolo: string;
   dettaglio: string;
 }
@@ -375,6 +375,82 @@ function stessaPalestraConfronto(
   return nomeA !== '' && nomeA === nomeB;
 }
 
+function estraiAssegnazioniStaff(gara: {
+  allenatore: string;
+  dirigente: string;
+  refertista: string;
+  dae: string;
+  addettoArbitro: string;
+  arbitro: string;
+}): { ruolo: string; persona: string; chiave: string }[] {
+  const ruoli: { ruolo: string; valore: string }[] = [
+    { ruolo: 'Allenatore', valore: gara.allenatore },
+    { ruolo: 'Dirigente', valore: gara.dirigente },
+    { ruolo: 'Refertista', valore: gara.refertista },
+    { ruolo: 'DAE', valore: gara.dae },
+    { ruolo: 'Addetto Arbitro', valore: gara.addettoArbitro },
+    { ruolo: 'Arbitro', valore: gara.arbitro },
+  ];
+
+  const risultato: { ruolo: string; persona: string; chiave: string }[] = [];
+  ruoli.forEach((item) => {
+    const personaPulita = item.valore.trim();
+    if (personaPulita !== '') {
+      risultato.push({
+        ruolo: item.ruolo,
+        persona: personaPulita,
+        chiave: normalizzaTesto(personaPulita),
+      });
+    }
+  });
+  return risultato;
+}
+
+function trovaConflittiStaffGiorno(
+  staffGara: {
+    allenatore: string;
+    dirigente: string;
+    refertista: string;
+    dae: string;
+    addettoArbitro: string;
+    arbitro: string;
+  },
+  altrePartiteGiorno: PartitaRecord[],
+  dataGiorno: string
+): SegnalazioneGara[] {
+  const assegnazioniA = estraiAssegnazioniStaff(staffGara);
+  if (assegnazioniA.length === 0) return [];
+
+  const segnalazioni: SegnalazioneGara[] = [];
+  const giaSegnalate = new Set<string>();
+
+  assegnazioniA.forEach((assegnazioneA) => {
+    altrePartiteGiorno.forEach((garaB) => {
+      const assegnazioniB = estraiAssegnazioniStaff(garaB);
+      assegnazioniB.forEach((assegnazioneB) => {
+        if (assegnazioneA.chiave === assegnazioneB.chiave) {
+          const chiaveUnica = `${assegnazioneA.chiave}|${assegnazioneA.ruolo}|${garaB.id}|${assegnazioneB.ruolo}`;
+          if (giaSegnalate.has(chiaveUnica)) return;
+          giaSegnalate.add(chiaveUnica);
+
+          const orarioB = formattaOrario(garaB.orario);
+          const orarioTesto = orarioB ? ` alle ${orarioB}` : '';
+          const palestraTesto = garaB.palestra ? ` presso ${garaB.palestra}` : '';
+          const squadraTesto = garaB.squadra ? ` (${garaB.squadra})` : '';
+
+          segnalazioni.push({
+            tipo: 'stessoStaffGiorno',
+            titolo: 'Stesso membro dello staff nello stesso giorno',
+            dettaglio: `${assegnazioneA.persona} (${assegnazioneA.ruolo}) è impegnato anche come ${assegnazioneB.ruolo} il ${dataGiorno}${orarioTesto}${squadraTesto}${palestraTesto}.`,
+          });
+        }
+      });
+    });
+  });
+
+  return segnalazioni;
+}
+
 function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
   partiteCoinvolteIds: Set<string>;
   dettaglioPerPartita: Map<string, SegnalazioneGara[]>;
@@ -386,12 +462,14 @@ function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
     const garaA = elencoPartite[indiceA];
     const segnalazioniA: SegnalazioneGara[] = [];
     const orarioPulitoA = formattaOrario(garaA.orario);
+    const altreGareGiorno: PartitaRecord[] = [];
 
     for (let indiceB = 0; indiceB < elencoPartite.length; indiceB += 1) {
       if (indiceA === indiceB) continue;
       const garaB = elencoPartite[indiceB];
       if (!garaA.data || !garaB.data || garaA.data !== garaB.data) continue;
 
+      altreGareGiorno.push(garaB);
       const orarioPulitoB = formattaOrario(garaB.orario);
 
       if (stessaSquadraConfronto(garaA, garaB)) {
@@ -410,6 +488,15 @@ function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
         });
       }
     }
+
+    const segnalazioniStaff = trovaConflittiStaffGiorno(
+      garaA,
+      altreGareGiorno,
+      garaA.data
+    );
+    segnalazioniStaff.forEach((segStaff) => {
+      segnalazioniA.push(segStaff);
+    });
 
     if (segnalazioniA.length > 0) {
       partiteCoinvolteIds.add(garaA.id);
@@ -1466,6 +1553,22 @@ export default function App() {
       }
     });
 
+    const segnalazioniStaff = trovaConflittiStaffGiorno(
+      {
+        allenatore: allenatorePulito,
+        dirigente: dirigentePulito,
+        refertista: refertistaPulito,
+        dae: daePulito,
+        addettoArbitro: addettoArbitroPulito,
+        arbitro: arbitroPulito,
+      },
+      partiteDelGiorno,
+      dataPulita
+    );
+    segnalazioniStaff.forEach((segStaff) => {
+      segnalazioni.push(segStaff);
+    });
+
     setBozzaValidazione({
       payload: {
         numero: numeroPulito !== '' ? numeroPulito : null,
@@ -1864,8 +1967,9 @@ export default function App() {
 
             {righeRiepilogoAudit.length === 0 ? (
               <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                Nessuna concomitanza di squadra nello stesso giorno o sovrapposizione di
-                palestra nello stesso orario rilevata nel calendario.
+                Nessuna concomitanza di squadra nello stesso giorno, sovrapposizione di
+                palestra nello stesso orario o doppio impegno dello staff nello stesso giorno
+                rilevata nel calendario.
               </div>
             ) : (
               <div className="mt-3 space-y-2">
@@ -3147,8 +3251,8 @@ export default function App() {
               </div>
             ) : (
               <div className="mb-5 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
-                Nessuna sovrapposizione di palestra o concomitanza di squadra rilevata in
-                questa giornata.
+                Nessuna sovrapposizione di palestra, concomitanza di squadra o doppio
+                impegno dello staff rilevata in questa giornata.
               </div>
             )}
 
