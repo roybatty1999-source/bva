@@ -61,20 +61,20 @@ interface EsitoControlloCalendario {
 interface PayloadPartitaDb {
   numero: string | null;
   evento: string | null;
-  team_id: string;
+  teamId: string;
   squadra: string;
   avversario: string | null;
   data: string;
   giorno: string | null;
   orario: string;
   casa: TipoCampoGara;
-  palestra_id: string;
+  palestraId: string;
   palestra: string;
   allenatore: string | null;
   dirigente: string | null;
   refertista: string | null;
   dae: string | null;
-  addetto_arbitro: string | null;
+  addettoArbitro: string | null;
   arbitro: string | null;
   note: string | null;
 }
@@ -429,6 +429,110 @@ function descriviGaraBreve(partita: PartitaRecord): string {
   return `${prefissoNumero}${partita.squadra}${avversarioParte} (${dataOra})`;
 }
 
+function escapeHtmlStampa(valore: string): string {
+  return valore
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function apriStampaSettimanale(
+  righePartite: PartitaRecord[],
+  etichettaSettimana: string
+) {
+  const finestraStampa = window.open('', '_blank', 'width=1280,height=800');
+  if (!finestraStampa) return;
+
+  const righeTabellaHtml = righePartite
+    .map((partita) => {
+      const celle = [
+        partita.numero || '—',
+        partita.evento || '—',
+        normalizzaDataGgMmAaaa(partita.data) || '—',
+        partita.giorno || '—',
+        formattaOrario(partita.orario) || '—',
+        partita.squadra || '—',
+        partita.avversario || '—',
+        partita.casa || '—',
+        partita.palestra || '—',
+        partita.allenatore || '—',
+        partita.dirigente || '—',
+        partita.refertista || '—',
+        partita.dae || '—',
+        partita.addettoArbitro || '—',
+        partita.arbitro || '—',
+      ];
+      return `<tr>${celle
+        .map((valore) => `<td>${escapeHtmlStampa(valore)}</td>`)
+        .join('')}</tr>`;
+    })
+    .join('');
+
+  const intestazioni = [
+    'N°',
+    'Evento',
+    'Data',
+    'Giorno',
+    'Ora',
+    'Squadra',
+    'Avversario',
+    'Campo',
+    'Palestra',
+    'Allenatore',
+    'Dirigente',
+    'Refertista',
+    'DAE',
+    'Addetto Arbitro',
+    'Arbitro',
+  ];
+
+  const sottotitoloSettimana = etichettaSettimana
+    ? `Settimana: ${escapeHtmlStampa(etichettaSettimana)}`
+    : 'Vista settimanale';
+
+  finestraStampa.document.write(`<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stampa Partite Settimana</title>
+  <style>
+    @page { size: landscape; margin: 10mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 12px; font-size: 11px; }
+    h1 { font-size: 16px; margin: 0 0 4px 0; }
+    p { margin: 0 0 10px 0; color: #475569; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: left; white-space: nowrap; }
+    th { background: #e2e8f0; font-weight: 700; font-size: 10.5px; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .barraAzioni { margin-bottom: 10px; }
+    .barraAzioni button { padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    @media print { .barraAzioni { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="barraAzioni">
+    <button type="button" onclick="window.print()">Stampa ora</button>
+  </div>
+  <h1>Calendario Bollate — Partite Settimana</h1>
+  <p>${sottotitoloSettimana} · Totale gare: ${righePartite.length}</p>
+  <table>
+    <thead>
+      <tr>${intestazioni.map((col) => `<th>${escapeHtmlStampa(col)}</th>`).join('')}</tr>
+    </thead>
+    <tbody>
+      ${
+        righeTabellaHtml ||
+        `<tr><td colspan="${intestazioni.length}" style="text-align:center;">Nessuna partita trovata per la settimana selezionata.</td></tr>`
+      }
+    </tbody>
+  </table>
+</body>
+</html>`);
+  finestraStampa.document.close();
+  finestraStampa.focus();
+}
+
 function CampoRicercabile({
   idInput,
   etichetta,
@@ -757,7 +861,7 @@ export default function App() {
     const { data, error } = await supabase
       .from('partite')
       .select(
-        'id, numero, evento, team_id, squadra, avversario, data, giorno, orario, casa, palestra_id, palestra, allenatore, dirigente, refertista, dae, addetto_arbitro, arbitro, note'
+        'id, numero, evento, teamId, squadra, avversario, data, giorno, orario, casa, palestraId, palestra, allenatore, dirigente, refertista, dae, addettoArbitro, arbitro, note'
       );
 
     if (error) {
@@ -774,20 +878,20 @@ export default function App() {
         id: String(riga.id),
         numero: riga.numero ? String(riga.numero) : '',
         evento: riga.evento ? String(riga.evento) : '',
-        teamId: riga.team_id ? String(riga.team_id) : null,
+        teamId: riga.teamId ? String(riga.teamId) : null,
         squadra: String(riga.squadra ?? ''),
         avversario: riga.avversario ? String(riga.avversario) : '',
         data: dataFormattata,
         giorno: giornoSalvato || calcolaGiornoSettimana(dataFormattata),
         orario: orarioFormattato,
         casa: normalizzaCampoGara(riga.casa),
-        palestraId: riga.palestra_id ? String(riga.palestra_id) : null,
+        palestraId: riga.palestraId ? String(riga.palestraId) : null,
         palestra: String(riga.palestra ?? ''),
         allenatore: riga.allenatore ? String(riga.allenatore) : '',
         dirigente: riga.dirigente ? String(riga.dirigente) : '',
         refertista: riga.refertista ? String(riga.refertista) : '',
         dae: riga.dae ? String(riga.dae) : '',
-        addettoArbitro: riga.addetto_arbitro ? String(riga.addetto_arbitro) : '',
+        addettoArbitro: riga.addettoArbitro ? String(riga.addettoArbitro) : '',
         arbitro: riga.arbitro ? String(riga.arbitro) : '',
         note: riga.note ? String(riga.note) : '',
       };
@@ -1366,20 +1470,20 @@ export default function App() {
       payload: {
         numero: numeroPulito !== '' ? numeroPulito : null,
         evento: eventoPulito !== '' ? eventoPulito : null,
-        team_id: squadraScelta.id,
+        teamId: squadraScelta.id,
         squadra: squadraScelta.name,
         avversario: avversarioPulito !== '' ? avversarioPulito : null,
         data: dataPulita,
         giorno: giornoCalcolato !== '' ? giornoCalcolato : null,
         orario: orarioNuovoPulito,
         casa: casaTrasferta,
-        palestra_id: palestraScelta.id,
+        palestraId: palestraScelta.id,
         palestra: palestraScelta.name,
         allenatore: allenatorePulito !== '' ? allenatorePulito : null,
         dirigente: dirigentePulito !== '' ? dirigentePulito : null,
         refertista: refertistaPulito !== '' ? refertistaPulito : null,
         dae: daePulito !== '' ? daePulito : null,
-        addetto_arbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
+        addettoArbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
         arbitro: arbitroPulito !== '' ? arbitroPulito : null,
         note: notePulito !== '' ? notePulito : null,
       },
@@ -2160,7 +2264,7 @@ export default function App() {
             className="w-28 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
           />
 
-          <div className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1">
+          <div className="inline-flex flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1">
             <select
               aria-label="Tipo filtro periodo"
               value={modalitaPeriodo}
@@ -2189,7 +2293,7 @@ export default function App() {
             )}
 
             {modalitaPeriodo === 'settimana' && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <input
                   type="week"
                   aria-label="Filtra per settimana da lunedì a domenica"
@@ -2202,6 +2306,18 @@ export default function App() {
                     ({intervalloSettimanaCorrente.etichetta})
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    apriStampaSettimanale(
+                      partiteFiltrate,
+                      intervalloSettimanaCorrente?.etichetta ?? filtroSettimana
+                    )
+                  }
+                  className="rounded border border-indigo-700 bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                >
+                  Stampa
+                </button>
               </div>
             )}
 
@@ -3065,7 +3181,7 @@ export default function App() {
                       {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => {
                         const evidenziaSquadra = stessaSquadraConfronto(
                           {
-                            teamId: bozzaValidazione.payload.team_id,
+                            teamId: bozzaValidazione.payload.teamId,
                             squadra: bozzaValidazione.payload.squadra,
                           },
                           garaGiorno
@@ -3073,7 +3189,7 @@ export default function App() {
                         const evidenziaPalestraOrario =
                           stessaPalestraConfronto(
                             {
-                              palestraId: bozzaValidazione.payload.palestra_id,
+                              palestraId: bozzaValidazione.payload.palestraId,
                               palestra: bozzaValidazione.payload.palestra,
                             },
                             garaGiorno
