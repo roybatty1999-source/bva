@@ -61,20 +61,20 @@ interface EsitoControlloCalendario {
 interface PayloadPartitaDb {
   numero: string | null;
   evento: string | null;
-  teamId: string;
+  team_id: string;
   squadra: string;
   avversario: string | null;
   data: string;
   giorno: string | null;
   orario: string;
   casa: TipoCampoGara;
-  palestraId: string;
+  palestra_id: string;
   palestra: string;
   allenatore: string | null;
   dirigente: string | null;
   refertista: string | null;
   dae: string | null;
-  addettoArbitro: string | null;
+  addetto_arbitro: string | null;
   arbitro: string | null;
   note: string | null;
 }
@@ -861,7 +861,7 @@ export default function App() {
     const { data, error } = await supabase
       .from('partite')
       .select(
-        'id, numero, evento, teamId, squadra, avversario, data, giorno, orario, casa, palestraId, palestra, allenatore, dirigente, refertista, dae, addettoArbitro, arbitro, note'
+        'id, numero, evento, team_id, squadra, avversario, data, giorno, orario, casa, palestra_id, palestra, allenatore, dirigente, refertista, dae, addetto_arbitro, arbitro, note'
       );
 
     if (error) {
@@ -878,20 +878,20 @@ export default function App() {
         id: String(riga.id),
         numero: riga.numero ? String(riga.numero) : '',
         evento: riga.evento ? String(riga.evento) : '',
-        teamId: riga.teamId ? String(riga.teamId) : null,
+        teamId: riga.team_id ? String(riga.team_id) : null,
         squadra: String(riga.squadra ?? ''),
         avversario: riga.avversario ? String(riga.avversario) : '',
         data: dataFormattata,
         giorno: giornoSalvato || calcolaGiornoSettimana(dataFormattata),
         orario: orarioFormattato,
         casa: normalizzaCampoGara(riga.casa),
-        palestraId: riga.palestraId ? String(riga.palestraId) : null,
+        palestraId: riga.palestra_id ? String(riga.palestra_id) : null,
         palestra: String(riga.palestra ?? ''),
         allenatore: riga.allenatore ? String(riga.allenatore) : '',
         dirigente: riga.dirigente ? String(riga.dirigente) : '',
         refertista: riga.refertista ? String(riga.refertista) : '',
         dae: riga.dae ? String(riga.dae) : '',
-        addettoArbitro: riga.addettoArbitro ? String(riga.addettoArbitro) : '',
+        addettoArbitro: riga.addetto_arbitro ? String(riga.addetto_arbitro) : '',
         arbitro: riga.arbitro ? String(riga.arbitro) : '',
         note: riga.note ? String(riga.note) : '',
       };
@@ -1470,20 +1470,20 @@ export default function App() {
       payload: {
         numero: numeroPulito !== '' ? numeroPulito : null,
         evento: eventoPulito !== '' ? eventoPulito : null,
-        teamId: squadraScelta.id,
+        team_id: squadraScelta.id,
         squadra: squadraScelta.name,
         avversario: avversarioPulito !== '' ? avversarioPulito : null,
         data: dataPulita,
         giorno: giornoCalcolato !== '' ? giornoCalcolato : null,
         orario: orarioNuovoPulito,
         casa: casaTrasferta,
-        palestraId: palestraScelta.id,
+        palestra_id: palestraScelta.id,
         palestra: palestraScelta.name,
         allenatore: allenatorePulito !== '' ? allenatorePulito : null,
         dirigente: dirigentePulito !== '' ? dirigentePulito : null,
         refertista: refertistaPulito !== '' ? refertistaPulito : null,
         dae: daePulito !== '' ? daePulito : null,
-        addettoArbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
+        addetto_arbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
         arbitro: arbitroPulito !== '' ? arbitroPulito : null,
         note: notePulito !== '' ? notePulito : null,
       },
@@ -3181,7 +3181,7 @@ export default function App() {
                       {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => {
                         const evidenziaSquadra = stessaSquadraConfronto(
                           {
-                            teamId: bozzaValidazione.payload.teamId,
+                            teamId: bozzaValidazione.payload.team_id,
                             squadra: bozzaValidazione.payload.squadra,
                           },
                           garaGiorno
@@ -3189,7 +3189,7 @@ export default function App() {
                         const evidenziaPalestraOrario =
                           stessaPalestraConfronto(
                             {
-                              palestraId: bozzaValidazione.payload.palestraId,
+                              palestraId: bozzaValidazione.payload.palestra_id,
                               palestra: bozzaValidazione.payload.palestra,
                             },
                             garaGiorno
