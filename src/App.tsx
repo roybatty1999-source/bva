@@ -111,6 +111,13 @@ function normalizzaCampoGara(valore: unknown): TipoCampoGara {
   return 'N/A';
 }
 
+function formattaMascheraData(valoreInput: string): string {
+  const soloCifre = valoreInput.replace(/\D/g, '').slice(0, 8);
+  if (soloCifre.length <= 2) return soloCifre;
+  if (soloCifre.length <= 4) return `${soloCifre.slice(0, 2)}/${soloCifre.slice(2)}`;
+  return `${soloCifre.slice(0, 2)}/${soloCifre.slice(2, 4)}/${soloCifre.slice(4)}`;
+}
+
 function normalizzaDataGgMmAaaa(valore: unknown): string {
   if (!valore) return '';
   const testo = String(valore).trim();
@@ -482,22 +489,15 @@ export default function App() {
   const [erroreMessaggio, setErroreMessaggio] = useState<string>('');
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
 
-  // Toggle vista partite: solo date a venire (default) oppure intero calendario (incluse partite disputate)
   const [mostraPartiteDisputate, setMostraPartiteDisputate] = useState<boolean>(false);
-
-  // Popup indirizzo palestra dalla riga della tabella
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
 
-  // Risultato audit "Controlla calendario"
   const [esitoControllo, setEsitoControllo] = useState<EsitoControlloCalendario | null>(
     null
   );
   const [mostraSoloConflitti, setMostraSoloConflitti] = useState<boolean>(false);
-
-  // Popup di verifica pre-salvataggio
   const [bozzaValidazione, setBozzaValidazione] = useState<BozzaValidazione | null>(null);
 
-  // Inserimento rapido nuova squadra, nuovo evento, nuovo avversario
   const [nuovaSquadraNome, setNuovaSquadraNome] = useState<string>('');
   const [aggiuntaSquadraInCorso, setAggiuntaSquadraInCorso] = useState<boolean>(false);
   const [nuovoEventoValore, setNuovoEventoValore] = useState<string>('');
@@ -506,28 +506,27 @@ export default function App() {
   const [aggiuntaAvversarioInCorso, setAggiuntaAvversarioInCorso] =
     useState<boolean>(false);
 
-  // Inserimento rapido nuova palestra con 4 campi (nome, indirizzo, comune, provincia)
   const [nuovaPalestraNome, setNuovaPalestraNome] = useState<string>('');
   const [nuovaPalestraIndirizzo, setNuovaPalestraIndirizzo] = useState<string>('');
   const [nuovaPalestraComune, setNuovaPalestraComune] = useState<string>('');
   const [nuovaPalestraProvincia, setNuovaPalestraProvincia] = useState<string>('');
   const [aggiuntaPalestraInCorso, setAggiuntaPalestraInCorso] = useState<boolean>(false);
 
-  // Stato del form Nuova Partita / Modifica Partita (con ricerca testuale rapida e date picker)
   const [idInModifica, setIdInModifica] = useState<string | null>(null);
   const [numeroPartita, setNumeroPartita] = useState<string>('');
   const [eventoSelezionato, setEventoSelezionato] = useState<string>('');
   const [teamIdSelezionato, setTeamIdSelezionato] = useState<string>('');
   const [testoRicercaSquadra, setTestoRicercaSquadra] = useState<string>('');
   const [avversarioSelezionato, setAvversarioSelezionato] = useState<string>('');
-  const [dataPartitaIso, setDataPartitaIso] = useState<string>('');
+  const [dataPartita, setDataPartita] = useState<string>('');
   const [giornoPartita, setGiornoPartita] = useState<string>('');
   const [orarioPartita, setOrarioPartita] = useState<string>('');
   const [casaTrasferta, setCasaTrasferta] = useState<TipoCampoGara>('N/A');
   const [palestraIdSelezionata, setPalestraIdSelezionata] = useState<string>('');
   const [testoRicercaPalestra, setTestoRicercaPalestra] = useState<string>('');
 
-  // Filtri vista
+  const inputCalendarioNascostoRef = useRef<HTMLInputElement | null>(null);
+
   const [filtroNumero, setFiltroNumero] = useState<string>('');
   const [modalitaPeriodo, setModalitaPeriodo] = useState<ModalitaFiltroPeriodo>('mese');
   const [filtroMese, setFiltroMese] = useState<string>('');
@@ -758,10 +757,31 @@ export default function App() {
     });
   }
 
-  function gestisciCambioDataCalendario(valoreIso: string) {
-    setDataPartitaIso(valoreIso);
+  function gestisciCambioDataPartita(valoreInput: string) {
+    const maschera = formattaMascheraData(valoreInput);
+    setDataPartita(maschera);
+    setGiornoPartita(calcolaGiornoSettimana(maschera));
+  }
+
+  function gestisciSelezioneDaCalendario(valoreIso: string) {
+    if (!valoreIso) return;
     const dataGgMmAaaa = normalizzaDataGgMmAaaa(valoreIso);
+    setDataPartita(dataGgMmAaaa);
     setGiornoPartita(calcolaGiornoSettimana(dataGgMmAaaa));
+  }
+
+  function apriSelettoreCalendario() {
+    const elementoInput = inputCalendarioNascostoRef.current;
+    if (!elementoInput) return;
+    const inputConPicker = elementoInput as HTMLInputElement & {
+      showPicker?: () => void;
+    };
+    if (typeof inputConPicker.showPicker === 'function') {
+      inputConPicker.showPicker();
+    } else {
+      elementoInput.focus();
+      elementoInput.click();
+    }
   }
 
   function gestisciCambioOrarioPartita(valoreInput: string) {
@@ -963,7 +983,7 @@ export default function App() {
     setTeamIdSelezionato('');
     setTestoRicercaSquadra('');
     setAvversarioSelezionato('');
-    setDataPartitaIso('');
+    setDataPartita('');
     setGiornoPartita('');
     setOrarioPartita('');
     setCasaTrasferta('N/A');
@@ -988,7 +1008,6 @@ export default function App() {
 
     const matchPalestra = trovaDettaglioPalestra(partita.palestraId, partita.palestra);
     const dataFormattata = normalizzaDataGgMmAaaa(partita.data);
-    const dataIso = dataGgMmAaaaInIso(dataFormattata);
     const orarioFormattato = formattaOrario(partita.orario);
 
     setNumeroPartita(partita.numero);
@@ -996,7 +1015,7 @@ export default function App() {
     setTeamIdSelezionato(squadraRisolta?.id ?? '');
     setTestoRicercaSquadra(squadraRisolta?.name ?? partita.squadra);
     setAvversarioSelezionato(partita.avversario);
-    setDataPartitaIso(dataIso);
+    setDataPartita(dataFormattata);
     setGiornoPartita(partita.giorno || calcolaGiornoSettimana(dataFormattata));
     setOrarioPartita(orarioFormattato);
     setCasaTrasferta(partita.casa);
@@ -1022,7 +1041,7 @@ export default function App() {
         (item) => normalizzaTesto(item.name) === normalizzaTesto(testoRicercaPalestra)
       );
 
-    const dataPulita = normalizzaDataGgMmAaaa(dataPartitaIso);
+    const dataPulita = normalizzaDataGgMmAaaa(dataPartita);
     const orarioNuovoPulito = formattaOrario(orarioPartita);
 
     if (!squadraScelta) {
@@ -1035,8 +1054,8 @@ export default function App() {
       return;
     }
 
-    if (!dataPartitaIso || !dataGgMmAaaaValida(dataPulita)) {
-      setErroreMessaggio('Seleziona una data valida dal calendario.');
+    if (!dataGgMmAaaaValida(dataPulita)) {
+      setErroreMessaggio('Inserisci una data valida nel formato gg/mm/aaaa.');
       return;
     }
 
@@ -1349,7 +1368,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
-        {/* Intestazione */}
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -1386,7 +1404,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Messaggi di stato / errore */}
         {erroreMessaggio && (
           <div className="mb-5 rounded border border-red-400 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-900">
             {erroreMessaggio}
@@ -1399,7 +1416,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Risultato audit "Controlla calendario" */}
         {esitoControllo && (
           <section className="mb-5 rounded border border-slate-300 bg-white p-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2.5">
@@ -1489,7 +1505,6 @@ export default function App() {
           </section>
         )}
 
-        {/* Form Nuova / Modifica Partita */}
         <section className="mb-5 rounded border border-slate-300 bg-white p-5 shadow-xs">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
@@ -1510,7 +1525,6 @@ export default function App() {
             onSubmit={preparaPopupValidazione}
             className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end"
           >
-            {/* Campo Numero gara */}
             <div className="md:col-span-1">
               <label
                 htmlFor="inputNumeroPartita"
@@ -1528,7 +1542,6 @@ export default function App() {
               />
             </div>
 
-            {/* Campo ricercabile Evento */}
             <div className="md:col-span-2">
               <CampoRicercabile
                 idInput="selectEvento"
@@ -1541,7 +1554,6 @@ export default function App() {
               />
             </div>
 
-            {/* Campo ricercabile Squadra */}
             <div className="md:col-span-2">
               <CampoRicercabile
                 idInput="selectSquadra"
@@ -1564,7 +1576,6 @@ export default function App() {
               />
             </div>
 
-            {/* Campo ricercabile Avversario */}
             <div className="md:col-span-2">
               <CampoRicercabile
                 idInput="selectAvversario"
@@ -1577,25 +1588,58 @@ export default function App() {
               />
             </div>
 
-            {/* Campo Data con calendario nativo */}
+            {/* Campo Data (gg/mm/aaaa) con selettore calendario associato */}
             <div className="md:col-span-2">
               <label
                 htmlFor="inputData"
                 className="mb-1 block text-xs font-semibold text-slate-700"
               >
-                Data *
+                Data (gg/mm/aaaa) *
               </label>
-              <input
-                id="inputData"
-                type="date"
-                required
-                value={dataPartitaIso}
-                onChange={(evento) => gestisciCambioDataCalendario(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
+              <div className="relative flex items-center">
+                <input
+                  id="inputData"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={10}
+                  required
+                  placeholder="gg/mm/aaaa"
+                  value={dataPartita}
+                  onChange={(evento) => gestisciCambioDataPartita(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 pr-8 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label="Apri calendario per selezionare la data"
+                  onClick={apriSelettoreCalendario}
+                  className="absolute right-1.5 inline-flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
+                <input
+                  ref={inputCalendarioNascostoRef}
+                  type="date"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  value={dataGgMmAaaaInIso(dataPartita)}
+                  onChange={(evento) => gestisciSelezioneDaCalendario(evento.target.value)}
+                  className="pointer-events-none absolute bottom-0 right-0 h-0 w-0 opacity-0"
+                />
+              </div>
             </div>
 
-            {/* Campo Giorno calcolato automaticamente dalla data */}
             <div className="md:col-span-1">
               <label
                 htmlFor="inputGiorno"
@@ -1613,7 +1657,6 @@ export default function App() {
               />
             </div>
 
-            {/* Campo Orario in formato hh:mm */}
             <div className="md:col-span-1">
               <label
                 htmlFor="inputOrario"
@@ -1655,7 +1698,6 @@ export default function App() {
               </select>
             </div>
 
-            {/* Campo ricercabile Palestra */}
             <div className="md:col-span-4">
               <CampoRicercabile
                 idInput="selectPalestra"
@@ -1678,7 +1720,6 @@ export default function App() {
               />
             </div>
 
-            {/* Dati portati dietro automaticamente dalla palestra selezionata */}
             <div className="md:col-span-8">
               <div className="rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700">
                 {palestraCorrente ? (
@@ -1717,7 +1758,6 @@ export default function App() {
             </div>
           </form>
 
-          {/* Aggiunta rapida nuova squadra, nuovo evento, nuovo avversario */}
           <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3.5 md:grid-cols-3">
             <form
               onSubmit={gestisciAggiuntaSquadra}
@@ -1807,7 +1847,6 @@ export default function App() {
             </form>
           </div>
 
-          {/* Inserimento nuova palestra su 4 campi: nome, indirizzo, comune, provincia */}
           <form
             onSubmit={gestisciAggiuntaPalestra}
             className="mt-3.5 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end"
@@ -1893,13 +1932,11 @@ export default function App() {
           </form>
         </section>
 
-        {/* Barra Filtri */}
         <section className="mb-5 flex flex-wrap items-center gap-2.5 rounded border border-slate-300 bg-white px-4 py-3 shadow-xs">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
             Filtra vista:
           </span>
 
-          {/* Ricerca per numero partita */}
           <input
             type="text"
             aria-label="Filtra per numero partita"
@@ -1909,7 +1946,6 @@ export default function App() {
             className="w-28 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
           />
 
-          {/* Selettore modalità periodo: Mese / Settimana (lun-dom) / Giorno */}
           <div className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1">
             <select
               aria-label="Tipo filtro periodo"
@@ -2073,7 +2109,6 @@ export default function App() {
           )}
         </section>
 
-        {/* Tabella stile Foglio Excel */}
         <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
             <span>
@@ -2223,7 +2258,6 @@ export default function App() {
         </section>
       </div>
 
-      {/* Popup indirizzo palestra */}
       {popupPalestra && (
         <div
           role="dialog"
@@ -2285,7 +2319,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup di verifica pre-validazione */}
       {bozzaValidazione && (
         <div
           role="dialog"
