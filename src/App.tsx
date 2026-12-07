@@ -3,6 +3,12 @@ import { supabase } from './supabaseClient';
 
 type TipoCampoGara = 'Casa' | 'Trasferta' | 'N/A';
 type ModalitaFiltroPeriodo = 'mese' | 'settimana' | 'giorno';
+type TipoAggiuntaEntita =
+  | 'squadra'
+  | 'evento'
+  | 'avversario'
+  | 'staff'
+  | 'palestra';
 
 interface OpzioneEntita {
   id: string;
@@ -116,6 +122,14 @@ const GIORNI_SETTIMANA = [
   'giovedi',
   'venerdi',
   'sabato',
+];
+
+const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
+  { tipo: 'squadra', etichetta: 'Nuova Squadra' },
+  { tipo: 'evento', etichetta: 'Nuovo Evento' },
+  { tipo: 'avversario', etichetta: 'Nuovo Avversario' },
+  { tipo: 'staff', etichetta: 'Nuovo Staff' },
+  { tipo: 'palestra', etichetta: 'Nuova Palestra' },
 ];
 
 function normalizzaTesto(valore: string): string {
@@ -405,7 +419,9 @@ function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
 
 function descriviGaraBreve(partita: PartitaRecord): string {
   const prefissoNumero = partita.numero ? `#${partita.numero} · ` : '';
-  const dataOra = `${partita.data}${partita.orario ? ` ${formattaOrario(partita.orario)}` : ''}`;
+  const dataOra = `${partita.data}${
+    partita.orario ? ` ${formattaOrario(partita.orario)}` : ''
+  }`;
   const avversarioParte = partita.avversario ? ` vs ${partita.avversario}` : '';
   return `${prefissoNumero}${partita.squadra}${avversarioParte} (${dataOra})`;
 }
@@ -526,6 +542,7 @@ export default function App() {
   const [listaAvversari, setListaAvversari] = useState<string[]>([]);
   const [colonnaAvversarioDb, setColonnaAvversarioDb] = useState<string>('nome');
   const [listaStaff, setListaStaff] = useState<string[]>([]);
+  const [colonnaStaffDb, setColonnaStaffDb] = useState<string>('nome');
   const [listaSquadre, setListaSquadre] = useState<OpzioneEntita[]>([]);
   const [listaPalestre, setListaPalestre] = useState<PalestraDettaglio[]>([]);
   const [partite, setPartite] = useState<PartitaRecord[]>([]);
@@ -535,6 +552,11 @@ export default function App() {
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
 
   const [mostraPartiteDisputate, setMostraPartiteDisputate] = useState<boolean>(false);
+  const [menuAggiunteAperto, setMenuAggiunteAperto] = useState<boolean>(false);
+  const [modaleAggiuntaAperta, setModaleAggiuntaAperta] =
+    useState<TipoAggiuntaEntita | null>(null);
+  const [erroreModaleAggiunta, setErroreModaleAggiunta] = useState<string>('');
+
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
   const [popupStaff, setPopupStaff] = useState<InfoPopupStaff | null>(null);
   const [popupNote, setPopupNote] = useState<InfoPopupNote | null>(null);
@@ -552,6 +574,8 @@ export default function App() {
   const [nuovoAvversarioValore, setNuovoAvversarioValore] = useState<string>('');
   const [aggiuntaAvversarioInCorso, setAggiuntaAvversarioInCorso] =
     useState<boolean>(false);
+  const [nuovoStaffValore, setNuovoStaffValore] = useState<string>('');
+  const [aggiuntaStaffInCorso, setAggiuntaStaffInCorso] = useState<boolean>(false);
 
   const [nuovaPalestraNome, setNuovaPalestraNome] = useState<string>('');
   const [nuovaPalestraIndirizzo, setNuovaPalestraIndirizzo] = useState<string>('');
@@ -579,6 +603,7 @@ export default function App() {
   const [noteValore, setNoteValore] = useState<string>('');
 
   const inputCalendarioNascostoRef = useRef<HTMLInputElement | null>(null);
+  const contenitoreMenuAggiunteRef = useRef<HTMLDivElement | null>(null);
 
   const [filtroNumero, setFiltroNumero] = useState<string>('');
   const [modalitaPeriodo, setModalitaPeriodo] = useState<ModalitaFiltroPeriodo>('mese');
@@ -591,6 +616,21 @@ export default function App() {
   const [filtroPalestra, setFiltroPalestra] = useState<string>('tutte');
   const [filtroSquadra, setFiltroSquadra] = useState<string>('tutte');
   const [filtroCampo, setFiltroCampo] = useState<string>('tutti');
+
+  useEffect(() => {
+    function gestisciClickEsternoMenu(eventoMouse: MouseEvent) {
+      if (
+        contenitoreMenuAggiunteRef.current &&
+        !contenitoreMenuAggiunteRef.current.contains(eventoMouse.target as Node)
+      ) {
+        setMenuAggiunteAperto(false);
+      }
+    }
+    document.addEventListener('mousedown', gestisciClickEsternoMenu);
+    return () => {
+      document.removeEventListener('mousedown', gestisciClickEsternoMenu);
+    };
+  }, []);
 
   async function caricaEventi() {
     const { data, error } = await supabase.from('evento').select('*');
@@ -653,6 +693,10 @@ export default function App() {
     }
 
     const righe = (data ?? []) as Record<string, unknown>[];
+    setColonnaStaffDb(
+      rilevaColonnaSingola(righe, ['nome', 'name', 'nominativo', 'staff', 'id'])
+    );
+
     const valoriUnici = new Map<string, string>();
     righe.forEach((riga) => {
       const valore = estraiValoreSingoloCampo(riga);
@@ -762,6 +806,19 @@ export default function App() {
     void caricaPalestre();
     void caricaPartite();
   }, []);
+
+  function apriModaleAggiunta(tipo: TipoAggiuntaEntita) {
+    setErroreModaleAggiunta('');
+    setErroreMessaggio('');
+    setAvvisoSuccesso('');
+    setMenuAggiunteAperto(false);
+    setModaleAggiuntaAperta(tipo);
+  }
+
+  function chiudiModaleAggiunta() {
+    setErroreModaleAggiunta('');
+    setModaleAggiuntaAperta(null);
+  }
 
   const opzioniEventiRicerca = useMemo<OpzioneEntita[]>(() => {
     return listaEventi.map((nomeEvento) => ({
@@ -937,12 +994,12 @@ export default function App() {
 
   async function gestisciAggiuntaSquadra(eventoForm: React.FormEvent<HTMLFormElement>) {
     eventoForm.preventDefault();
-    setErroreMessaggio('');
+    setErroreModaleAggiunta('');
     setAvvisoSuccesso('');
 
     const nomePulito = nuovaSquadraNome.trim();
     if (!nomePulito) {
-      setErroreMessaggio('Inserisci il nome della squadra.');
+      setErroreModaleAggiunta('Inserisci il nome della squadra.');
       return;
     }
 
@@ -950,7 +1007,7 @@ export default function App() {
       (item) => normalizzaTesto(item.name) === normalizzaTesto(nomePulito)
     );
     if (duplicato) {
-      setErroreMessaggio('Questa squadra è già presente nell’elenco.');
+      setErroreModaleAggiunta('Questa squadra è già presente nell’elenco.');
       return;
     }
 
@@ -963,11 +1020,12 @@ export default function App() {
     setAggiuntaSquadraInCorso(false);
 
     if (error) {
-      setErroreMessaggio(`Errore aggiunta squadra: ${error.message}`);
+      setErroreModaleAggiunta(`Errore aggiunta squadra: ${error.message}`);
       return;
     }
 
     setNuovaSquadraNome('');
+    setModaleAggiuntaAperta(null);
     setAvvisoSuccesso('Squadra aggiunta correttamente.');
     await caricaSquadre();
     if (data?.id) {
@@ -978,12 +1036,12 @@ export default function App() {
 
   async function gestisciAggiuntaEvento(eventoForm: React.FormEvent<HTMLFormElement>) {
     eventoForm.preventDefault();
-    setErroreMessaggio('');
+    setErroreModaleAggiunta('');
     setAvvisoSuccesso('');
 
     const valorePulito = nuovoEventoValore.trim();
     if (!valorePulito) {
-      setErroreMessaggio('Inserisci il valore dell’evento.');
+      setErroreModaleAggiunta('Inserisci il valore dell’evento.');
       return;
     }
 
@@ -991,7 +1049,7 @@ export default function App() {
       (item) => normalizzaTesto(item) === normalizzaTesto(valorePulito)
     );
     if (duplicato) {
-      setErroreMessaggio('Questo evento è già presente nell’elenco.');
+      setErroreModaleAggiunta('Questo evento è già presente nell’elenco.');
       return;
     }
 
@@ -1002,11 +1060,12 @@ export default function App() {
     setAggiuntaEventoInCorso(false);
 
     if (error) {
-      setErroreMessaggio(`Errore aggiunta evento: ${error.message}`);
+      setErroreModaleAggiunta(`Errore aggiunta evento: ${error.message}`);
       return;
     }
 
     setNuovoEventoValore('');
+    setModaleAggiuntaAperta(null);
     setAvvisoSuccesso('Evento aggiunto correttamente.');
     await caricaEventi();
     setEventoSelezionato(valorePulito);
@@ -1014,12 +1073,12 @@ export default function App() {
 
   async function gestisciAggiuntaAvversario(eventoForm: React.FormEvent<HTMLFormElement>) {
     eventoForm.preventDefault();
-    setErroreMessaggio('');
+    setErroreModaleAggiunta('');
     setAvvisoSuccesso('');
 
     const valorePulito = nuovoAvversarioValore.trim();
     if (!valorePulito) {
-      setErroreMessaggio('Inserisci il nome o codice dell’avversario.');
+      setErroreModaleAggiunta('Inserisci il nome o codice dell’avversario.');
       return;
     }
 
@@ -1027,7 +1086,7 @@ export default function App() {
       (item) => normalizzaTesto(item) === normalizzaTesto(valorePulito)
     );
     if (duplicato) {
-      setErroreMessaggio('Questo avversario è già presente nell’elenco.');
+      setErroreModaleAggiunta('Questo avversario è già presente nell’elenco.');
       return;
     }
 
@@ -1038,19 +1097,56 @@ export default function App() {
     setAggiuntaAvversarioInCorso(false);
 
     if (error) {
-      setErroreMessaggio(`Errore aggiunta avversario: ${error.message}`);
+      setErroreModaleAggiunta(`Errore aggiunta avversario: ${error.message}`);
       return;
     }
 
     setNuovoAvversarioValore('');
+    setModaleAggiuntaAperta(null);
     setAvvisoSuccesso('Avversario aggiunto correttamente.');
     await caricaAvversari();
     setAvversarioSelezionato(valorePulito);
   }
 
+  async function gestisciAggiuntaStaff(eventoForm: React.FormEvent<HTMLFormElement>) {
+    eventoForm.preventDefault();
+    setErroreModaleAggiunta('');
+    setAvvisoSuccesso('');
+
+    const valorePulito = nuovoStaffValore.trim();
+    if (!valorePulito) {
+      setErroreModaleAggiunta('Inserisci il nominativo dello staff.');
+      return;
+    }
+
+    const duplicato = listaStaff.some(
+      (item) => normalizzaTesto(item) === normalizzaTesto(valorePulito)
+    );
+    if (duplicato) {
+      setErroreModaleAggiunta('Questo nominativo è già presente in staff.');
+      return;
+    }
+
+    setAggiuntaStaffInCorso(true);
+    const { error } = await supabase
+      .from('staff')
+      .insert([{ [colonnaStaffDb]: valorePulito }]);
+    setAggiuntaStaffInCorso(false);
+
+    if (error) {
+      setErroreModaleAggiunta(`Errore aggiunta staff: ${error.message}`);
+      return;
+    }
+
+    setNuovoStaffValore('');
+    setModaleAggiuntaAperta(null);
+    setAvvisoSuccesso('Nominativo aggiunto alla tabella staff.');
+    await caricaStaff();
+  }
+
   async function gestisciAggiuntaPalestra(eventoForm: React.FormEvent<HTMLFormElement>) {
     eventoForm.preventDefault();
-    setErroreMessaggio('');
+    setErroreModaleAggiunta('');
     setAvvisoSuccesso('');
 
     const nomePulito = nuovaPalestraNome.trim();
@@ -1059,7 +1155,7 @@ export default function App() {
     const provinciaPulita = nuovaPalestraProvincia.trim().toUpperCase();
 
     if (!nomePulito) {
-      setErroreMessaggio('Inserisci il nome della palestra.');
+      setErroreModaleAggiunta('Inserisci il nome della palestra.');
       return;
     }
 
@@ -1067,7 +1163,7 @@ export default function App() {
       (item) => normalizzaTesto(item.name) === normalizzaTesto(nomePulito)
     );
     if (duplicato) {
-      setErroreMessaggio('Questa palestra è già presente nell’elenco.');
+      setErroreModaleAggiunta('Questa palestra è già presente nell’elenco.');
       return;
     }
 
@@ -1087,7 +1183,7 @@ export default function App() {
     setAggiuntaPalestraInCorso(false);
 
     if (error) {
-      setErroreMessaggio(`Errore aggiunta palestra: ${error.message}`);
+      setErroreModaleAggiunta(`Errore aggiunta palestra: ${error.message}`);
       return;
     }
 
@@ -1095,6 +1191,7 @@ export default function App() {
     setNuovaPalestraIndirizzo('');
     setNuovaPalestraComune('');
     setNuovaPalestraProvincia('');
+    setModaleAggiuntaAperta(null);
     setAvvisoSuccesso('Palestra aggiunta correttamente con indirizzo, comune e provincia.');
     await caricaPalestre();
     if (data?.id) {
@@ -1553,6 +1650,41 @@ export default function App() {
             >
               Controlla calendario
             </button>
+
+            <div ref={contenitoreMenuAggiunteRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={menuAggiunteAperto}
+                aria-haspopup="menu"
+                onClick={() => setMenuAggiunteAperto((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded border border-emerald-700 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+              >
+                <span>Aggiunte</span>
+                <span aria-hidden="true" className="text-[10px]">
+                  ▼
+                </span>
+              </button>
+
+              {menuAggiunteAperto && (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-40 mt-1 w-52 rounded border border-slate-300 bg-white py-1 text-xs shadow-lg"
+                >
+                  {VOCI_AGGIUNTE.map((voce) => (
+                    <button
+                      key={voce.tipo}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => apriModaleAggiunta(voce.tipo)}
+                      className="flex w-full items-center justify-between px-3 py-2 text-left font-medium text-slate-800 hover:bg-emerald-50 hover:text-emerald-950"
+                    >
+                      <span>{voce.etichetta}</span>
+                      <span className="text-slate-400">+</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
@@ -1894,7 +2026,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Campi Staff (da tabella Staff) */}
             <div className="md:col-span-2">
               <CampoRicercabile
                 idInput="selectAllenatore"
@@ -1955,7 +2086,6 @@ export default function App() {
               />
             </div>
 
-            {/* Campo Note alfanumerico */}
             <div className="md:col-span-12">
               <label
                 htmlFor="inputNotePartita"
@@ -1984,179 +2114,6 @@ export default function App() {
                   : idInModifica
                   ? 'Verifica e Aggiorna'
                   : 'Verifica e Salva'}
-              </button>
-            </div>
-          </form>
-
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3.5 md:grid-cols-3">
-            <form
-              onSubmit={gestisciAggiuntaSquadra}
-              className="flex min-w-0 items-end gap-2"
-            >
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="inputNuovaSquadra"
-                  className="mb-1 block text-xs font-medium text-slate-600"
-                >
-                  Nuova squadra
-                </label>
-                <input
-                  id="inputNuovaSquadra"
-                  type="text"
-                  placeholder="es. Under 16 F"
-                  value={nuovaSquadraNome}
-                  onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
-                  className="w-full min-w-0 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={aggiuntaSquadraInCorso}
-                className="shrink-0 whitespace-nowrap rounded border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 disabled:opacity-60"
-              >
-                {aggiuntaSquadraInCorso ? 'Aggiunta...' : 'Aggiungi squadra*'}
-              </button>
-            </form>
-
-            <form
-              onSubmit={gestisciAggiuntaEvento}
-              className="flex min-w-0 items-end gap-2"
-            >
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="inputNuovoEvento"
-                  className="mb-1 block text-xs font-medium text-slate-600"
-                >
-                  Nuovo evento
-                </label>
-                <input
-                  id="inputNuovoEvento"
-                  type="text"
-                  placeholder="es. 1DM / U16F"
-                  value={nuovoEventoValore}
-                  onChange={(evento) => setNuovoEventoValore(evento.target.value)}
-                  className="w-full min-w-0 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={aggiuntaEventoInCorso}
-                className="shrink-0 whitespace-nowrap rounded border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 disabled:opacity-60"
-              >
-                {aggiuntaEventoInCorso ? 'Aggiunta...' : '+ Evento'}
-              </button>
-            </form>
-
-            <form
-              onSubmit={gestisciAggiuntaAvversario}
-              className="flex min-w-0 items-end gap-2"
-            >
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="inputNuovoAvversario"
-                  className="mb-1 block text-xs font-medium text-slate-600"
-                >
-                  Nuovo avversario
-                </label>
-                <input
-                  id="inputNuovoAvversario"
-                  type="text"
-                  placeholder="es. Volley Milano"
-                  value={nuovoAvversarioValore}
-                  onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
-                  className="w-full min-w-0 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={aggiuntaAvversarioInCorso}
-                className="shrink-0 whitespace-nowrap rounded border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 disabled:opacity-60"
-              >
-                {aggiuntaAvversarioInCorso ? 'Aggiunta...' : '+ Avversario'}
-              </button>
-            </form>
-          </div>
-
-          <form
-            onSubmit={gestisciAggiuntaPalestra}
-            className="mt-3.5 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end"
-          >
-            <div className="lg:col-span-3">
-              <label
-                htmlFor="inputNuovaPalestra"
-                className="mb-1 block text-xs font-medium text-slate-600"
-              >
-                Nome palestra *
-              </label>
-              <input
-                id="inputNuovaPalestra"
-                type="text"
-                placeholder="es. PalaBollate"
-                value={nuovaPalestraNome}
-                onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="lg:col-span-4">
-              <label
-                htmlFor="inputNuovaPalestraIndirizzo"
-                className="mb-1 block text-xs font-medium text-slate-600"
-              >
-                Indirizzo
-              </label>
-              <input
-                id="inputNuovaPalestraIndirizzo"
-                type="text"
-                placeholder="es. Via Repubblica 12"
-                value={nuovaPalestraIndirizzo}
-                onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="lg:col-span-2">
-              <label
-                htmlFor="inputNuovaPalestraComune"
-                className="mb-1 block text-xs font-medium text-slate-600"
-              >
-                Comune
-              </label>
-              <input
-                id="inputNuovaPalestraComune"
-                type="text"
-                placeholder="es. Bollate"
-                value={nuovaPalestraComune}
-                onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="lg:col-span-1">
-              <label
-                htmlFor="inputNuovaPalestraProvincia"
-                className="mb-1 block text-xs font-medium text-slate-600"
-              >
-                Prov.
-              </label>
-              <input
-                id="inputNuovaPalestraProvincia"
-                type="text"
-                maxLength={2}
-                placeholder="MI"
-                value={nuovaPalestraProvincia}
-                onChange={(evento) => setNuovaPalestraProvincia(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="lg:col-span-2">
-              <button
-                type="submit"
-                disabled={aggiuntaPalestraInCorso}
-                className="w-full shrink-0 whitespace-nowrap rounded border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-60"
-              >
-                {aggiuntaPalestraInCorso ? 'Aggiunta...' : '+ Palestra'}
               </button>
             </div>
           </form>
@@ -2501,6 +2458,289 @@ export default function App() {
           </div>
         </section>
       </div>
+
+      {/* Modale Aggiunte */}
+      {modaleAggiuntaAperta && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleAggiunta"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModaleAggiunta"
+                  className="text-base font-bold text-slate-900"
+                >
+                  {modaleAggiuntaAperta === 'squadra' && 'Nuova Squadra'}
+                  {modaleAggiuntaAperta === 'evento' && 'Nuovo Evento'}
+                  {modaleAggiuntaAperta === 'avversario' && 'Nuovo Avversario'}
+                  {modaleAggiuntaAperta === 'staff' && 'Nuovo Staff'}
+                  {modaleAggiuntaAperta === 'palestra' && 'Nuova Palestra'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Inserimento rapido nell’anagrafica di archivio
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            {modaleAggiuntaAperta === 'squadra' && (
+              <form onSubmit={gestisciAggiuntaSquadra} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovaSquadra"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nome squadra *
+                  </label>
+                  <input
+                    id="inputNuovaSquadra"
+                    type="text"
+                    placeholder="es. Under 16 F"
+                    value={nuovaSquadraNome}
+                    onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaSquadraInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaSquadraInCorso ? 'Salvataggio...' : 'Salva squadra'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'evento' && (
+              <form onSubmit={gestisciAggiuntaEvento} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovoEvento"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Evento *
+                  </label>
+                  <input
+                    id="inputNuovoEvento"
+                    type="text"
+                    placeholder="es. 1DM / U16F"
+                    value={nuovoEventoValore}
+                    onChange={(evento) => setNuovoEventoValore(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaEventoInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaEventoInCorso ? 'Salvataggio...' : 'Salva evento'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'avversario' && (
+              <form onSubmit={gestisciAggiuntaAvversario} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovoAvversario"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Avversario *
+                  </label>
+                  <input
+                    id="inputNuovoAvversario"
+                    type="text"
+                    placeholder="es. Volley Milano"
+                    value={nuovoAvversarioValore}
+                    onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaAvversarioInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaAvversarioInCorso ? 'Salvataggio...' : 'Salva avversario'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'staff' && (
+              <form onSubmit={gestisciAggiuntaStaff} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovoStaff"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nominativo staff *
+                  </label>
+                  <input
+                    id="inputNuovoStaff"
+                    type="text"
+                    placeholder="es. Mario Rossi"
+                    value={nuovoStaffValore}
+                    onChange={(evento) => setNuovoStaffValore(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaStaffInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaStaffInCorso ? 'Salvataggio...' : 'Salva staff'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'palestra' && (
+              <form onSubmit={gestisciAggiuntaPalestra} className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="inputNuovaPalestra"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nome palestra *
+                  </label>
+                  <input
+                    id="inputNuovaPalestra"
+                    type="text"
+                    placeholder="es. PalaBollate"
+                    value={nuovaPalestraNome}
+                    onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="inputNuovaPalestraIndirizzo"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Indirizzo
+                  </label>
+                  <input
+                    id="inputNuovaPalestraIndirizzo"
+                    type="text"
+                    placeholder="es. Via Repubblica 12"
+                    value={nuovaPalestraIndirizzo}
+                    onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="col-span-2">
+                    <label
+                      htmlFor="inputNuovaPalestraComune"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Comune
+                    </label>
+                    <input
+                      id="inputNuovaPalestraComune"
+                      type="text"
+                      placeholder="es. Bollate"
+                      value={nuovaPalestraComune}
+                      onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="inputNuovaPalestraProvincia"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Provincia
+                    </label>
+                    <input
+                      id="inputNuovaPalestraProvincia"
+                      type="text"
+                      maxLength={2}
+                      placeholder="MI"
+                      value={nuovaPalestraProvincia}
+                      onChange={(evento) => setNuovaPalestraProvincia(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaPalestraInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaPalestraInCorso ? 'Salvataggio...' : 'Salva palestra'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Popup indirizzo palestra */}
       {popupPalestra && (
