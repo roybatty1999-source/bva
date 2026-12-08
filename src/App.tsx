@@ -2238,8 +2238,14 @@ export default function App() {
   }
 
   function eseguiControlloCalendario() {
+    const dataOggiIso = ottieniDataOggiIso();
+    const partiteDaDisputare = partite.filter((gara) => {
+      const dataIsoGara = dataGgMmAaaaInIso(gara.data);
+      return Boolean(dataIsoGara && dataIsoGara >= dataOggiIso);
+    });
+
     const analisi = analizzaConflittiElenco(
-      partite,
+      partiteDaDisputare,
       assegnazioniPalestre,
       associazioniAllenamenti,
       listaSquadre
@@ -2252,7 +2258,7 @@ export default function App() {
 
     setEsitoControllo({
       eseguitoIl: oraAttuale,
-      totalePartiteAnalizzate: partite.length,
+      totalePartiteAnalizzate: partiteDaDisputare.length,
       partiteCoinvolteIds: analisi.partiteCoinvolteIds,
       dettaglioPerPartita: analisi.dettaglioPerPartita,
     });
@@ -3159,7 +3165,7 @@ export default function App() {
                       <p className="mt-0.5 text-xs text-slate-600">
                         Analizzate{' '}
                         <strong>{esitoControllo.totalePartiteAnalizzate}</strong> partite
-                        · Partite con segnalazioni:{' '}
+                        da disputare · Partite con segnalazioni:{' '}
                         <strong>{esitoControllo.partiteCoinvolteIds.size}</strong>
                       </p>
                     </div>
@@ -3197,7 +3203,7 @@ export default function App() {
                     <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
                       Nessuna concomitanza di squadra, sovrapposizione di palestra,
                       doppio impegno dello staff o coincidenza con allenamenti rilevata
-                      nel calendario.
+                      tra le partite da disputare.
                     </div>
                   ) : (
                     <div className="mt-3 space-y-2">
