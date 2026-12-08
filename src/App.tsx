@@ -176,20 +176,20 @@ const GIORNI_ALLENAMENTO_ORDINATI = [
 ];
 
 const PALETTE_COLORI_SQUADRE: { nomeColore: string; hex: string; bordo: string }[] = [
-  { nomeColore: 'Blu acciaio', hex: '#93c5fd', bordo: '#2563eb' },
-  { nomeColore: 'Verde salvia', hex: '#86efac', bordo: '#16a34a' },
-  { nomeColore: 'Albicocca', hex: '#fdba74', bordo: '#ea580c' },
-  { nomeColore: 'Glicine', hex: '#d8b4fe', bordo: '#9333ea' },
-  { nomeColore: 'Rosa confetto', hex: '#f9a8d4', bordo: '#db2777' },
-  { nomeColore: 'Giallo senape', hex: '#fde047', bordo: '#ca8a04' },
-  { nomeColore: 'Ciano', hex: '#67e8f9', bordo: '#0891b2' },
-  { nomeColore: 'Corallo', hex: '#fca5a5', bordo: '#dc2626' },
-  { nomeColore: 'Menta', hex: '#6ee7b7', bordo: '#059669' },
-  { nomeColore: 'Pervinca', hex: '#a5b4fc', bordo: '#4f46e5' },
-  { nomeColore: 'Ambra', hex: '#fcd34d', bordo: '#d97706' },
-  { nomeColore: 'Lavanda', hex: '#c4b5fd', bordo: '#7c3aed' },
-  { nomeColore: 'Lime', hex: '#bef264', bordo: '#65a30d' },
-  { nomeColore: 'Celeste', hex: '#7dd3fc', bordo: '#0284c7' },
+  { nomeColore: 'Terracotta', hex: '#f4a261', bordo: '#c2591b' },
+  { nomeColore: 'Turchese', hex: '#5eead4', bordo: '#0f766e' },
+  { nomeColore: 'Malva', hex: '#e879f9', bordo: '#a21caf' },
+  { nomeColore: 'Oliva', hex: '#d9f99d', bordo: '#4d7c0f' },
+  { nomeColore: 'Pesca', hex: '#fed7aa', bordo: '#c2410c' },
+  { nomeColore: 'Indaco chiaro', hex: '#c7d2fe', bordo: '#4338ca' },
+  { nomeColore: 'Acquamarina', hex: '#99f6e4', bordo: '#0d9488' },
+  { nomeColore: 'Fucsia pastello', hex: '#f5d0fe', bordo: '#c026d3' },
+  { nomeColore: 'Zafferano', hex: '#fef08a', bordo: '#a16207' },
+  { nomeColore: 'Azzurro polvere', hex: '#bae6fd', bordo: '#0369a1' },
+  { nomeColore: 'Salmone', hex: '#fecaca', bordo: '#b91c1c' },
+  { nomeColore: 'Pistacchio', hex: '#bbf7d0', bordo: '#15803d' },
+  { nomeColore: 'Orchidea', hex: '#e9d5ff', bordo: '#6d28d9' },
+  { nomeColore: 'Sabbia', hex: '#fde68a', bordo: '#b45309' },
 ];
 
 const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
@@ -200,7 +200,7 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
   { tipo: 'palestra', etichetta: 'Nuova Palestra' },
 ];
 
-const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsDistintiUnivoci';
+const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsNuovaPalette2026';
 const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
 
 function normalizzaColorePalette(hexValore: string): string | null {
