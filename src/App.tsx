@@ -23,7 +23,7 @@ type ArticoloMagazzino =
 
 type TagliaMagazzino = 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'Unica';
 
-type TipoMovimentoMagazzino = 'carico' | 'distribuzione';
+type TipoMovimentoMagazzino = 'carico' | 'assegnazione' | 'distribuzione';
 
 interface MovimentoMagazzino {
   id: string;
@@ -35,6 +35,14 @@ interface MovimentoMagazzino {
   tesserato: string;
   squadra: string;
   note: string;
+  consegnato?: boolean;
+  dataConsegna?: string;
+}
+
+interface DettaglioGiacenzaCella {
+  totale: number;
+  assegnati: number;
+  disponibili: number;
 }
 
 interface OpzioneEntita {
@@ -258,6 +266,82 @@ function formattaTagliaVisuale(
   return taglia;
 }
 
+function movimentoAssegnazioneInAttesa(mov: MovimentoMagazzino): boolean {
+  return mov.tipo === 'assegnazione' && !mov.consegnato;
+}
+
+function calcolaStatoGiacenzeMagazzino(movimenti: MovimentoMagazzino[]): {
+  matrice: Map<string, DettaglioGiacenzaCella>;
+  totaleInMagazzino: number;
+  totaleAssegnatiInAttesa: number;
+  totaleDisponibiliLiberi: number;
+  totaleDistribuiti: number;
+} {
+  const carichiMap = new Map<string, number>();
+  const distribuitiMap = new Map<string, number>();
+  const assegnazioniAperteMap = new Map<string, number>();
+
+  ARTICOLI_MAGAZZINO.forEach((art) => {
+    TAGLIE_MAGAZZINO.forEach((tg) => {
+      const chiave = `${art}|${tg}`;
+      carichiMap.set(chiave, 0);
+      distribuitiMap.set(chiave, 0);
+      assegnazioniAperteMap.set(chiave, 0);
+    });
+  });
+
+  let totaleDistribuiti = 0;
+
+  movimenti.forEach((mov) => {
+    const tagliaEffettiva = normalizzaTagliaPerArticolo(mov.articolo, mov.taglia);
+    const chiave = `${mov.articolo}|${tagliaEffettiva}`;
+
+    if (mov.tipo === 'carico') {
+      carichiMap.set(chiave, (carichiMap.get(chiave) ?? 0) + mov.quantita);
+    } else if (mov.tipo === 'distribuzione') {
+      distribuitiMap.set(chiave, (distribuitiMap.get(chiave) ?? 0) + mov.quantita);
+      totaleDistribuiti += mov.quantita;
+    } else if (mov.tipo === 'assegnazione' && !mov.consegnato) {
+      assegnazioniAperteMap.set(
+        chiave,
+        (assegnazioniAperteMap.get(chiave) ?? 0) + mov.quantita
+      );
+    }
+  });
+
+  const matrice = new Map<string, DettaglioGiacenzaCella>();
+  let totaleInMagazzino = 0;
+  let totaleAssegnatiInAttesa = 0;
+  let totaleDisponibiliLiberi = 0;
+
+  ARTICOLI_MAGAZZINO.forEach((art) => {
+    TAGLIE_MAGAZZINO.forEach((tg) => {
+      const chiave = `${art}|${tg}`;
+      const carichi = carichiMap.get(chiave) ?? 0;
+      const distribuiti = distribuitiMap.get(chiave) ?? 0;
+      const assegnati = assegnazioniAperteMap.get(chiave) ?? 0;
+
+      // I capi assegnati ma non ancora consegnati restano formalmente in magazzino
+      const totale = carichi - distribuiti;
+      const disponibili = totale - assegnati;
+
+      matrice.set(chiave, { totale, assegnati, disponibili });
+
+      totaleInMagazzino += totale;
+      totaleAssegnatiInAttesa += assegnati;
+      totaleDisponibiliLiberi += disponibili;
+    });
+  });
+
+  return {
+    matrice,
+    totaleInMagazzino,
+    totaleAssegnatiInAttesa,
+    totaleDisponibiliLiberi,
+    totaleDistribuiti,
+  };
+}
+
 const PALETTE_COLORI_SQUADRE: { nomeColore: string; hex: string; bordo: string }[] = [
   { nomeColore: 'Terracotta', hex: '#f4a261', bordo: '#c2591b' },
   { nomeColore: 'Turchese', hex: '#5eead4', bordo: '#0f766e' },
@@ -287,7 +371,7 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
 
 const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsUnici2026V2';
 const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
-const CHIAVE_STORAGE_MAGAZZINO = 'bvaMovimentiMagazzino2026V1';
+const CHIAVE_STORAGE_MAGAZZINO = 'bvaMovimentiMagazzino2026V2';
 
 function normalizzaColorePalette(hexValore: string): string | null {
   const pulito = hexValore.trim().toLowerCase();
@@ -1158,12 +1242,16 @@ export default function App() {
   const [erroreMessaggio, setErroreMessaggio] = useState<string>('');
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
 
-  // Stato sezione Magazzino
+  // Stato sezione Magazzino (Carico, Assegnazione in attesa di consegna, Distribuzione)
   const [movimentiMagazzino, setMovimentiMagazzino] = useState<MovimentoMagazzino[]>(
     () => {
       try {
         const salvati = window.localStorage.getItem(CHIAVE_STORAGE_MAGAZZINO);
-        return salvati ? (JSON.parse(salvati) as MovimentoMagazzino[]) : [];
+        if (salvati) {
+          return JSON.parse(salvati) as MovimentoMagazzino[];
+        }
+        const precedentiV1 = window.localStorage.getItem('bvaMovimentiMagazzino2026V1');
+        return precedentiV1 ? (JSON.parse(precedentiV1) as MovimentoMagazzino[]) : [];
       } catch {
         return [];
       }
@@ -1358,38 +1446,16 @@ export default function App() {
     }
   }, [movimentiMagazzino]);
 
-  const matriceGiacenze = useMemo(() => {
-    const mappa = new Map<string, number>();
-    ARTICOLI_MAGAZZINO.forEach((art) => {
-      TAGLIE_MAGAZZINO.forEach((tg) => {
-        mappa.set(`${art}|${tg}`, 0);
-      });
-    });
+  const statoMagazzino = useMemo(
+    () => calcolaStatoGiacenzeMagazzino(movimentiMagazzino),
+    [movimentiMagazzino]
+  );
 
-    movimentiMagazzino.forEach((mov) => {
-      const tagliaEffettiva = normalizzaTagliaPerArticolo(mov.articolo, mov.taglia);
-      const chiave = `${mov.articolo}|${tagliaEffettiva}`;
-      const attuale = mappa.get(chiave) ?? 0;
-      const delta = mov.tipo === 'carico' ? mov.quantita : -mov.quantita;
-      mappa.set(chiave, attuale + delta);
-    });
-
-    return mappa;
-  }, [movimentiMagazzino]);
-
-  const totalePezziMagazzino = useMemo(() => {
-    let somma = 0;
-    matriceGiacenze.forEach((valore) => {
-      somma += valore;
-    });
-    return somma;
-  }, [matriceGiacenze]);
-
-  const totaleDistribuiti = useMemo(() => {
-    return movimentiMagazzino
-      .filter((m) => m.tipo === 'distribuzione')
-      .reduce((acc, m) => acc + m.quantita, 0);
-  }, [movimentiMagazzino]);
+  const matriceGiacenze = statoMagazzino.matrice;
+  const totalePezziMagazzino = statoMagazzino.totaleInMagazzino;
+  const totaleAssegnatiInAttesa = statoMagazzino.totaleAssegnatiInAttesa;
+  const totaleDisponibiliLiberi = statoMagazzino.totaleDisponibiliLiberi;
+  const totaleDistribuiti = statoMagazzino.totaleDistribuiti;
 
   const movimentiFiltrati = useMemo(() => {
     return movimentiMagazzino.filter((mov) => {
@@ -1405,8 +1471,12 @@ export default function App() {
           return false;
         }
       }
-      if (filtroTipoMovimento !== 'tutti' && mov.tipo !== filtroTipoMovimento) {
-        return false;
+      if (filtroTipoMovimento !== 'tutti') {
+        if (filtroTipoMovimento === 'assegnazioneAperta') {
+          if (!movimentoAssegnazioneInAttesa(mov)) return false;
+        } else if (mov.tipo !== filtroTipoMovimento) {
+          return false;
+        }
       }
       return true;
     });
@@ -1452,22 +1522,70 @@ export default function App() {
 
     const tagliaEffettiva = normalizzaTagliaPerArticolo(articoloForm, tagliaForm);
     const chiaveArticoloTaglia = `${articoloForm}|${tagliaEffettiva}`;
-    const giacenzaAttuale = matriceGiacenze.get(chiaveArticoloTaglia) ?? 0;
+    const cellaGiacenza = matriceGiacenze.get(chiaveArticoloTaglia) ?? {
+      totale: 0,
+      assegnati: 0,
+      disponibili: 0,
+    };
 
-    if (tipoMovimentoForm === 'distribuzione' && qtaNumerica > giacenzaAttuale) {
-      const etichettaTaglia = articoloSenzaTaglia(articoloForm)
-        ? 'senza taglia'
-        : `taglia ${tagliaEffettiva}`;
+    const tesseratoPulito = tesseratoForm.trim();
+    if (
+      (tipoMovimentoForm === 'assegnazione' || tipoMovimentoForm === 'distribuzione') &&
+      !tesseratoPulito
+    ) {
       setErroreMagazzino(
-        `Disponibilità insufficiente per ${articoloForm} (${etichettaTaglia}; giacenza attuale: ${giacenzaAttuale}).`
+        tipoMovimentoForm === 'assegnazione'
+          ? 'Indica il nominativo dell’atleta a cui assegnare il capo.'
+          : 'Indica il nominativo dell’atleta a cui distribuire il capo.'
       );
       return;
     }
 
-    const tesseratoPulito = tesseratoForm.trim();
-    if (tipoMovimentoForm === 'distribuzione' && !tesseratoPulito) {
-      setErroreMagazzino('Indica il nominativo del tesserato per la distribuzione.');
-      return;
+    const etichettaTaglia = articoloSenzaTaglia(articoloForm)
+      ? 'senza taglia'
+      : `taglia ${tagliaEffettiva}`;
+
+    if (tipoMovimentoForm === 'assegnazione') {
+      if (qtaNumerica > cellaGiacenza.disponibili) {
+        setErroreMagazzino(
+          `Disponibilità libera insufficiente per assegnare ${articoloForm} (${etichettaTaglia}; disponibili liberi: ${cellaGiacenza.disponibili}, in attesa di consegna: ${cellaGiacenza.assegnati}).`
+        );
+        return;
+      }
+    } else if (tipoMovimentoForm === 'distribuzione') {
+      // Se l'atleta ha già una o più assegnazioni aperte sullo stesso articolo/taglia,
+      // quelle quote risultano già impegnate per lui e non erodono i disponibili liberi altrui.
+      const assegnazioniAperteAtleta = movimentiMagazzino
+        .filter(
+          (m) =>
+            movimentoAssegnazioneInAttesa(m) &&
+            m.articolo === articoloForm &&
+            normalizzaTagliaPerArticolo(m.articolo, m.taglia) === tagliaEffettiva &&
+            normalizzaTesto(m.tesserato) === normalizzaTesto(tesseratoPulito)
+        )
+        .reduce((acc, m) => acc + m.quantita, 0);
+
+      const quotaCopertaDaAssegnazioneAtleta = Math.min(
+        qtaNumerica,
+        assegnazioniAperteAtleta
+      );
+      const quotaDaDisponibiliLiberi = qtaNumerica - quotaCopertaDaAssegnazioneAtleta;
+
+      if (qtaNumerica > cellaGiacenza.totale) {
+        setErroreMagazzino(
+          `Giacenza totale insufficiente per ${articoloForm} (${etichettaTaglia}; totale a magazzino: ${cellaGiacenza.totale}).`
+        );
+        return;
+      }
+
+      if (quotaDaDisponibiliLiberi > cellaGiacenza.disponibili) {
+        setErroreMagazzino(
+          `Disponibilità libera insufficiente per ${articoloForm} (${etichettaTaglia}; disponibili liberi: ${cellaGiacenza.disponibili}, impegnati per altri atleti: ${
+            cellaGiacenza.assegnati - quotaCopertaDaAssegnazioneAtleta
+          }).`
+        );
+        return;
+      }
     }
 
     const nuovoMovimento: MovimentoMagazzino = {
@@ -1480,9 +1598,40 @@ export default function App() {
       tesserato: tesseratoPulito,
       squadra: squadraMovimentoForm.trim(),
       note: noteMovimentoForm.trim(),
+      consegnato: tipoMovimentoForm === 'distribuzione',
+      dataConsegna: tipoMovimentoForm === 'distribuzione' ? dataPulita : undefined,
     };
 
-    setMovimentiMagazzino((precedenti) => [nuovoMovimento, ...precedenti]);
+    setMovimentiMagazzino((precedenti) => {
+      let aggiornati = [nuovoMovimento, ...precedenti];
+
+      if (tipoMovimentoForm === 'distribuzione' && tesseratoPulito) {
+        let residuoDaScalare = qtaNumerica;
+        aggiornati = aggiornati.map((item) => {
+          if (residuoDaScalare <= 0) return item;
+          if (
+            movimentoAssegnazioneInAttesa(item) &&
+            item.articolo === articoloForm &&
+            normalizzaTagliaPerArticolo(item.articolo, item.taglia) ===
+              tagliaEffettiva &&
+            normalizzaTesto(item.tesserato) === normalizzaTesto(tesseratoPulito)
+          ) {
+            if (item.quantita <= residuoDaScalare) {
+              residuoDaScalare -= item.quantita;
+              return {
+                ...item,
+                consegnato: true,
+                dataConsegna: dataPulita,
+              };
+            }
+          }
+          return item;
+        });
+      }
+
+      return aggiornati;
+    });
+
     setQuantitaForm('1');
     setTesseratoForm('');
     setNoteMovimentoForm('');
@@ -1491,10 +1640,69 @@ export default function App() {
       ? `${articoloForm} (senza taglia)`
       : `${articoloForm} (taglia ${tagliaEffettiva})`;
 
+    if (tipoMovimentoForm === 'carico') {
+      setAvvisoSuccesso(
+        `Caricati ${qtaNumerica} pz di ${etichettaArticolo} in data ${dataPulita}.`
+      );
+    } else if (tipoMovimentoForm === 'assegnazione') {
+      setAvvisoSuccesso(
+        `Assegnati ${qtaNumerica} pz di ${etichettaArticolo} a ${tesseratoPulito} (in attesa di consegna · restano in magazzino).`
+      );
+    } else {
+      setAvvisoSuccesso(
+        `Distribuiti/consegnati ${qtaNumerica} pz di ${etichettaArticolo} a ${tesseratoPulito} in data ${dataPulita}.`
+      );
+    }
+  }
+
+  function gestisciConsegnaAssegnazione(idAssegnazione: string) {
+    setErroreMagazzino('');
+    setAvvisoSuccesso('');
+
+    const assegnazioneTarget = movimentiMagazzino.find(
+      (item) => item.id === idAssegnazione
+    );
+    if (!assegnazioneTarget || !movimentoAssegnazioneInAttesa(assegnazioneTarget)) {
+      return;
+    }
+
+    const dataConsegnaOggi = ottieniDataOggiGgMmAaaa();
+    const tagliaEffettiva = normalizzaTagliaPerArticolo(
+      assegnazioneTarget.articolo,
+      assegnazioneTarget.taglia
+    );
+
+    const movimentoDistribuzione: MovimentoMagazzino = {
+      id: `mov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      dataMovimento: dataConsegnaOggi,
+      tipo: 'distribuzione',
+      articolo: assegnazioneTarget.articolo,
+      taglia: tagliaEffettiva,
+      quantita: assegnazioneTarget.quantita,
+      tesserato: assegnazioneTarget.tesserato,
+      squadra: assegnazioneTarget.squadra,
+      note: assegnazioneTarget.note
+        ? `${assegnazioneTarget.note} (da assegnazione del ${assegnazioneTarget.dataMovimento})`
+        : `Consegna assegnazione del ${assegnazioneTarget.dataMovimento}`,
+      consegnato: true,
+      dataConsegna: dataConsegnaOggi,
+    };
+
+    setMovimentiMagazzino((precedenti) => [
+      movimentoDistribuzione,
+      ...precedenti.map((item) =>
+        item.id === idAssegnazione
+          ? { ...item, consegnato: true, dataConsegna: dataConsegnaOggi }
+          : item
+      ),
+    ]);
+
+    const etichettaTaglia = articoloSenzaTaglia(assegnazioneTarget.articolo)
+      ? 'senza taglia'
+      : `taglia ${tagliaEffettiva}`;
+
     setAvvisoSuccesso(
-      tipoMovimentoForm === 'carico'
-        ? `Caricati ${qtaNumerica} pz di ${etichettaArticolo} in data ${dataPulita}.`
-        : `Distribuiti ${qtaNumerica} pz di ${etichettaArticolo} a ${tesseratoPulito} in data ${dataPulita}.`
+      `Consegnati ${assegnazioneTarget.quantita} pz di ${assegnazioneTarget.articolo} (${etichettaTaglia}) a ${assegnazioneTarget.tesserato} e scaricati dal magazzino.`
     );
   }
 
@@ -4581,45 +4789,68 @@ export default function App() {
             </div>
           ) : (
             <div className="space-y-5">
-              {/* Riepilogo KPI Magazzino */}
-              <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {/* Riepilogo KPI Magazzino: Giacenza Totale, Assegnati da consegnare, Disponibili liberi */}
+              <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded border border-slate-300 bg-white p-4 shadow-xs">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Giacenza totale a magazzino
+                    In magazzino (totale)
                   </div>
                   <div className="mt-1 text-2xl font-bold text-slate-900">
                     {totalePezziMagazzino}{' '}
                     <span className="text-xs font-medium text-slate-500">pz</span>
                   </div>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Include capi assegnati in attesa di consegna
+                  </p>
+                </div>
+
+                <div className="rounded border border-amber-300 bg-amber-50/50 p-4 shadow-xs">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                    Assegnati da consegnare
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-amber-900">
+                    {totaleAssegnatiInAttesa}{' '}
+                    <span className="text-xs font-medium text-amber-700">pz</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-amber-800">
+                    Impegnati ad atleti, ancora in magazzino
+                  </p>
+                </div>
+
+                <div className="rounded border border-emerald-300 bg-emerald-50/50 p-4 shadow-xs">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                    Disponibili liberi
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-emerald-900">
+                    {totaleDisponibiliLiberi}{' '}
+                    <span className="text-xs font-medium text-emerald-700">pz</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-emerald-800">
+                    Liberi per nuove assegnazioni o uscite
+                  </p>
                 </div>
 
                 <div className="rounded border border-slate-300 bg-white p-4 shadow-xs">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Pezzi distribuiti ai tesserati
+                    Consegnati / Distribuiti
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-emerald-700">
+                  <div className="mt-1 text-2xl font-bold text-blue-700">
                     {totaleDistribuiti}{' '}
                     <span className="text-xs font-medium text-slate-500">pz</span>
                   </div>
-                </div>
-
-                <div className="rounded border border-slate-300 bg-white p-4 shadow-xs">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Movimenti registrati
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-blue-700">
-                    {movimentiMagazzino.length}
-                  </div>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Trasferimento completato ({movimentiMagazzino.length} movimenti)
+                  </p>
                 </div>
               </section>
 
-              {/* Form Carico / Distribuzione ai tesserati */}
+              {/* Form Carico / Assegnazione / Distribuzione */}
               <section className="rounded border border-slate-300 bg-white p-5 shadow-xs">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
-                    + Carico o Distribuzione Materiale Sportivo
+                    + Carico, Assegnazione o Distribuzione Materiale Sportivo
                   </h2>
-                  <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                  <div className="inline-flex flex-wrap rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
                     <button
                       type="button"
                       onClick={() => {
@@ -4632,7 +4863,21 @@ export default function App() {
                           : 'text-slate-700 hover:bg-white'
                       }`}
                     >
-                      Carico (Acquisto)
+                      Carico
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTipoMovimentoForm('assegnazione');
+                        setErroreMagazzino('');
+                      }}
+                      className={`rounded px-3 py-1 font-semibold ${
+                        tipoMovimentoForm === 'assegnazione'
+                          ? 'bg-amber-600 text-white'
+                          : 'text-slate-700 hover:bg-white'
+                      }`}
+                    >
+                      Assegnazione (in attesa)
                     </button>
                     <button
                       type="button"
@@ -4646,7 +4891,7 @@ export default function App() {
                           : 'text-slate-700 hover:bg-white'
                       }`}
                     >
-                      Distribuzione a Tesserato
+                      Distribuzione / Consegna
                     </button>
                   </div>
                 </div>
@@ -4799,12 +5044,13 @@ export default function App() {
                       htmlFor="inputTesseratoMagazzino"
                       className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                      Tesserato {tipoMovimentoForm === 'distribuzione' ? '*' : '(opzionale)'}
+                      Atleta / Tesserato{' '}
+                      {tipoMovimentoForm === 'carico' ? '(opzionale)' : '*'}
                     </label>
                     <input
                       id="inputTesseratoMagazzino"
                       type="text"
-                      placeholder="Nome e cognome tesserato..."
+                      placeholder="Nome e cognome atleta..."
                       value={tesseratoForm}
                       onChange={(evento) => setTesseratoForm(evento.target.value)}
                       className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
@@ -4843,7 +5089,7 @@ export default function App() {
                     <input
                       id="inputNoteMagazzino"
                       type="text"
-                      placeholder="es. Numero maglia, fornitore, kit completo..."
+                      placeholder="es. Numero maglia, data prevista consegna, kit completo..."
                       value={noteMovimentoForm}
                       onChange={(evento) => setNoteMovimentoForm(evento.target.value)}
                       className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
@@ -4856,25 +5102,30 @@ export default function App() {
                       className={`w-full rounded border px-4 py-1.5 text-xs font-semibold text-white ${
                         tipoMovimentoForm === 'carico'
                           ? 'border-emerald-700 bg-emerald-600 hover:bg-emerald-700'
+                          : tipoMovimentoForm === 'assegnazione'
+                          ? 'border-amber-700 bg-amber-600 hover:bg-amber-700'
                           : 'border-blue-700 bg-blue-600 hover:bg-blue-700'
                       }`}
                     >
                       {tipoMovimentoForm === 'carico'
                         ? 'Registra Carico'
+                        : tipoMovimentoForm === 'assegnazione'
+                        ? 'Registra Assegnazione'
                         : 'Registra Distribuzione'}
                     </button>
                   </div>
                 </form>
               </section>
 
-              {/* Matrice Giacenze per Articolo e Taglia */}
+              {/* Matrice Giacenze: Totale in magazzino, Disponibili liberi e Assegnati in attesa */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
                   <span>
-                    Giacenze Materiale Sportivo per Taglia · Borse e Zaini senza taglia
-                    (—)
+                    Giacenze per Articolo e Taglia · <strong>Totale</strong> in magazzino
+                    (<strong>Liberi</strong> / <strong>Ass.</strong> in attesa di
+                    consegna)
                   </span>
-                  <span>Clicca una cella disponibile per selezionare articolo e taglia</span>
+                  <span>Clicca una cella per preselezionare articolo e taglia</span>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -4885,12 +5136,12 @@ export default function App() {
                         {TAGLIE_MAGAZZINO.map((tagliaItem) => (
                           <th
                             key={tagliaItem}
-                            className="w-24 border border-slate-700 px-2 py-2 text-center"
+                            className="w-28 border border-slate-700 px-2 py-2 text-center"
                           >
                             {tagliaItem}
                           </th>
                         ))}
-                        <th className="w-28 border border-slate-700 bg-slate-900 px-2 py-2 text-center">
+                        <th className="w-32 border border-slate-700 bg-slate-900 px-2 py-2 text-center">
                           Totale Articolo
                         </th>
                       </tr>
@@ -4899,9 +5150,16 @@ export default function App() {
                       {ARTICOLI_MAGAZZINO.map((articoloItem, idxArt) => {
                         const senzaTaglia = articoloSenzaTaglia(articoloItem);
                         let totaleArticolo = 0;
+                        let assegnatiArticolo = 0;
+                        let disponibiliArticolo = 0;
+
                         TAGLIE_MAGAZZINO.forEach((tg) => {
-                          totaleArticolo +=
-                            matriceGiacenze.get(`${articoloItem}|${tg}`) ?? 0;
+                          const cella = matriceGiacenze.get(`${articoloItem}|${tg}`);
+                          if (cella) {
+                            totaleArticolo += cella.totale;
+                            assegnatiArticolo += cella.assegnati;
+                            disponibiliArticolo += cella.disponibili;
+                          }
                         });
 
                         return (
@@ -4929,14 +5187,20 @@ export default function App() {
                                 );
                               }
 
-                              const qtaCella =
-                                matriceGiacenze.get(`${articoloItem}|${tagliaItem}`) ?? 0;
+                              const cella = matriceGiacenze.get(
+                                `${articoloItem}|${tagliaItem}`
+                              ) ?? {
+                                totale: 0,
+                                assegnati: 0,
+                                disponibili: 0,
+                              };
+
                               const classeCella =
-                                qtaCella <= 0
-                                  ? 'bg-red-50 text-red-700 font-semibold'
-                                  : qtaCella <= 3
-                                  ? 'bg-amber-50 text-amber-900 font-bold'
-                                  : 'bg-emerald-50/60 text-emerald-950 font-bold';
+                                cella.totale <= 0
+                                  ? 'bg-red-50/70 text-red-800'
+                                  : cella.disponibili <= 0
+                                  ? 'bg-amber-50/80 text-amber-950'
+                                  : 'bg-emerald-50/50 text-slate-900';
 
                               return (
                                 <td
@@ -4946,14 +5210,24 @@ export default function App() {
                                     setTagliaForm(tagliaItem);
                                     setErroreMagazzino('');
                                   }}
-                                  className={`cursor-pointer border border-slate-300 px-2 py-2 text-center font-mono ${classeCella} hover:brightness-95`}
+                                  className={`cursor-pointer border border-slate-300 px-2 py-1.5 text-center font-mono ${classeCella} hover:brightness-95`}
                                 >
-                                  {qtaCella}
+                                  <div className="text-xs font-bold">{cella.totale}</div>
+                                  <div className="text-[10px] leading-tight text-slate-600">
+                                    {cella.disponibili} lib
+                                    {cella.assegnati > 0 ? ` · ${cella.assegnati} ass` : ''}
+                                  </div>
                                 </td>
                               );
                             })}
-                            <td className="border border-slate-300 bg-slate-100 px-2 py-2 text-center font-mono font-bold text-slate-900">
-                              {totaleArticolo}
+                            <td className="border border-slate-300 bg-slate-100 px-2 py-1.5 text-center font-mono text-slate-900">
+                              <div className="text-xs font-bold">{totaleArticolo}</div>
+                              <div className="text-[10px] leading-tight text-slate-600">
+                                {disponibiliArticolo} lib
+                                {assegnatiArticolo > 0
+                                  ? ` · ${assegnatiArticolo} ass`
+                                  : ''}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -4963,7 +5237,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Storico Movimenti */}
+              {/* Storico Movimenti con azione Consegna rapida per le assegnazioni in attesa */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-2 text-xs">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
@@ -4979,7 +5253,11 @@ export default function App() {
                     >
                       <option value="tutti">Tutti i movimenti</option>
                       <option value="carico">Solo carichi</option>
-                      <option value="distribuzione">Solo distribuzioni</option>
+                      <option value="assegnazioneAperta">
+                        Assegnazioni in attesa di consegna
+                      </option>
+                      <option value="assegnazione">Tutte le assegnazioni</option>
+                      <option value="distribuzione">Solo distribuzioni / consegne</option>
                     </select>
 
                     <select
@@ -5019,7 +5297,7 @@ export default function App() {
                     <thead>
                       <tr className="bg-slate-100 text-[11px] font-semibold text-slate-700">
                         <th className="border border-slate-300 px-2.5 py-1.5">Data</th>
-                        <th className="border border-slate-300 px-2.5 py-1.5">Tipo</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Tipo / Stato</th>
                         <th className="border border-slate-300 px-2.5 py-1.5">Articolo</th>
                         <th className="border border-slate-300 px-2.5 py-1.5 text-center">
                           Taglia
@@ -5027,7 +5305,7 @@ export default function App() {
                         <th className="border border-slate-300 px-2.5 py-1.5 text-center">
                           Qtà
                         </th>
-                        <th className="border border-slate-300 px-2.5 py-1.5">Tesserato</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Atleta</th>
                         <th className="border border-slate-300 px-2.5 py-1.5">Squadra</th>
                         <th className="border border-slate-300 px-2.5 py-1.5">Note</th>
                         <th className="border border-slate-300 px-2.5 py-1.5 text-center">
@@ -5043,55 +5321,87 @@ export default function App() {
                             className="border border-slate-300 px-4 py-8 text-center text-slate-500"
                           >
                             Nessun movimento registrato in magazzino. Usa il modulo qui
-                            sopra per caricare materiale o distribuirlo ai tesserati.
+                            sopra per caricare, assegnare ad un atleta o distribuire.
                           </td>
                         </tr>
                       ) : (
-                        movimentiFiltrati.map((mov) => (
-                          <tr key={mov.id} className="hover:bg-slate-50">
-                            <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5 font-mono text-slate-800">
-                              {mov.dataMovimento}
-                            </td>
-                            <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5">
-                              {mov.tipo === 'carico' ? (
-                                <span className="inline-flex rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
-                                  Carico
-                                </span>
-                              ) : (
-                                <span className="inline-flex rounded border border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900">
-                                  Distribuzione
-                                </span>
-                              )}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
-                              {mov.articolo}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
-                              {formattaTagliaVisuale(mov.articolo, mov.taglia)}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
-                              {mov.tipo === 'carico' ? `+${mov.quantita}` : `-${mov.quantita}`}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
-                              {mov.tesserato || '—'}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
-                              {mov.squadra || '—'}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-700">
-                              {mov.note || '—'}
-                            </td>
-                            <td className="border border-slate-300 px-2 py-1 text-center">
-                              <button
-                                type="button"
-                                onClick={() => gestisciEliminaMovimentoMagazzino(mov.id)}
-                                className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
-                              >
-                                Elimina
-                              </button>
-                            </td>
-                          </tr>
-                        ))
+                        movimentiFiltrati.map((mov) => {
+                          const inAttesa = movimentoAssegnazioneInAttesa(mov);
+                          return (
+                            <tr key={mov.id} className="hover:bg-slate-50">
+                              <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5 font-mono text-slate-800">
+                                {mov.dataMovimento}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5">
+                                {mov.tipo === 'carico' && (
+                                  <span className="inline-flex rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
+                                    Carico
+                                  </span>
+                                )}
+                                {mov.tipo === 'assegnazione' && inAttesa && (
+                                  <span className="inline-flex rounded border border-amber-400 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-950">
+                                    Assegnato · In attesa
+                                  </span>
+                                )}
+                                {mov.tipo === 'assegnazione' && !inAttesa && (
+                                  <span className="inline-flex rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                    Assegnato · Consegnato
+                                    {mov.dataConsegna ? ` (${mov.dataConsegna})` : ''}
+                                  </span>
+                                )}
+                                {mov.tipo === 'distribuzione' && (
+                                  <span className="inline-flex rounded border border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900">
+                                    Distribuzione / Consegnato
+                                  </span>
+                                )}
+                              </td>
+                              <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
+                                {mov.articolo}
+                              </td>
+                              <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
+                                {formattaTagliaVisuale(mov.articolo, mov.taglia)}
+                              </td>
+                              <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
+                                {mov.tipo === 'carico'
+                                  ? `+${mov.quantita}`
+                                  : mov.tipo === 'assegnazione'
+                                  ? `${mov.quantita}`
+                                  : `-${mov.quantita}`}
+                              </td>
+                              <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                                {mov.tesserato || '—'}
+                              </td>
+                              <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                                {mov.squadra || '—'}
+                              </td>
+                              <td className="border border-slate-300 px-2.5 py-1.5 text-slate-700">
+                                {mov.note || '—'}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1 text-center">
+                                <div className="inline-flex items-center gap-1">
+                                  {inAttesa && (
+                                    <button
+                                      type="button"
+                                      onClick={() => gestisciConsegnaAssegnazione(mov.id)}
+                                      className="rounded border border-blue-700 bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-blue-700"
+                                    >
+                                      Consegna ora
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      gestisciEliminaMovimentoMagazzino(mov.id)
+                                    }
+                                    className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                                  >
+                                    Elimina
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
@@ -5688,304 +5998,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Modale Aggiunte */}
-      {modaleAggiuntaAperta && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titoloModaleAggiunta"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-        >
-          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
-            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
-              <div>
-                <h3
-                  id="titoloModaleAggiunta"
-                  className="text-base font-bold text-slate-900"
-                >
-                  {modaleAggiuntaAperta === 'squadra' && 'Nuova Squadra'}
-                  {modaleAggiuntaAperta === 'evento' && 'Nuovo Evento'}
-                  {modaleAggiuntaAperta === 'avversario' && 'Nuovo Avversario'}
-                  {modaleAggiuntaAperta === 'staff' && 'Nuovo Staff'}
-                  {modaleAggiuntaAperta === 'palestra' && 'Nuova Palestra'}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Inserimento rapido nell’anagrafica di archivio
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={chiudiModaleAggiunta}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-              >
-                Chiudi
-              </button>
-            </div>
-
-            {erroreModaleAggiunta && (
-              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
-                {erroreModaleAggiunta}
-              </div>
-            )}
-
-            {modaleAggiuntaAperta === 'squadra' && (
-              <form onSubmit={gestisciAggiuntaSquadra} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="inputNuovaSquadra"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Nome squadra *
-                  </label>
-                  <input
-                    id="inputNuovaSquadra"
-                    type="text"
-                    placeholder="es. Under 16 F"
-                    value={nuovaSquadraNome}
-                    onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <CampoRicercabile
-                    idInput="selectNuovaSquadraAllenatore"
-                    etichetta="Allenatore (da staff.nome)"
-                    placeholder="Seleziona allenatore..."
-                    testoRicerca={nuovaSquadraAllenatore}
-                    opzioni={opzioniStaffRicerca}
-                    onCambioTesto={(nuovoTesto) => setNuovaSquadraAllenatore(nuovoTesto)}
-                    onSelezionaOpzione={(opzione) =>
-                      setNuovaSquadraAllenatore(opzione.name)
-                    }
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-                  <button
-                    type="button"
-                    onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Annulla
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={aggiuntaSquadraInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    {aggiuntaSquadraInCorso ? 'Salvataggio...' : 'Salva squadra'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {modaleAggiuntaAperta === 'evento' && (
-              <form onSubmit={gestisciAggiuntaEvento} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="inputNuovoEvento"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Evento *
-                  </label>
-                  <input
-                    id="inputNuovoEvento"
-                    type="text"
-                    placeholder="es. 1DM / U16F"
-                    value={nuovoEventoValore}
-                    onChange={(evento) => setNuovoEventoValore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-                  <button
-                    type="button"
-                    onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Annulla
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={aggiuntaEventoInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    {aggiuntaEventoInCorso ? 'Salvataggio...' : 'Salva evento'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {modaleAggiuntaAperta === 'avversario' && (
-              <form onSubmit={gestisciAggiuntaAvversario} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="inputNuovoAvversario"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Avversario *
-                  </label>
-                  <input
-                    id="inputNuovoAvversario"
-                    type="text"
-                    placeholder="es. Volley Milano"
-                    value={nuovoAvversarioValore}
-                    onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-                  <button
-                    type="button"
-                    onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Annulla
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={aggiuntaAvversarioInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    {aggiuntaAvversarioInCorso ? 'Salvataggio...' : 'Salva avversario'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {modaleAggiuntaAperta === 'staff' && (
-              <form onSubmit={gestisciAggiuntaStaff} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="inputNuovoStaff"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Nominativo staff *
-                  </label>
-                  <input
-                    id="inputNuovoStaff"
-                    type="text"
-                    placeholder="es. Mario Rossi"
-                    value={nuovoStaffValore}
-                    onChange={(evento) => setNuovoStaffValore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-                  <button
-                    type="button"
-                    onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Annulla
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={aggiuntaStaffInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    {aggiuntaStaffInCorso ? 'Salvataggio...' : 'Salva staff'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {modaleAggiuntaAperta === 'palestra' && (
-              <form onSubmit={gestisciAggiuntaPalestra} className="space-y-3">
-                <div>
-                  <label
-                    htmlFor="inputNuovaPalestra"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Nome palestra *
-                  </label>
-                  <input
-                    id="inputNuovaPalestra"
-                    type="text"
-                    placeholder="es. PalaBollate"
-                    value={nuovaPalestraNome}
-                    onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="inputNuovaPalestraIndirizzo"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Indirizzo
-                  </label>
-                  <input
-                    id="inputNuovaPalestraIndirizzo"
-                    type="text"
-                    placeholder="es. Via Repubblica 12"
-                    value={nuovaPalestraIndirizzo}
-                    onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="col-span-2">
-                    <label
-                      htmlFor="inputNuovaPalestraComune"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Comune
-                    </label>
-                    <input
-                      id="inputNuovaPalestraComune"
-                      type="text"
-                      placeholder="es. Bollate"
-                      value={nuovaPalestraComune}
-                      onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="inputNuovaPalestraProvincia"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Provincia
-                    </label>
-                    <input
-                      id="inputNuovaPalestraProvincia"
-                      type="text"
-                      maxLength={2}
-                      placeholder="MI"
-                      value={nuovaPalestraProvincia}
-                      onChange={(evento) => setNuovaPalestraProvincia(evento.target.value)}
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase text-slate-900 focus:border-blue-600 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-                  <button
-                    type="button"
-                    onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Annulla
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={aggiuntaPalestraInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    {aggiuntaPalestraInCorso ? 'Salvataggio...' : 'Salva palestra'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Popup Indirizzo Palestra */}
       {popupPalestra && (
         <div
@@ -6003,7 +6015,7 @@ export default function App() {
                 >
                   {popupPalestra.nomePalestra}
                 </h3>
-                <p className="text-xs text-slate-500">Dettaglio impianto sportivo</p>
+                <p className="text-xs text-slate-500">Dettaglio ubicazione impianto</p>
               </div>
               <button
                 type="button"
@@ -6015,39 +6027,29 @@ export default function App() {
             </div>
 
             {popupPalestra.dettaglio ? (
-              <dl className="space-y-2 text-xs text-slate-800">
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                  <dt className="font-semibold text-slate-500">Indirizzo</dt>
-                  <dd className="mt-0.5 font-medium text-slate-900">
-                    {popupPalestra.dettaglio.indirizzo || 'Non indicato'}
+              <dl className="space-y-2 text-xs">
+                <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                  <dt className="font-semibold text-slate-600">Indirizzo</dt>
+                  <dd className="text-right font-medium text-slate-900">
+                    {popupPalestra.dettaglio.indirizzo || '—'}
                   </dd>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                    <dt className="font-semibold text-slate-500">Comune</dt>
-                    <dd className="mt-0.5 font-medium text-slate-900">
-                      {popupPalestra.dettaglio.comune || 'Non indicato'}
-                    </dd>
-                  </div>
-                  <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                    <dt className="font-semibold text-slate-500">Provincia</dt>
-                    <dd className="mt-0.5 font-medium text-slate-900">
-                      {popupPalestra.dettaglio.provincia || 'Non indicata'}
-                    </dd>
-                  </div>
+                <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                  <dt className="font-semibold text-slate-600">Comune</dt>
+                  <dd className="text-right font-medium text-slate-900">
+                    {popupPalestra.dettaglio.comune || '—'}
+                  </dd>
                 </div>
-                {formattaIndirizzoPalestra(popupPalestra.dettaglio) !== '' && (
-                  <div className="rounded border border-sky-200 bg-sky-50 px-3 py-2 text-sky-950">
-                    <dt className="font-semibold text-sky-800">Indirizzo completo</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formattaIndirizzoPalestra(popupPalestra.dettaglio)}
-                    </dd>
-                  </div>
-                )}
+                <div className="flex justify-between gap-3">
+                  <dt className="font-semibold text-slate-600">Provincia</dt>
+                  <dd className="text-right font-medium text-slate-900">
+                    {popupPalestra.dettaglio.provincia || '—'}
+                  </dd>
+                </div>
               </dl>
             ) : (
-              <p className="rounded border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-600">
-                Nessun dettaglio di indirizzo trovato in anagrafica per questa palestra.
+              <p className="text-xs text-slate-600">
+                Nessun dettaglio di indirizzo registrato per questa palestra.
               </p>
             )}
 
@@ -6055,7 +6057,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPopupPalestra(null)}
-                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200"
               >
                 Chiudi
               </button>
@@ -6064,7 +6066,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup Staff */}
+      {/* Popup Staff Gara */}
       {popupStaff && (
         <div
           role="dialog"
@@ -6079,7 +6081,7 @@ export default function App() {
                   id="titoloPopupStaff"
                   className="text-base font-bold text-slate-900"
                 >
-                  Staff &amp; Designazioni Gara
+                  Staff &amp; Ufficiali di Gara
                 </h3>
                 <p className="text-xs text-slate-500">{popupStaff.intestazioneGara}</p>
               </div>
@@ -6092,40 +6094,40 @@ export default function App() {
               </button>
             </div>
 
-            <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                <dt className="font-semibold text-slate-500">Allenatore</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+            <dl className="space-y-2 text-xs">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <dt className="font-semibold text-slate-600">Allenatore</dt>
+                <dd className="text-right font-medium text-slate-900">
                   {popupStaff.allenatore || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                <dt className="font-semibold text-slate-500">Dirigente</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <dt className="font-semibold text-slate-600">Dirigente</dt>
+                <dd className="text-right font-medium text-slate-900">
                   {popupStaff.dirigente || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                <dt className="font-semibold text-slate-500">Refertista</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <dt className="font-semibold text-slate-600">Refertista</dt>
+                <dd className="text-right font-medium text-slate-900">
                   {popupStaff.refertista || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                <dt className="font-semibold text-slate-500">DAE</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <dt className="font-semibold text-slate-600">DAE</dt>
+                <dd className="text-right font-medium text-slate-900">
                   {popupStaff.dae || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                <dt className="font-semibold text-slate-500">Addetto Arbitro</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <dt className="font-semibold text-slate-600">Addetto Arbitro</dt>
+                <dd className="text-right font-medium text-slate-900">
                   {popupStaff.addettoArbitro || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                <dt className="font-semibold text-slate-500">Arbitro</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+              <div className="flex justify-between gap-3">
+                <dt className="font-semibold text-slate-600">Arbitro</dt>
+                <dd className="text-right font-medium text-slate-900">
                   {popupStaff.arbitro || '—'}
                 </dd>
               </div>
@@ -6135,7 +6137,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPopupStaff(null)}
-                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200"
               >
                 Chiudi
               </button>
@@ -6155,10 +6157,7 @@ export default function App() {
           <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
               <div>
-                <h3
-                  id="titoloPopupNote"
-                  className="text-base font-bold text-slate-900"
-                >
+                <h3 id="titoloPopupNote" className="text-base font-bold text-slate-900">
                   Note Partita
                 </h3>
                 <p className="text-xs text-slate-500">{popupNote.intestazioneGara}</p>
@@ -6172,15 +6171,15 @@ export default function App() {
               </button>
             </div>
 
-            <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs whitespace-pre-wrap text-slate-800">
-              {popupNote.note ? popupNote.note : 'Nessuna nota inserita per questa gara.'}
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs whitespace-pre-wrap text-slate-800">
+              {popupNote.note || 'Nessuna nota inserita per questa partita.'}
             </div>
 
             <div className="mt-4 flex justify-end">
               <button
                 type="button"
                 onClick={() => setPopupNote(null)}
-                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200"
               >
                 Chiudi
               </button>
@@ -6189,7 +6188,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup Conferma e Validazione prima di Salvare */}
+      {/* Modale Validazione Pre-Salvataggio Partita */}
       {bozzaValidazione && (
         <div
           role="dialog"
@@ -6204,13 +6203,11 @@ export default function App() {
                   id="titoloPopupValidazione"
                   className="text-base font-bold text-slate-900"
                 >
-                  {idInModifica
-                    ? 'Conferma Aggiornamento Partita'
-                    : 'Conferma Salvataggio Partita'}
+                  Riepilogo e Verifica Partita
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Controllo incrociato su data {bozzaValidazione.payload.data} e fascia
-                  oraria
+                  Controlla i dati, l’indirizzo della palestra, le altre gare del giorno
+                  e le eventuali coincidenze
                 </p>
               </div>
               <button
@@ -6222,102 +6219,132 @@ export default function App() {
               </button>
             </div>
 
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+            {bozzaValidazione.segnalazioni.length > 0 ? (
+              <div className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
+                <p className="font-bold">Attenzione — Rilevate segnalazioni:</p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  {bozzaValidazione.segnalazioni.map((seg, idx) => (
+                    <li key={idx}>
+                      <strong>{seg.titolo}:</strong> {seg.dettaglio}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                Nessuna sovrapposizione o coincidenza rilevata per data, ora, squadra,
+                palestra, staff o allenamenti.
+              </div>
+            )}
+
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <strong>N°:</strong> {bozzaValidazione.payload.numero || '—'}
+                  <span className="font-semibold text-slate-600">N° Gara: </span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {bozzaValidazione.payload.numero || '—'}
+                  </span>
                 </div>
                 <div>
-                  <strong>Evento:</strong> {bozzaValidazione.payload.evento || '—'}
+                  <span className="font-semibold text-slate-600">Evento: </span>
+                  <span className="font-medium text-slate-900">
+                    {bozzaValidazione.payload.evento || '—'}
+                  </span>
                 </div>
                 <div>
-                  <strong>Squadra:</strong> {bozzaValidazione.payload.squadra}
+                  <span className="font-semibold text-slate-600">Squadra: </span>
+                  <span className="font-bold text-slate-900">
+                    {bozzaValidazione.payload.squadra}
+                  </span>
                 </div>
                 <div>
-                  <strong>Avversario:</strong> {bozzaValidazione.payload.avversario || '—'}
+                  <span className="font-semibold text-slate-600">Avversario: </span>
+                  <span className="font-medium text-slate-900">
+                    {bozzaValidazione.payload.avversario || '—'}
+                  </span>
                 </div>
                 <div>
-                  <strong>Data e giorno:</strong> {bozzaValidazione.payload.data}{' '}
-                  {bozzaValidazione.payload.giorno
-                    ? `(${bozzaValidazione.payload.giorno})`
-                    : ''}
+                  <span className="font-semibold text-slate-600">Data e Giorno: </span>
+                  <span className="font-medium capitalize text-slate-900">
+                    {bozzaValidazione.payload.data}
+                    {bozzaValidazione.payload.giorno
+                      ? ` (${bozzaValidazione.payload.giorno})`
+                      : ''}
+                  </span>
                 </div>
                 <div>
-                  <strong>Ora e Campo:</strong> {bozzaValidazione.payload.orario} ·{' '}
-                  {bozzaValidazione.payload.casa}
+                  <span className="font-semibold text-slate-600">Orario e Campo: </span>
+                  <span className="font-medium text-slate-900">
+                    {bozzaValidazione.payload.orario} · {bozzaValidazione.payload.casa}
+                  </span>
                 </div>
                 <div className="sm:col-span-2">
-                  <strong>Palestra:</strong> {bozzaValidazione.payload.palestra}
-                  {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) !==
-                    '' && (
-                    <span className="text-slate-600">
+                  <span className="font-semibold text-slate-600">Palestra: </span>
+                  <span className="font-bold text-slate-900">
+                    {bozzaValidazione.payload.palestra}
+                  </span>
+                  {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) && (
+                    <span className="text-slate-700">
                       {' '}
                       —{' '}
                       {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata)}
                     </span>
                   )}
                 </div>
-                <div className="sm:col-span-2">
-                  <strong>Staff:</strong>{' '}
-                  {[
-                    bozzaValidazione.payload.allenatore
-                      ? `Allenatore: ${bozzaValidazione.payload.allenatore}`
-                      : '',
-                    bozzaValidazione.payload.dirigente
-                      ? `Dirigente: ${bozzaValidazione.payload.dirigente}`
-                      : '',
-                    bozzaValidazione.payload.refertista
-                      ? `Refertista: ${bozzaValidazione.payload.refertista}`
-                      : '',
-                    bozzaValidazione.payload.dae
-                      ? `DAE: ${bozzaValidazione.payload.dae}`
-                      : '',
-                    bozzaValidazione.payload.addettoArbitro
-                      ? `Addetto Arbitro: ${bozzaValidazione.payload.addettoArbitro}`
-                      : '',
-                    bozzaValidazione.payload.arbitro
-                      ? `Arbitro: ${bozzaValidazione.payload.arbitro}`
-                      : '',
-                  ]
-                    .filter((item) => item !== '')
-                    .join(' · ') || '—'}
+                <div>
+                  <span className="font-semibold text-slate-600">Allenatore: </span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.allenatore || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Dirigente: </span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.dirigente || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Refertista: </span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.refertista || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">DAE: </span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.dae || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Addetto Arbitro: </span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.addettoArbitro || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Arbitro: </span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.arbitro || '—'}
+                  </span>
                 </div>
                 {bozzaValidazione.payload.note && (
                   <div className="sm:col-span-2">
-                    <strong>Note:</strong> {bozzaValidazione.payload.note}
+                    <span className="font-semibold text-slate-600">Note: </span>
+                    <span className="text-slate-900">
+                      {bozzaValidazione.payload.note}
+                    </span>
                   </div>
                 )}
               </div>
             </div>
 
-            {bozzaValidazione.segnalazioni.length > 0 ? (
-              <div className="mt-3 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
-                <p className="font-bold">
-                  Attenzione: rilevate {bozzaValidazione.segnalazioni.length}{' '}
-                  segnalazioni per questa programmazione
-                </p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                  {bozzaValidazione.segnalazioni.map((segItem, idx) => (
-                    <li key={`${segItem.tipo}-${idx}`}>
-                      <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                Nessun conflitto rilevato con altre gare in giornata, staff o
-                allenamenti.
-              </div>
-            )}
-
             <div className="mt-4">
               <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-                Altre partite già programmate il {bozzaValidazione.payload.data} (
+                Altre partite in programma il {bozzaValidazione.payload.data} (
                 {bozzaValidazione.partiteDelGiorno.length})
               </h4>
               {bozzaValidazione.partiteDelGiorno.length === 0 ? (
-                <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <p className="rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
                   Nessun’altra partita registrata in questa data.
                 </p>
               ) : (
@@ -6354,13 +6381,13 @@ export default function App() {
               )}
             </div>
 
-            <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3">
+            <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
               <button
                 type="button"
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
               >
-                Torna a modificare
+                Annulla
               </button>
               <button
                 type="button"
@@ -6368,13 +6395,449 @@ export default function App() {
                 onClick={() => void confermaESalvaPartita()}
                 className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
-                {salvataggioInCorso
-                  ? 'Salvataggio...'
-                  : bozzaValidazione.segnalazioni.length > 0
-                  ? 'Salva comunque'
-                  : 'Conferma e salva'}
+                {salvataggioInCorso ? 'Salvataggio...' : 'Conferma e Salva'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modali Aggiunta Entità */}
+      {modaleAggiuntaAperta === 'squadra' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleSquadra"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModaleSquadra"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Nuova Squadra
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Aggiungi una nuova squadra e il relativo allenatore
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            <form onSubmit={gestisciAggiuntaSquadra} className="space-y-3">
+              <div>
+                <label
+                  htmlFor="inputNuovaSquadra"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Nome squadra *
+                </label>
+                <input
+                  id="inputNuovaSquadra"
+                  type="text"
+                  required
+                  placeholder="es. Under 16 Femminile"
+                  value={nuovaSquadraNome}
+                  onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="inputNuovaSquadraAllenatore"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Allenatore
+                </label>
+                <input
+                  id="inputNuovaSquadraAllenatore"
+                  type="text"
+                  placeholder="Nome e cognome allenatore"
+                  value={nuovaSquadraAllenatore}
+                  onChange={(evento) => setNuovaSquadraAllenatore(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+                <button
+                  type="button"
+                  onClick={chiudiModaleAggiunta}
+                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Annulla
+                </button>
+                <button
+                  type="submit"
+                  disabled={aggiuntaSquadraInCorso}
+                  className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {aggiuntaSquadraInCorso ? 'Salvataggio...' : 'Salva squadra'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {modaleAggiuntaAperta === 'evento' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleEvento"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModaleEvento"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Nuovo Evento
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Aggiungi un nuovo valore alla tabella evento
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            <form onSubmit={gestisciAggiuntaEvento} className="space-y-3">
+              <div>
+                <label
+                  htmlFor="inputNuovoEvento"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Evento *
+                </label>
+                <input
+                  id="inputNuovoEvento"
+                  type="text"
+                  required
+                  placeholder="es. Coppa Lombardia"
+                  value={nuovoEventoValore}
+                  onChange={(evento) => setNuovoEventoValore(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+                <button
+                  type="button"
+                  onClick={chiudiModaleAggiunta}
+                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Annulla
+                </button>
+                <button
+                  type="submit"
+                  disabled={aggiuntaEventoInCorso}
+                  className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {aggiuntaEventoInCorso ? 'Salvataggio...' : 'Salva evento'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {modaleAggiuntaAperta === 'avversario' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleAvversario"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModaleAvversario"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Nuovo Avversario
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Aggiungi un nuovo avversario alla tabella avversari
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            <form onSubmit={gestisciAggiuntaAvversario} className="space-y-3">
+              <div>
+                <label
+                  htmlFor="inputNuovoAvversario"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Avversario *
+                </label>
+                <input
+                  id="inputNuovoAvversario"
+                  type="text"
+                  required
+                  placeholder="Nome società o avversario"
+                  value={nuovoAvversarioValore}
+                  onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+                <button
+                  type="button"
+                  onClick={chiudiModaleAggiunta}
+                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Annulla
+                </button>
+                <button
+                  type="submit"
+                  disabled={aggiuntaAvversarioInCorso}
+                  className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {aggiuntaAvversarioInCorso ? 'Salvataggio...' : 'Salva avversario'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {modaleAggiuntaAperta === 'staff' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleStaff"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModaleStaff"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Nuovo Staff
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Aggiungi un nominativo alla tabella staff
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            <form onSubmit={gestisciAggiuntaStaff} className="space-y-3">
+              <div>
+                <label
+                  htmlFor="inputNuovoStaff"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Nominativo staff *
+                </label>
+                <input
+                  id="inputNuovoStaff"
+                  type="text"
+                  required
+                  placeholder="Nome e cognome"
+                  value={nuovoStaffValore}
+                  onChange={(evento) => setNuovoStaffValore(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+                <button
+                  type="button"
+                  onClick={chiudiModaleAggiunta}
+                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Annulla
+                </button>
+                <button
+                  type="submit"
+                  disabled={aggiuntaStaffInCorso}
+                  className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {aggiuntaStaffInCorso ? 'Salvataggio...' : 'Salva staff'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {modaleAggiuntaAperta === 'palestra' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModalePalestra"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModalePalestra"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Nuova Palestra
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Aggiungi una nuova palestra con indirizzo, comune e provincia
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            <form onSubmit={gestisciAggiuntaPalestra} className="space-y-3">
+              <div>
+                <label
+                  htmlFor="inputNuovaPalestraNome"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Nome palestra *
+                </label>
+                <input
+                  id="inputNuovaPalestraNome"
+                  type="text"
+                  required
+                  placeholder="es. Palazzetto dello Sport"
+                  value={nuovaPalestraNome}
+                  onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="inputNuovaPalestraIndirizzo"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Indirizzo
+                </label>
+                <input
+                  id="inputNuovaPalestraIndirizzo"
+                  type="text"
+                  placeholder="es. Via Roma 10"
+                  value={nuovaPalestraIndirizzo}
+                  onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="inputNuovaPalestraComune"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Comune
+                  </label>
+                  <input
+                    id="inputNuovaPalestraComune"
+                    type="text"
+                    placeholder="es. Bollate"
+                    value={nuovaPalestraComune}
+                    onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="inputNuovaPalestraProvincia"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Provincia
+                  </label>
+                  <input
+                    id="inputNuovaPalestraProvincia"
+                    type="text"
+                    maxLength={2}
+                    placeholder="MI"
+                    value={nuovaPalestraProvincia}
+                    onChange={(evento) =>
+                      setNuovaPalestraProvincia(evento.target.value.toUpperCase())
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 uppercase text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+                <button
+                  type="button"
+                  onClick={chiudiModaleAggiunta}
+                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Annulla
+                </button>
+                <button
+                  type="submit"
+                  disabled={aggiuntaPalestraInCorso}
+                  className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {aggiuntaPalestraInCorso ? 'Salvataggio...' : 'Salva palestra'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
