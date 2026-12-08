@@ -21,7 +21,7 @@ type ArticoloMagazzino =
   | 'T-shirt'
   | 'Calzoncini';
 
-type TagliaMagazzino = 'S' | 'M' | 'L' | 'XL' | 'XXL';
+type TagliaMagazzino = 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'Unica';
 
 type TipoMovimentoMagazzino = 'carico' | 'distribuzione';
 
@@ -232,7 +232,31 @@ const ARTICOLI_MAGAZZINO: ArticoloMagazzino[] = [
   'Calzoncini',
 ];
 
-const TAGLIE_MAGAZZINO: TagliaMagazzino[] = ['S', 'M', 'L', 'XL', 'XXL'];
+const TAGLIE_MAGAZZINO: TagliaMagazzino[] = ['S', 'M', 'L', 'XL', 'XXL', 'Unica'];
+
+function articoloSenzaTaglia(articolo: ArticoloMagazzino): boolean {
+  return articolo === 'Borse' || articolo === 'Zaini';
+}
+
+function normalizzaTagliaPerArticolo(
+  articolo: ArticoloMagazzino,
+  taglia: TagliaMagazzino
+): TagliaMagazzino {
+  if (articoloSenzaTaglia(articolo)) {
+    return 'Unica';
+  }
+  return taglia;
+}
+
+function formattaTagliaVisuale(
+  articolo: ArticoloMagazzino,
+  taglia: TagliaMagazzino
+): string {
+  if (articoloSenzaTaglia(articolo)) {
+    return '—';
+  }
+  return taglia;
+}
 
 const PALETTE_COLORI_SQUADRE: { nomeColore: string; hex: string; bordo: string }[] = [
   { nomeColore: 'Terracotta', hex: '#f4a261', bordo: '#c2591b' },
@@ -1329,7 +1353,7 @@ export default function App() {
     }
   }, [movimentiMagazzino]);
 
-  // Calcolo giacenze per articolo e taglia (S - XXL)
+  // Calcolo giacenze per articolo e taglia (S - XXL + Unica; Borse e Zaini senza taglia)
   const matriceGiacenze = useMemo(() => {
     const mappa = new Map<string, number>();
     ARTICOLI_MAGAZZINO.forEach((art) => {
@@ -1339,7 +1363,8 @@ export default function App() {
     });
 
     movimentiMagazzino.forEach((mov) => {
-      const chiave = `${mov.articolo}|${mov.taglia}`;
+      const tagliaEffettiva = normalizzaTagliaPerArticolo(mov.articolo, mov.taglia);
+      const chiave = `${mov.articolo}|${tagliaEffettiva}`;
       const attuale = mappa.get(chiave) ?? 0;
       const delta = mov.tipo === 'carico' ? mov.quantita : -mov.quantita;
       mappa.set(chiave, attuale + delta);
@@ -1367,8 +1392,14 @@ export default function App() {
       if (filtroArticoloMagazzino !== 'tutti' && mov.articolo !== filtroArticoloMagazzino) {
         return false;
       }
-      if (filtroTagliaMagazzino !== 'tutte' && mov.taglia !== filtroTagliaMagazzino) {
-        return false;
+      if (filtroTagliaMagazzino !== 'tutte') {
+        if (articoloSenzaTaglia(mov.articolo)) {
+          return false;
+        }
+        const tagliaMovimento = normalizzaTagliaPerArticolo(mov.articolo, mov.taglia);
+        if (tagliaMovimento !== filtroTagliaMagazzino) {
+          return false;
+        }
       }
       if (filtroTipoMovimento !== 'tutti' && mov.tipo !== filtroTipoMovimento) {
         return false;
@@ -1395,12 +1426,16 @@ export default function App() {
       return;
     }
 
-    const chiaveArticoloTaglia = `${articoloForm}|${tagliaForm}`;
+    const tagliaEffettiva = normalizzaTagliaPerArticolo(articoloForm, tagliaForm);
+    const chiaveArticoloTaglia = `${articoloForm}|${tagliaEffettiva}`;
     const giacenzaAttuale = matriceGiacenze.get(chiaveArticoloTaglia) ?? 0;
 
     if (tipoMovimentoForm === 'distribuzione' && qtaNumerica > giacenzaAttuale) {
+      const etichettaTaglia = articoloSenzaTaglia(articoloForm)
+        ? 'senza taglia'
+        : `taglia ${tagliaEffettiva}`;
       setErroreMagazzino(
-        `Disponibilità insufficiente per ${articoloForm} taglia ${tagliaForm} (giacenza attuale: ${giacenzaAttuale}).`
+        `Disponibilità insufficiente per ${articoloForm} (${etichettaTaglia}; giacenza attuale: ${giacenzaAttuale}).`
       );
       return;
     }
@@ -1416,7 +1451,7 @@ export default function App() {
       dataMovimento: ottieniDataOggiGgMmAaaa(),
       tipo: tipoMovimentoForm,
       articolo: articoloForm,
-      taglia: tagliaForm,
+      taglia: tagliaEffettiva,
       quantita: qtaNumerica,
       tesserato: tesseratoPulito,
       squadra: squadraMovimentoForm.trim(),
@@ -1427,10 +1462,15 @@ export default function App() {
     setQuantitaForm('1');
     setTesseratoForm('');
     setNoteMovimentoForm('');
+
+    const etichettaArticolo = articoloSenzaTaglia(articoloForm)
+      ? `${articoloForm} (senza taglia)`
+      : `${articoloForm} (taglia ${tagliaEffettiva})`;
+
     setAvvisoSuccesso(
       tipoMovimentoForm === 'carico'
-        ? `Caricati ${qtaNumerica} pz di ${articoloForm} (taglia ${tagliaForm}).`
-        : `Distribuiti ${qtaNumerica} pz di ${articoloForm} (taglia ${tagliaForm}) a ${tesseratoPulito}.`
+        ? `Caricati ${qtaNumerica} pz di ${etichettaArticolo}.`
+        : `Distribuiti ${qtaNumerica} pz di ${etichettaArticolo} a ${tesseratoPulito}.`
     );
   }
 
@@ -1669,24 +1709,42 @@ export default function App() {
       .map((riga, idx) => {
         const palestraNome = estraiCampoTesto(riga, [
           'palestra',
+          'palestra_nome',
           'palestraNome',
           'name',
           'nome',
           'impianto',
         ]);
         const giorno = normalizzaGiornoSettimana(
-          estraiCampoTesto(riga, ['giorno', 'giornoSettimana', 'day'])
+          estraiCampoTesto(riga, ['giorno', 'giorno_settimana', 'giornoSettimana', 'day'])
         );
         const oraInizio = formattaOrario(
-          estraiCampoTesto(riga, ['oraInizio', 'inizio', 'orarioInizio', 'startTime'])
+          estraiCampoTesto(riga, [
+            'ora_inizio',
+            'oraInizio',
+            'inizio',
+            'orario_inizio',
+            'start_time',
+          ])
         );
         const oraFine = formattaOrario(
-          estraiCampoTesto(riga, ['oraFine', 'fine', 'orarioFine', 'endTime'])
+          estraiCampoTesto(riga, [
+            'ora_fine',
+            'oraFine',
+            'fine',
+            'orario_fine',
+            'end_time',
+          ])
         );
         const doppioCampo = estraiBooleano(
-          riga.doppioCampo ?? riga.doppio_campo ?? riga.dueCampi ?? false
+          riga.doppio_campo ?? riga.doppioCampo ?? riga.due_campi ?? false
         );
-        const noteSpazio = estraiCampoTesto(riga, ['note', 'noteSpazio', 'spazio']);
+        const noteSpazio = estraiCampoTesto(riga, [
+          'note',
+          'note_spazio',
+          'noteSpazio',
+          'spazio',
+        ]);
 
         return {
           id: riga.id ? String(riga.id) : `spazio-${idx}`,
@@ -1724,14 +1782,21 @@ export default function App() {
         .map((riga, idx) => {
           const campoVal = Number(riga.campo ?? 1) === 2 ? 2 : 1;
           const oraInizioEsatta = formattaOrario(
-            estraiCampoTesto(riga, ['oraSlot', 'ora', 'orario', 'oraMezzora'])
+            estraiCampoTesto(riga, ['ora_slot', 'oraSlot', 'ora', 'orario', 'ora_mezzora'])
           );
           const oraFineEsatta = formattaOrario(
-            estraiCampoTesto(riga, ['oraFineSlot', 'oraFine', 'fineSlot'])
+            estraiCampoTesto(riga, [
+              'ora_fine_slot',
+              'oraFineSlot',
+              'ora_fine',
+              'oraFine',
+              'fine_slot',
+            ])
           );
           const rawColore = estraiCampoTesto(riga, [
+            'colore_team',
             'coloreTeam',
-            'colorePastello',
+            'colore_pastello',
             'colore',
           ]);
           const coloreValido =
@@ -1740,14 +1805,22 @@ export default function App() {
 
           return {
             id: riga.id ? String(riga.id) : `assoc-${idx}`,
-            assegnazioneId: estraiCampoTesto(riga, ['assegnazioneId', 'spazioId']),
+            assegnazioneId: estraiCampoTesto(riga, [
+              'assegnazione_id',
+              'assegnazioneId',
+              'spazio_id',
+            ]),
             oraSlot: oraInizioEsatta,
             oraFineSlot: oraFineEsatta || undefined,
-            teamId: estraiCampoTesto(riga, ['teamId']),
-            teamNome: estraiCampoTesto(riga, ['teamNome', 'squadra', 'nome']),
+            teamId: estraiCampoTesto(riga, ['team_id', 'teamId']),
+            teamNome: estraiCampoTesto(riga, ['team_nome', 'teamNome', 'squadra', 'nome']),
             campo: campoVal,
             coloreTeam: coloreValido,
-            noteAllenamento: estraiCampoTesto(riga, ['note', 'noteAllenamento']),
+            noteAllenamento: estraiCampoTesto(riga, [
+              'note',
+              'note_allenamento',
+              'noteAllenamento',
+            ]),
           };
         })
         .filter((item) => item.assegnazioneId !== '' && item.teamNome !== '');
@@ -1916,9 +1989,9 @@ export default function App() {
         {
           palestra: nomePalestraPulito,
           giorno: giornoPulito,
-          oraInizio: inizioPulito,
-          oraFine: finePulito,
-          doppioCampo: doppioCampoSpazio,
+          ora_inizio: inizioPulito,
+          ora_fine: finePulito,
+          doppio_campo: doppioCampoSpazio,
           note: notePulite || null,
         },
       ])
@@ -1949,7 +2022,7 @@ export default function App() {
     const nuovoValore = !spazio.doppioCampo;
     const { error } = await supabase
       .from('Palestre_bollate')
-      .update({ doppioCampo: nuovoValore })
+      .update({ doppio_campo: nuovoValore })
       .eq('id', spazio.id);
 
     if (error) {
@@ -2041,12 +2114,13 @@ export default function App() {
     const { error } = await supabase.from('allenamenti_teams').upsert([
       {
         id: nuovaAssociazione.id,
-        assegnazioneId: nuovaAssociazione.assegnazioneId,
-        oraSlot: nuovaAssociazione.oraSlot,
-        teamId: nuovaAssociazione.teamId,
-        teamNome: nuovaAssociazione.teamNome,
+        assegnazione_id: nuovaAssociazione.assegnazioneId,
+        ora_slot: nuovaAssociazione.oraSlot,
+        ora_fine_slot: nuovaAssociazione.oraFineSlot ?? null,
+        team_id: nuovaAssociazione.teamId,
+        team_nome: nuovaAssociazione.teamNome,
         campo: nuovaAssociazione.campo,
-        coloreTeam: nuovaAssociazione.coloreTeam,
+        colore_team: nuovaAssociazione.coloreTeam,
         note: nuovaAssociazione.noteAllenamento || null,
       },
     ]);
@@ -3183,6 +3257,9 @@ export default function App() {
     () => assegnazioniPalestre.find((item) => item.id === assegnazioneSceltaId) ?? null,
     [assegnazioniPalestre, assegnazioneSceltaId]
   );
+
+  const disabilitaTagliaForm = articoloSenzaTaglia(articoloForm);
+  const tagliaFormEffettiva = normalizzaTagliaPerArticolo(articoloForm, tagliaForm);
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -4466,7 +4543,8 @@ export default function App() {
                     Giacenza totale a magazzino
                   </div>
                   <div className="mt-1 text-2xl font-bold text-slate-900">
-                    {totalePezziMagazzino} <span className="text-xs font-medium text-slate-500">pz</span>
+                    {totalePezziMagazzino}{' '}
+                    <span className="text-xs font-medium text-slate-500">pz</span>
                   </div>
                 </div>
 
@@ -4475,7 +4553,8 @@ export default function App() {
                     Pezzi distribuiti ai tesserati
                   </div>
                   <div className="mt-1 text-2xl font-bold text-emerald-700">
-                    {totaleDistribuiti} <span className="text-xs font-medium text-slate-500">pz</span>
+                    {totaleDistribuiti}{' '}
+                    <span className="text-xs font-medium text-slate-500">pz</span>
                   </div>
                 </div>
 
@@ -4547,9 +4626,13 @@ export default function App() {
                     <select
                       id="selectArticoloMagazzino"
                       value={articoloForm}
-                      onChange={(evento) =>
-                        setArticoloForm(evento.target.value as ArticoloMagazzino)
-                      }
+                      onChange={(evento) => {
+                        const nuovoArt = evento.target.value as ArticoloMagazzino;
+                        setArticoloForm(nuovoArt);
+                        if (!articoloSenzaTaglia(nuovoArt) && tagliaForm === 'Unica') {
+                          setTagliaForm('M');
+                        }
+                      }}
                       className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                     >
                       {ARTICOLI_MAGAZZINO.map((art) => (
@@ -4565,21 +4648,26 @@ export default function App() {
                       htmlFor="selectTagliaMagazzino"
                       className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                      Taglia *
+                      {disabilitaTagliaForm ? 'Taglia (non prevista)' : 'Taglia *'}
                     </label>
                     <select
                       id="selectTagliaMagazzino"
-                      value={tagliaForm}
+                      disabled={disabilitaTagliaForm}
+                      value={tagliaFormEffettiva}
                       onChange={(evento) =>
                         setTagliaForm(evento.target.value as TagliaMagazzino)
                       }
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-blue-600 focus:outline-none"
                     >
-                      {TAGLIE_MAGAZZINO.map((tg) => (
-                        <option key={tg} value={tg}>
-                          {tg}
-                        </option>
-                      ))}
+                      {disabilitaTagliaForm ? (
+                        <option value="Unica">— Senza taglia</option>
+                      ) : (
+                        TAGLIE_MAGAZZINO.map((tg) => (
+                          <option key={tg} value={tg}>
+                            {tg}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
 
@@ -4675,16 +4763,14 @@ export default function App() {
                 </form>
               </section>
 
-              {/* Matrice Giacenze per Articolo e Taglia (S - XXL) */}
+              {/* Matrice Giacenze per Articolo e Taglia (S - XXL, Unica; Borse e Zaini senza taglia) */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
                   <span>
-                    Giacenze Materiale Sportivo per Taglia (S – XXL) · Clicca una cella
-                    per selezionare articolo e taglia
+                    Giacenze Materiale Sportivo per Taglia · Borse e Zaini senza taglia
+                    (—)
                   </span>
-                  <span>
-                    Disponibilità corrente per taglia
-                  </span>
+                  <span>Clicca una cella disponibile per selezionare articolo e taglia</span>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -4707,6 +4793,7 @@ export default function App() {
                     </thead>
                     <tbody>
                       {ARTICOLI_MAGAZZINO.map((articoloItem, idxArt) => {
+                        const senzaTaglia = articoloSenzaTaglia(articoloItem);
                         let totaleArticolo = 0;
                         TAGLIE_MAGAZZINO.forEach((tg) => {
                           totaleArticolo +=
@@ -4719,9 +4806,25 @@ export default function App() {
                             className={idxArt % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}
                           >
                             <td className="border border-slate-300 px-3 py-2 font-bold text-slate-900">
-                              {articoloItem}
+                              <div>{articoloItem}</div>
+                              {senzaTaglia && (
+                                <div className="text-[10px] font-normal text-slate-500">
+                                  Senza taglia
+                                </div>
+                              )}
                             </td>
                             {TAGLIE_MAGAZZINO.map((tagliaItem) => {
+                              if (senzaTaglia && tagliaItem !== 'Unica') {
+                                return (
+                                  <td
+                                    key={`${articoloItem}-${tagliaItem}`}
+                                    className="border border-slate-300 bg-slate-100/80 px-2 py-2 text-center font-mono text-slate-400"
+                                  >
+                                    —
+                                  </td>
+                                );
+                              }
+
                               const qtaCella =
                                 matriceGiacenze.get(`${articoloItem}|${tagliaItem}`) ?? 0;
                               const classeCella =
@@ -4860,7 +4963,7 @@ export default function App() {
                               {mov.articolo}
                             </td>
                             <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
-                              {mov.taglia}
+                              {formattaTagliaVisuale(mov.articolo, mov.taglia)}
                             </td>
                             <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
                               {mov.tipo === 'carico' ? `+${mov.quantita}` : `-${mov.quantita}`}
@@ -5966,7 +6069,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup di validazione pre-salvataggio */}
+      {/* Popup Validazione Prima del Salvataggio */}
       {bozzaValidazione && (
         <div
           role="dialog"
@@ -5974,219 +6077,175 @@ export default function App() {
           aria-labelledby="titoloPopupValidazione"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
               <div>
                 <h3
                   id="titoloPopupValidazione"
                   className="text-base font-bold text-slate-900"
                 >
-                  Verifica Dati Partita prima del Salvataggio
+                  Verifica Partita Prima del Salvataggio
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Controlla i dati inseriti, le gare della giornata e le eventuali
+                  Controlla i dati della gara, le partite del giorno e le eventuali
                   segnalazioni
                 </p>
               </div>
               <button
                 type="button"
+                disabled={salvataggioInCorso}
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
               >
                 Chiudi
               </button>
             </div>
 
-            {bozzaValidazione.segnalazioni.length > 0 ? (
-              <div className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
-                <p className="font-bold">Attenzione: rilevate potenziali anomalie</p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                  {bozzaValidazione.segnalazioni.map((segItem, idx) => (
-                    <li key={idx}>
-                      <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                Nessun conflitto o sovrapposizione rilevato per la data, l’orario, la
-                palestra, lo staff o gli allenamenti.
-              </div>
-            )}
-
-            <div className="mb-4 rounded border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-800">
-              <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                Riepilogo gara da salvare
-              </h4>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div>
-                  <span className="font-semibold text-slate-600">N° partita: </span>
-                  <span className="font-mono font-bold text-slate-900">
-                    {bozzaValidazione.payload.numero || '—'}
-                  </span>
+            <div className="space-y-4 text-xs">
+              {bozzaValidazione.segnalazioni.length > 0 ? (
+                <div className="rounded border border-amber-400 bg-amber-50 p-3 text-amber-950">
+                  <div className="font-bold">
+                    Attenzione: rilevate {bozzaValidazione.segnalazioni.length}{' '}
+                    segnalazioni
+                  </div>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-amber-900">
+                    {bozzaValidazione.segnalazioni.map((segItem, idx) => (
+                      <li key={idx}>
+                        <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Evento: </span>
-                  <span className="font-semibold text-slate-900">
-                    {bozzaValidazione.payload.evento || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Squadra: </span>
-                  <span className="font-semibold text-slate-900">
-                    {bozzaValidazione.payload.squadra}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Avversario: </span>
-                  <span className="font-medium text-slate-900">
-                    {bozzaValidazione.payload.avversario || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Data e giorno: </span>
-                  <span className="font-mono text-slate-900">
-                    {bozzaValidazione.payload.data}
-                  </span>
-                  {bozzaValidazione.payload.giorno && (
-                    <span className="ml-1 capitalize text-slate-700">
-                      ({bozzaValidazione.payload.giorno})
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Orario: </span>
-                  <span className="font-mono text-slate-900">
-                    {bozzaValidazione.payload.orario}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Campo: </span>
-                  <span className="font-semibold text-slate-900">
-                    {bozzaValidazione.payload.casa}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Palestra: </span>
-                  <span className="font-semibold text-slate-900">
-                    {bozzaValidazione.payload.palestra}
-                  </span>
-                </div>
-                <div className="sm:col-span-2">
-                  <span className="font-semibold text-slate-600">Indirizzo: </span>
-                  <span className="text-slate-900">
-                    {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) ||
-                      '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Allenatore: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.allenatore || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Dirigente: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.dirigente || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Refertista: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.refertista || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">DAE: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.dae || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Addetto Arbitro: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.addettoArbitro || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Arbitro: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.arbitro || '—'}
-                  </span>
-                </div>
-                <div className="sm:col-span-2">
-                  <span className="font-semibold text-slate-600">Note: </span>
-                  <span className="text-slate-900">
-                    {bozzaValidazione.payload.note || '—'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                Altre partite in programma il {bozzaValidazione.payload.data} (
-                {bozzaValidazione.partiteDelGiorno.length})
-              </h4>
-              {bozzaValidazione.partiteDelGiorno.length === 0 ? (
-                <p className="rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
-                  Nessun’altra partita registrata in questa data.
-                </p>
               ) : (
-                <div className="max-h-40 overflow-y-auto rounded border border-slate-200">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-slate-100 text-[11px] font-semibold text-slate-700">
-                      <tr>
-                        <th className="border-b border-slate-200 px-2.5 py-1.5">Ora</th>
-                        <th className="border-b border-slate-200 px-2.5 py-1.5">
-                          Squadra
-                        </th>
-                        <th className="border-b border-slate-200 px-2.5 py-1.5">
-                          Palestra
-                        </th>
-                        <th className="border-b border-slate-200 px-2.5 py-1.5">
-                          Campo
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white">
-                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
-                        <tr key={garaGiorno.id}>
-                          <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-slate-800">
-                            {formattaOrario(garaGiorno.orario)}
-                          </td>
-                          <td className="px-2.5 py-1.5 font-medium text-slate-900">
-                            {garaGiorno.squadra}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-slate-800">
-                            {garaGiorno.palestra}
-                          </td>
-                          <td className="whitespace-nowrap px-2.5 py-1.5">
-                            <span
-                              className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${badgeCampoClasse(
-                                garaGiorno.casa
-                              )}`}
-                            >
-                              {garaGiorno.casa}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="rounded border border-emerald-300 bg-emerald-50 p-3 font-medium text-emerald-900">
+                  Nessun conflitto o sovrapposizione rilevato per questa gara.
                 </div>
               )}
+
+              <div className="rounded border border-slate-200 bg-slate-50 p-3">
+                <div className="mb-1.5 font-bold text-slate-800">
+                  Riepilogo gara da salvare
+                </div>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  <div>
+                    <span className="font-semibold text-slate-600">N°: </span>
+                    <span>{bozzaValidazione.payload.numero || '—'}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Evento: </span>
+                    <span>{bozzaValidazione.payload.evento || '—'}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Data: </span>
+                    <span>
+                      {bozzaValidazione.payload.data}
+                      {bozzaValidazione.payload.giorno
+                        ? ` (${bozzaValidazione.payload.giorno})`
+                        : ''}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Ora: </span>
+                    <span>{bozzaValidazione.payload.orario}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Squadra: </span>
+                    <span className="font-semibold">
+                      {bozzaValidazione.payload.squadra}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Avversario: </span>
+                    <span>{bozzaValidazione.payload.avversario || '—'}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Campo: </span>
+                    <span>{bozzaValidazione.payload.casa}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Palestra: </span>
+                    <span className="font-semibold">
+                      {bozzaValidazione.payload.palestra}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="font-semibold text-slate-600">Indirizzo: </span>
+                    <span>
+                      {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) ||
+                        '—'}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="font-semibold text-slate-600">Staff: </span>
+                    <span>
+                      {[
+                        bozzaValidazione.payload.allenatore
+                          ? `All. ${bozzaValidazione.payload.allenatore}`
+                          : '',
+                        bozzaValidazione.payload.dirigente
+                          ? `Dir. ${bozzaValidazione.payload.dirigente}`
+                          : '',
+                        bozzaValidazione.payload.refertista
+                          ? `Ref. ${bozzaValidazione.payload.refertista}`
+                          : '',
+                        bozzaValidazione.payload.dae
+                          ? `DAE ${bozzaValidazione.payload.dae}`
+                          : '',
+                        bozzaValidazione.payload.addettoArbitro
+                          ? `Add. Arb. ${bozzaValidazione.payload.addettoArbitro}`
+                          : '',
+                        bozzaValidazione.payload.arbitro
+                          ? `Arb. ${bozzaValidazione.payload.arbitro}`
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || '—'}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="font-semibold text-slate-600">Note: </span>
+                    <span>{bozzaValidazione.payload.note || '—'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 font-bold text-slate-800">
+                  Altre partite già programmate il {bozzaValidazione.payload.data} (
+                  {bozzaValidazione.partiteDelGiorno.length})
+                </div>
+                {bozzaValidazione.partiteDelGiorno.length === 0 ? (
+                  <p className="rounded border border-slate-200 bg-white p-2.5 text-slate-500">
+                    Nessun’altra partita registrata per questa data.
+                  </p>
+                ) : (
+                  <ul className="max-h-40 space-y-1.5 overflow-y-auto rounded border border-slate-200 bg-white p-2.5">
+                    {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
+                      <li
+                        key={garaGiorno.id}
+                        className="border-b border-slate-100 pb-1 last:border-b-0 last:pb-0"
+                      >
+                        <span className="font-mono font-semibold">
+                          {formattaOrario(garaGiorno.orario)}
+                        </span>{' '}
+                        — <strong>{garaGiorno.squadra}</strong>
+                        {garaGiorno.avversario ? ` vs ${garaGiorno.avversario}` : ''} presso{' '}
+                        <strong>{garaGiorno.palestra}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+            <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-3">
               <button
                 type="button"
+                disabled={salvataggioInCorso}
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
-                Modifica dati
+                Annulla
               </button>
               <button
                 type="button"
@@ -6194,11 +6253,7 @@ export default function App() {
                 onClick={() => void confermaESalvaPartita()}
                 className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
-                {salvataggioInCorso
-                  ? 'Salvataggio...'
-                  : bozzaValidazione.segnalazioni.length > 0
-                  ? 'Salva comunque'
-                  : 'Conferma e Salva'}
+                {salvataggioInCorso ? 'Salvataggio...' : 'Conferma e Salva'}
               </button>
             </div>
           </div>
