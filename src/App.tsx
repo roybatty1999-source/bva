@@ -3910,4 +3910,1499 @@ export default function App() {
                 </div>
               </section>
 
-              <section className="overflow-
+              <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
+                  <span>
+                    Foglio Allenamenti · {gruppiPalestreGriglia.length} palestre ·{' '}
+                    {righeGiorniGriglia.length} giorni
+                  </span>
+                  <span>
+                    {caricamentoAllenamenti
+                      ? 'Aggiornamento Palestre_bollate...'
+                      : `${assegnazioniPalestre.length} assegnazioni spazio · ${associazioniAllenamenti.length} associazioni ora`}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  {gruppiPalestreGriglia.length === 0 ? (
+                    <div className="px-4 py-10 text-center text-xs text-slate-500">
+                      Nessuna palestra assegnata in <strong>Palestre_bollate</strong>.
+                      Clicca su <strong>Palestre &amp; Spazi (Palestre_bollate)</strong>{' '}
+                      per aggiungere una palestra e i relativi orari.
+                    </div>
+                  ) : (
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="bg-slate-800 text-[11px] font-bold text-white">
+                          <th
+                            rowSpan={2}
+                            className="sticky left-0 z-20 w-32 border-r-2 border-b-2 border-slate-900 bg-slate-900 px-3 py-2 text-left text-white"
+                          >
+                            Giorno
+                          </th>
+                          {gruppiPalestreGriglia.map((gruppo) => (
+                            <th
+                              key={gruppo.chiavePalestra}
+                              colSpan={gruppo.doppioCampo ? 2 : 1}
+                              className="min-w-[180px] border-b border-r-2 border-slate-600 px-3 py-2 text-center font-bold text-white"
+                            >
+                              {gruppo.palestraNome}
+                            </th>
+                          ))}
+                        </tr>
+
+                        <tr className="bg-slate-200 text-[10px] font-semibold text-slate-800">
+                          {sottocolonneCampiGriglia.map((col, idxCol) => {
+                            const fineGruppo =
+                              idxCol === sottocolonneCampiGriglia.length - 1 ||
+                              sottocolonneCampiGriglia[idxCol + 1].chiavePalestra !==
+                                col.chiavePalestra;
+                            return (
+                              <th
+                                key={col.chiaveColonna}
+                                className={`border-b-2 border-slate-400 px-2 py-1 text-center ${
+                                  fineGruppo
+                                    ? 'border-r-2 border-r-slate-600'
+                                    : 'border-r border-r-slate-300'
+                                }`}
+                              >
+                                {col.etichettaCampo}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {righeGiorniGriglia.map((giornoItem, idxGiorno) => (
+                          <tr
+                            key={giornoItem}
+                            className={
+                              idxGiorno % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'
+                            }
+                          >
+                            <td className="sticky left-0 z-10 border-b border-r-2 border-r-slate-500 bg-slate-100 px-3 py-2.5 align-top font-bold capitalize text-slate-900">
+                              {giornoItem}
+                            </td>
+
+                            {sottocolonneCampiGriglia.map((col, idxCol) => {
+                              const fineGruppo =
+                                idxCol === sottocolonneCampiGriglia.length - 1 ||
+                                sottocolonneCampiGriglia[idxCol + 1].chiavePalestra !==
+                                  col.chiavePalestra;
+
+                              const slotsGiorno =
+                                mappaSlotGiornoColonna.get(
+                                  `${giornoItem}|${col.chiaveColonna}`
+                                ) ?? [];
+
+                              return (
+                                <td
+                                  key={`${giornoItem}-${col.chiaveColonna}`}
+                                  className={`border-b border-slate-400 p-1.5 align-top ${
+                                    fineGruppo
+                                      ? 'border-r-2 border-r-slate-600'
+                                      : 'border-r border-r-slate-300'
+                                  }`}
+                                >
+                                  {slotsGiorno.length === 0 ? (
+                                    <div className="py-2 text-center text-[10px] text-slate-400">
+                                      —
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-1">
+                                      {slotsGiorno.map((slotItem) => {
+                                        const etichettaOra = `${slotItem.oraInizioSlot}–${slotItem.oraFineSlot}`;
+                                        const primaAssoc = slotItem.associazioni[0];
+                                        const coloreCella = primaAssoc
+                                          ? ottieniColoreTeam(
+                                              primaAssoc.teamId,
+                                              listaSquadre.findIndex(
+                                                (s) => s.id === primaAssoc.teamId
+                                              )
+                                            )
+                                          : '#f8fafc';
+                                        const bordoCella =
+                                          PALETTE_COLORI_SQUADRE.find(
+                                            (c) =>
+                                              c.hex.toLowerCase() ===
+                                              coloreCella.toLowerCase()
+                                          )?.bordo ?? '#64748b';
+
+                                        return (
+                                          <div
+                                            key={`${giornoItem}-${col.chiaveColonna}-${slotItem.oraInizioSlot}-${slotItem.oraFineSlot}`}
+                                            style={{
+                                              backgroundColor: coloreCella,
+                                              borderColor: primaAssoc
+                                                ? bordoCella
+                                                : '#cbd5e1',
+                                            }}
+                                            onClick={() =>
+                                              apriPopupAssociaTeam(
+                                                slotItem.assegnazioneId,
+                                                col.numeroCampo,
+                                                slotItem.oraInizioSlot
+                                              )
+                                            }
+                                            className="cursor-pointer rounded border px-2 py-1 text-[11px] text-slate-950 hover:brightness-95"
+                                          >
+                                            <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-semibold text-slate-900">
+                                              <span>{etichettaOra}</span>
+                                              {slotItem.associazioni.length === 0 && (
+                                                <span className="font-sans text-[10px] font-medium text-slate-600">
+                                                  + Assegna
+                                                </span>
+                                              )}
+                                            </div>
+
+                                            {slotItem.associazioni.length > 0 && (
+                                              <div className="mt-0.5 space-y-0.5">
+                                                {slotItem.associazioni.map(
+                                                  (assocItem) => (
+                                                    <div
+                                                      key={assocItem.id}
+                                                      className="flex items-center justify-between gap-1 font-bold text-slate-950"
+                                                    >
+                                                      <span className="truncate">
+                                                        {assocItem.teamNome}
+                                                      </span>
+                                                      {assocItem.noteAllenamento && (
+                                                        <span className="truncate text-[10px] font-normal text-slate-800">
+                                                          ({assocItem.noteAllenamento})
+                                                        </span>
+                                                      )}
+                                                    </div>
+                                                  )
+                                                )}
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </section>
+            </div>
+          ) : (
+            <section className="rounded border border-slate-300 bg-white p-6 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Magazzino</h2>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Spazio dedicato alla gestione del materiale sportivo, divise e
+                    attrezzature di Bollate Volley Academy.
+                  </p>
+                </div>
+                <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
+                  Scheda Magazzino attiva
+                </span>
+              </div>
+              <div className="mt-4 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-xs text-slate-500">
+                Sezione Magazzino pronta: indica qui articoli, giacenze, movimenti o
+                funzionalità che vuoi aggiungere.
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* Popup 1: Gestione Palestre_bollate */}
+      {popupSpaziPalestreAperto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupSpaziPalestre"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupSpaziPalestre"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Palestre &amp; Assegnazione Spazi (Palestre_bollate)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Inserisci palestre, giorni, orari assegnati (es. 19:00–21:00 oppure
+                  19:30–20:30) e il flag per il doppio campo
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupSpaziPalestreAperto(false)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {errorePopupAllenamenti && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {errorePopupAllenamenti}
+              </div>
+            )}
+
+            <form
+              onSubmit={gestisciSalvaSpazioPalestraBollate}
+              className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12"
+            >
+              <div className="sm:col-span-5">
+                <label
+                  htmlFor="inputPalestraBollate"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Palestra *
+                </label>
+                <input
+                  id="inputPalestraBollate"
+                  list="elencoPalestreSuggerite"
+                  type="text"
+                  required
+                  placeholder="es. PalaBollate"
+                  value={palestraSpazioNome}
+                  onChange={(evento) => setPalestraSpazioNome(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+                <datalist id="elencoPalestreSuggerite">
+                  {listaPalestre.map((p) => (
+                    <option key={p.id} value={p.name} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="selectGiornoBollate"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Giorno *
+                </label>
+                <select
+                  id="selectGiornoBollate"
+                  value={giornoSpazio}
+                  onChange={(evento) => setGiornoSpazio(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs capitalize text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  {GIORNI_ALLENAMENTO_ORDINATI.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="inputOraInizioBollate"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Dalle *
+                </label>
+                <input
+                  id="inputOraInizioBollate"
+                  type="text"
+                  maxLength={5}
+                  required
+                  placeholder="19:30"
+                  value={oraInizioSpazio}
+                  onChange={(evento) =>
+                    setOraInizioSpazio(formattaMascheraOrario(evento.target.value))
+                  }
+                  className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="inputOraFineBollate"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Alle *
+                </label>
+                <input
+                  id="inputOraFineBollate"
+                  type="text"
+                  maxLength={5}
+                  required
+                  placeholder="20:30"
+                  value={oraFineSpazio}
+                  onChange={(evento) =>
+                    setOraFineSpazio(formattaMascheraOrario(evento.target.value))
+                  }
+                  className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 sm:col-span-12">
+                <span className="text-[11px] font-medium text-slate-500">
+                  Fasce rapide:
+                </span>
+                {[
+                  { label: '18:30–19:30', inizio: '18:30', fine: '19:30' },
+                  { label: '19:30–20:30', inizio: '19:30', fine: '20:30' },
+                  { label: '20:30–21:30', inizio: '20:30', fine: '21:30' },
+                  { label: '19:30–21:30', inizio: '19:30', fine: '21:30' },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setOraInizioSpazio(preset.inizio);
+                      setOraFineSpazio(preset.fine);
+                    }}
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] text-slate-700 hover:bg-blue-50 hover:text-blue-800"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center sm:col-span-12">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={doppioCampoSpazio}
+                    onChange={(evento) => setDoppioCampoSpazio(evento.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>Doppio campo (divide la colonna in Campo 1 e Campo 2)</span>
+                </label>
+              </div>
+
+              <div className="sm:col-span-9">
+                <label
+                  htmlFor="inputNoteSpazioBollate"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Note / Settore
+                </label>
+                <input
+                  id="inputNoteSpazioBollate"
+                  type="text"
+                  placeholder="es. Allenamento serale"
+                  value={noteSpazio}
+                  onChange={(evento) => setNoteSpazio(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-end sm:col-span-3">
+                <button
+                  type="submit"
+                  disabled={salvataggioSpazioInCorso}
+                  className="w-full rounded border border-blue-700 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {salvataggioSpazioInCorso ? 'Salvataggio...' : 'Aggiungi spazio'}
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-4">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+                Assegnazioni registrate in Palestre_bollate ({assegnazioniPalestre.length})
+              </h4>
+              <div className="max-h-60 overflow-y-auto rounded border border-slate-300">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="bg-slate-100 font-semibold text-slate-700">
+                    <tr>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Palestra</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Giorno</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Orario</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                        Doppio campo
+                      </th>
+                      <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                        Azioni
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white">
+                    {assegnazioniPalestre.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="border border-slate-300 px-3 py-4 text-center text-slate-500"
+                        >
+                          Nessuno spazio presente in Palestre_bollate.
+                        </td>
+                      </tr>
+                    ) : (
+                      assegnazioniPalestre.map((spazio) => (
+                        <tr key={spazio.id}>
+                          <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
+                            {spazio.palestraNome}
+                          </td>
+                          <td className="border border-slate-300 px-2.5 py-1.5 capitalize text-slate-800">
+                            {spazio.giorno}
+                          </td>
+                          <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5 font-mono text-slate-900">
+                            {spazio.oraInizio} – {spazio.oraFine}
+                          </td>
+                          <td className="border border-slate-300 px-2.5 py-1.5 text-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void gestisciToggleDoppioCampoSpazio(spazio)
+                              }
+                              className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                                spazio.doppioCampo
+                                  ? 'border-indigo-400 bg-indigo-100 text-indigo-950'
+                                  : 'border-slate-300 bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {spazio.doppioCampo ? 'Sì (2 campi)' : 'No'}
+                            </button>
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1 text-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void gestisciEliminaSpazioPalestraBollate(spazio.id)
+                              }
+                              className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                            >
+                              Elimina
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup 2: Associazione Squadra alla singola fascia oraria */}
+      {popupAssociaTeamAperto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupAssociaTeam"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupAssociaTeam"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Associa Squadra alla Singola Fascia Oraria
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Seleziona assegnazione, fascia oraria (es. 19:00–20:00 o 19:30–20:30),
+                  eventuale campo, squadra e colore
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupAssociaTeamAperto(false)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {errorePopupAllenamenti && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {errorePopupAllenamenti}
+              </div>
+            )}
+
+            <form
+              onSubmit={gestisciSalvaAssociazioneTeam}
+              className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3.5"
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="sm:col-span-5">
+                  <label
+                    htmlFor="selectAssegnazioneSpazio"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Assegnazione (Palestre_bollate) *
+                  </label>
+                  <select
+                    id="selectAssegnazioneSpazio"
+                    value={assegnazioneSceltaId}
+                    onChange={(evento) => {
+                      const nuovoId = evento.target.value;
+                      setAssegnazioneSceltaId(nuovoId);
+                      const spazioTrovato = assegnazioniPalestre.find(
+                        (s) => s.id === nuovoId
+                      );
+                      if (!spazioTrovato?.doppioCampo) {
+                        setCampoAssociazione(1);
+                      }
+                      const slotSpazio = spazioTrovato
+                        ? estraiSlotOrariSpazio(spazioTrovato)
+                        : [];
+                      setOraAssociazione(slotSpazio[0]?.oraInizioSlot ?? '');
+                    }}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                  >
+                    <option value="">Seleziona assegnazione...</option>
+                    {assegnazioniPalestre.map((spazio) => (
+                      <option key={spazio.id} value={spazio.id}>
+                        {spazio.giorno} · {spazio.palestraNome} ({spazio.oraInizio}–
+                        {spazio.oraFine}
+                        {spazio.doppioCampo ? ' · 2 campi' : ''})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label
+                    htmlFor="selectOraAssociazione"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Fascia oraria *
+                  </label>
+                  <select
+                    id="selectOraAssociazione"
+                    value={oraAssociazione}
+                    onChange={(evento) => setOraAssociazione(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                  >
+                    {slotAssegnazioneSelezionata.length === 0 ? (
+                      <option value="">—</option>
+                    ) : (
+                      slotAssegnazioneSelezionata.map((slot) => (
+                        <option key={slot.oraInizioSlot} value={slot.oraInizioSlot}>
+                          {slot.oraInizioSlot}–{slot.oraFineSlot}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="selectCampoAssociazione"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Campo
+                  </label>
+                  <select
+                    id="selectCampoAssociazione"
+                    disabled={!assegnazioneSelezionataObj?.doppioCampo}
+                    value={assegnazioneSelezionataObj?.doppioCampo ? campoAssociazione : 1}
+                    onChange={(evento) =>
+                      setCampoAssociazione(Number(evento.target.value) === 2 ? 2 : 1)
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-violet-600 focus:outline-none"
+                  >
+                    <option value={1}>Campo 1</option>
+                    {assegnazioneSelezionataObj?.doppioCampo && (
+                      <option value={2}>Campo 2</option>
+                    )}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="selectTeamAssociazione"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Squadra *
+                  </label>
+                  <select
+                    id="selectTeamAssociazione"
+                    value={teamAssociazioneId}
+                    onChange={(evento) => {
+                      const nuovoTeamId = evento.target.value;
+                      setTeamAssociazioneId(nuovoTeamId);
+                      if (nuovoTeamId) {
+                        setColoreScelto(ottieniColoreTeam(nuovoTeamId));
+                      }
+                    }}
+                    className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                  >
+                    <option value="">Squadra...</option>
+                    {listaSquadre.map((sq) => (
+                      <option key={sq.id} value={sq.id}>
+                        {sq.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Colore per la squadra selezionata (1 colore univoco per squadra)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={riassegnaTuttiColoriUnivoci}
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Riassegna tutti 1-a-1
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
+                    const coloreSquadraCorrente = teamAssociazioneId
+                      ? ottieniColoreTeam(teamAssociazioneId)
+                      : coloreScelto;
+                    const selezionato =
+                      coloreSquadraCorrente.toLowerCase() === coloreItem.hex.toLowerCase();
+                    const squadreConQuestoColore =
+                      mappaColoreSquadreAssegnate.get(coloreItem.hex.toLowerCase()) ?? [];
+                    const etichettaSquadre =
+                      squadreConQuestoColore.length > 0
+                        ? squadreConQuestoColore.map((s) => s.name).join(', ')
+                        : 'Libero';
+
+                    return (
+                      <button
+                        key={coloreItem.hex}
+                        type="button"
+                        onClick={() => {
+                          applicaColoreASquadra(teamAssociazioneId, coloreItem.hex);
+                        }}
+                        style={{
+                          backgroundColor: coloreItem.hex,
+                          borderColor: selezionato ? '#0f172a' : coloreItem.bordo,
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded border-2 px-2.5 py-1 text-[11px] font-semibold text-slate-950 ${
+                          selezionato ? 'ring-2 ring-slate-900' : ''
+                        }`}
+                      >
+                        <span>
+                          {coloreItem.nomeColore} ({etichettaSquadre})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+                <div className="sm:col-span-8">
+                  <label
+                    htmlFor="inputNoteAssociazione"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Note allenamento
+                  </label>
+                  <input
+                    id="inputNoteAssociazione"
+                    type="text"
+                    placeholder="es. Preparazione atletica / Tecnica"
+                    value={noteAssociazioneTeam}
+                    onChange={(evento) => setNoteAssociazioneTeam(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <button
+                    type="submit"
+                    disabled={salvataggioAssociazioneInCorso}
+                    className="w-full rounded border border-violet-700 bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+                  >
+                    {salvataggioAssociazioneInCorso ? 'Salvataggio...' : 'Salva ora'}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div className="mt-4">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+                Associazioni per fascia oraria ({associazioniAllenamenti.length})
+              </h4>
+              <div className="max-h-52 overflow-y-auto rounded border border-slate-300">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="bg-slate-100 font-semibold text-slate-700">
+                    <tr>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Squadra</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5">
+                        Ora &amp; Spazio
+                      </th>
+                      <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                        Azioni
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white">
+                    {associazioniAllenamenti.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="border border-slate-300 px-3 py-4 text-center text-slate-500"
+                        >
+                          Nessuna squadra associata a una fascia oraria.
+                        </td>
+                      </tr>
+                    ) : (
+                      associazioniAllenamenti.map((assocItem) => {
+                        const spazioCol = assegnazioniPalestre.find(
+                          (s) => s.id === assocItem.assegnazioneId
+                        );
+                        const coloreVisualizzato = ottieniColoreTeam(assocItem.teamId);
+                        const dettaglioCampo = spazioCol?.doppioCampo
+                          ? ` · Campo ${assocItem.campo === 2 ? 2 : 1}`
+                          : '';
+                        const oraSlot = assocItem.oraSlot || spazioCol?.oraInizio || '';
+                        const fineSlot =
+                          assocItem.oraFineSlot ||
+                          calcolaFineSlotDefault(oraSlot, spazioCol);
+                        const intervalloSlot =
+                          oraSlot && fineSlot ? `${oraSlot}–${fineSlot}` : oraSlot;
+                        return (
+                          <tr key={assocItem.id}>
+                            <td className="border border-slate-300 px-2.5 py-1.5">
+                              <span
+                                style={{ backgroundColor: coloreVisualizzato }}
+                                className="inline-block rounded border border-slate-500 px-2 py-0.5 text-[11px] font-bold text-slate-950"
+                              >
+                                {assocItem.teamNome}
+                              </span>
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                              {spazioCol
+                                ? `${spazioCol.giorno} · ${spazioCol.palestraNome}${dettaglioCampo} · ${intervalloSlot}`
+                                : `${assocItem.assegnazioneId} · ${intervalloSlot}`}
+                            </td>
+                            <td className="border border-slate-300 px-2 py-1 text-center">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  gestisciRimuoviAssociazione(assocItem.id)
+                                }
+                                className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                              >
+                                Rimuovi
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modale Aggiunte */}
+      {modaleAggiuntaAperta && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleAggiunta"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloModaleAggiunta"
+                  className="text-base font-bold text-slate-900"
+                >
+                  {modaleAggiuntaAperta === 'squadra' && 'Nuova Squadra'}
+                  {modaleAggiuntaAperta === 'evento' && 'Nuovo Evento'}
+                  {modaleAggiuntaAperta === 'avversario' && 'Nuovo Avversario'}
+                  {modaleAggiuntaAperta === 'staff' && 'Nuovo Staff'}
+                  {modaleAggiuntaAperta === 'palestra' && 'Nuova Palestra'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Inserimento rapido nell’anagrafica di archivio
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={chiudiModaleAggiunta}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {erroreModaleAggiunta && (
+              <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                {erroreModaleAggiunta}
+              </div>
+            )}
+
+            {modaleAggiuntaAperta === 'squadra' && (
+              <form onSubmit={gestisciAggiuntaSquadra} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovaSquadra"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nome squadra *
+                  </label>
+                  <input
+                    id="inputNuovaSquadra"
+                    type="text"
+                    placeholder="es. Under 16 F"
+                    value={nuovaSquadraNome}
+                    onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <CampoRicercabile
+                    idInput="selectNuovaSquadraAllenatore"
+                    etichetta="Allenatore (da staff.nome)"
+                    placeholder="Seleziona allenatore..."
+                    testoRicerca={nuovaSquadraAllenatore}
+                    opzioni={opzioniStaffRicerca}
+                    onCambioTesto={(nuovoTesto) => setNuovaSquadraAllenatore(nuovoTesto)}
+                    onSelezionaOpzione={(opzione) =>
+                      setNuovaSquadraAllenatore(opzione.name)
+                    }
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaSquadraInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaSquadraInCorso ? 'Salvataggio...' : 'Salva squadra'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'evento' && (
+              <form onSubmit={gestisciAggiuntaEvento} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovoEvento"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Evento *
+                  </label>
+                  <input
+                    id="inputNuovoEvento"
+                    type="text"
+                    placeholder="es. 1DM / U16F"
+                    value={nuovoEventoValore}
+                    onChange={(evento) => setNuovoEventoValore(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaEventoInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaEventoInCorso ? 'Salvataggio...' : 'Salva evento'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'avversario' && (
+              <form onSubmit={gestisciAggiuntaAvversario} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovoAvversario"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Avversario *
+                  </label>
+                  <input
+                    id="inputNuovoAvversario"
+                    type="text"
+                    placeholder="es. Volley Milano"
+                    value={nuovoAvversarioValore}
+                    onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaAvversarioInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaAvversarioInCorso ? 'Salvataggio...' : 'Salva avversario'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'staff' && (
+              <form onSubmit={gestisciAggiuntaStaff} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="inputNuovoStaff"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nominativo staff *
+                  </label>
+                  <input
+                    id="inputNuovoStaff"
+                    type="text"
+                    placeholder="es. Mario Rossi"
+                    value={nuovoStaffValore}
+                    onChange={(evento) => setNuovoStaffValore(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaStaffInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaStaffInCorso ? 'Salvataggio...' : 'Salva staff'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modaleAggiuntaAperta === 'palestra' && (
+              <form onSubmit={gestisciAggiuntaPalestra} className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="inputNuovaPalestra"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nome palestra *
+                  </label>
+                  <input
+                    id="inputNuovaPalestra"
+                    type="text"
+                    placeholder="es. PalaBollate"
+                    value={nuovaPalestraNome}
+                    onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="inputNuovaPalestraIndirizzo"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Indirizzo
+                  </label>
+                  <input
+                    id="inputNuovaPalestraIndirizzo"
+                    type="text"
+                    placeholder="es. Via Repubblica 12"
+                    value={nuovaPalestraIndirizzo}
+                    onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="col-span-2">
+                    <label
+                      htmlFor="inputNuovaPalestraComune"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Comune
+                    </label>
+                    <input
+                      id="inputNuovaPalestraComune"
+                      type="text"
+                      placeholder="es. Bollate"
+                      value={nuovaPalestraComune}
+                      onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="inputNuovaPalestraProvincia"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Provincia
+                    </label>
+                    <input
+                      id="inputNuovaPalestraProvincia"
+                      type="text"
+                      maxLength={2}
+                      placeholder="MI"
+                      value={nuovaPalestraProvincia}
+                      onChange={(evento) => setNuovaPalestraProvincia(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={chiudiModaleAggiunta}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={aggiuntaPalestraInCorso}
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {aggiuntaPalestraInCorso ? 'Salvataggio...' : 'Salva palestra'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Popup indirizzo palestra */}
+      {popupPalestra && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupPalestra"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupPalestra"
+                  className="text-base font-bold text-slate-900"
+                >
+                  {popupPalestra.nomePalestra}
+                </h3>
+                <p className="text-xs text-slate-500">Dettaglio indirizzo palestra</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupPalestra(null)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {popupPalestra.dettaglio ? (
+              <div className="space-y-2 text-xs text-slate-800">
+                <div>
+                  <span className="font-semibold text-slate-600">Indirizzo: </span>
+                  <span>{popupPalestra.dettaglio.indirizzo || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Comune: </span>
+                  <span>{popupPalestra.dettaglio.comune || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Provincia: </span>
+                  <span>{popupPalestra.dettaglio.provincia || '—'}</span>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-600">
+                Nessun dettaglio di indirizzo trovato per questa palestra.
+              </p>
+            )}
+
+            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => setPopupPalestra(null)}
+                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup Staff */}
+      {popupStaff && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupStaff"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupStaff"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Staff partita
+                </h3>
+                <p className="text-xs text-slate-500">{popupStaff.intestazioneGara}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupStaff(null)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs text-slate-800">
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Allenatore:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.allenatore || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Dirigente:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.dirigente || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Refertista:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.refertista || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">DAE:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.dae || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+                <span className="font-semibold text-slate-600">Addetto Arbitro:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.addettoArbitro || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="font-semibold text-slate-600">Arbitro:</span>
+                <span className="text-right font-medium text-slate-900">
+                  {popupStaff.arbitro || '—'}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => setPopupStaff(null)}
+                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup Note */}
+      {popupNote && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupNote"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupNote"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Note partita
+                </h3>
+                <p className="text-xs text-slate-500">{popupNote.intestazioneGara}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPopupNote(null)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs whitespace-pre-wrap text-slate-800">
+              {popupNote.note || 'Nessuna nota inserita per questa partita.'}
+            </div>
+
+            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => setPopupNote(null)}
+                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup di verifica pre-validazione */}
+      {bozzaValidazione && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupValidazione"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
+              <div>
+                <h3
+                  id="titoloPopupValidazione"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Verifica giornata del{' '}
+                  {bozzaValidazione.payload.giorno
+                    ? `${bozzaValidazione.payload.giorno} `
+                    : ''}
+                  {bozzaValidazione.payload.data}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Gara in {idInModifica ? 'modifica' : 'creazione'}:{' '}
+                  {bozzaValidazione.payload.numero && (
+                    <span className="mr-1.5 inline-flex items-center rounded bg-blue-100 px-1.5 py-0.5 text-[11px] font-bold text-blue-900">
+                      #{bozzaValidazione.payload.numero}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.evento && (
+                    <span className="mr-1.5 inline-flex items-center rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-900">
+                      {bozzaValidazione.payload.evento}
+                    </span>
+                  )}
+                  <strong>{bozzaValidazione.payload.squadra}</strong>
+                  {bozzaValidazione.payload.avversario
+                    ? ` vs ${bozzaValidazione.payload.avversario}`
+                    : ''}{' '}
+                  · <strong>{bozzaValidazione.payload.orario}</strong> ·{' '}
+                  <strong>{bozzaValidazione.payload.palestra}</strong> (
+                  {bozzaValidazione.payload.casa})
+                </p>
+                {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Ubicazione palestra:{' '}
+                    {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata)}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setBozzaValidazione(null)}
+                className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            {bozzaValidazione.segnalazioni.length > 0 ? (
+              <div className="mb-5 space-y-2 rounded border border-amber-300 bg-amber-50 p-4">
+                <p className="text-xs font-semibold text-amber-950">
+                  Attenzione: rilevate {bozzaValidazione.segnalazioni.length} segnalazioni su
+                  questa gara:
+                </p>
+                {bozzaValidazione.segnalazioni.map((segItem, indice) => (
+                  <div
+                    key={`${segItem.tipo}-${indice}`}
+                    className="rounded border border-amber-200 bg-white/90 px-3 py-2 text-xs text-amber-950"
+                  >
+                    <p className="font-semibold">{segItem.titolo}</p>
+                    <p className="mt-0.5 text-amber-900">{segItem.dettaglio}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mb-5 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+                Nessuna sovrapposizione di palestra, concomitanza di squadra o doppio
+                impegno dello staff rilevata in questa giornata.
+              </div>
+            )}
+
+            <div className="mb-6">
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Partite già presenti il {bozzaValidazione.payload.data} (
+                {bozzaValidazione.partiteDelGiorno.length})
+              </h4>
+
+              {bozzaValidazione.partiteDelGiorno.length === 0 ? (
+                <p className="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                  Non ci sono altre partite registrate in questa data.
+                </p>
+              ) : (
+                <div className="overflow-hidden rounded border border-slate-300">
+                  <table className="min-w-full border-collapse text-left text-xs">
+                    <thead className="bg-slate-100 font-semibold text-slate-600">
+                      <tr>
+                        <th className="border border-slate-300 px-3 py-1.5">Numero</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Evento</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Giorno</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Orario</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Squadra</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Avversario</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Palestra</th>
+                        <th className="border border-slate-300 px-3 py-1.5">Campo</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white">
+                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => {
+                        const evidenziaSquadra = stessaSquadraConfronto(
+                          {
+                            teamId: bozzaValidazione.payload.teamId,
+                            squadra: bozzaValidazione.payload.squadra,
+                          },
+                          garaGiorno
+                        );
+                        const evidenziaPalestraOrario =
+                          stessaPalestraConfronto(
+                            {
+                              palestraId: bozzaValidazione.payload.palestraId,
+                              palestra: bozzaValidazione.payload.palestra,
+                            },
+                            garaGiorno
+                          ) &&
+                          formattaOrario(garaGiorno.orario) ===
+                            bozzaValidazione.payload.orario;
+
+                        const haEvidenza = evidenziaSquadra || evidenziaPalestraOrario;
+                        const dettaglioGaraPalestra = trovaDettaglioPalestra(
+                          garaGiorno.palestraId,
+                          garaGiorno.palestra
+                        );
+                        const luogoGaraPalestra =
+                          formattaIndirizzoPalestra(dettaglioGaraPalestra);
+
+                        return (
+                          <tr
+                            key={garaGiorno.id}
+                            className={haEvidenza ? 'bg-amber-100/80 font-medium' : ''}
+                          >
+                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5 font-mono font-bold text-slate-900">
+                              {garaGiorno.numero ? `#${garaGiorno.numero}` : ''}
+                            </td>
+                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5 text-slate-800">
+                              {garaGiorno.evento || ''}
+                            </td>
+                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5">
+                              {garaGiorno.giorno || ''}
+                            </td>
+                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5 font-mono">
+                              {formattaOrario(garaGiorno.orario)}
+                            </td>
+                            <td className="border border-slate-300 px-3 py-1.5">
+                              {garaGiorno.squadra}
+                              {evidenziaSquadra && (
+                                <span className="ml-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950">
+                                  Stessa squadra
+                                </span>
+                              )}
+                            </td>
+                            <td className="border border-slate-300 px-3 py-1.5">
+                              {garaGiorno.avversario || ''}
+                            </td>
+                            <td className="border border-slate-300 px-3 py-1.5">
+                              <div>{garaGiorno.palestra}</div>
+                              {luogoGaraPalestra && (
+                                <div className="text-[11px] text-slate-500">
+                                  {luogoGaraPalestra}
+                                </div>
+                              )}
+                              {evidenziaPalestraOrario && (
+                                <span className="mt-0.5 inline-block rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950">
+                                  Stessa ora/palestra
+                                </span>
+                              )}
+                            </td>
+                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5">
+                              {garaGiorno.casa}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+              <button
+                type="button"
+                disabled={salvataggioInCorso}
+                onClick={() => setBozzaValidazione(null)}
+                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Annulla / Modifica campi
+              </button>
+              <button
+                type="button"
+                disabled={salvataggioInCorso}
+                onClick={() => void confermaESalvaPartita()}
+                className={`rounded px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60 ${
+                  bozzaValidazione.segnalazioni.length > 0
+                    ? 'bg-amber-600 hover:bg-amber-700'
+                    : 'bg-blue-600 hover:bg-blue-700'
+                }`}
+              >
+                {salvataggioInCorso
+                  ? 'Salvataggio in corso...'
+                  : bozzaValidazione.segnalazioni.length > 0
+                  ? 'Conferma e salva comunque'
+                  : idInModifica
+                  ? 'Conferma aggiornamento'
+                  : 'Conferma e salva partita'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
