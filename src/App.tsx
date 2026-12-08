@@ -14,10 +14,11 @@ type TipoAggiuntaEntita =
 type ArticoloMagazzino =
   | 'Felpe'
   | 'Borse'
+  | 'Zaini'
   | 'Magliette da gara'
   | 'Magliette pregara'
+  | 'Polo'
   | 'T-shirt'
-  | 'Polo'  
   | 'Calzoncini';
 
 type TagliaMagazzino = 'S' | 'M' | 'L' | 'XL' | 'XXL';
@@ -223,8 +224,10 @@ const GIORNI_ALLENAMENTO_ORDINATI = [
 const ARTICOLI_MAGAZZINO: ArticoloMagazzino[] = [
   'Felpe',
   'Borse',
+  'Zaini',
   'Magliette da gara',
   'Magliette pregara',
+  'Polo',
   'T-shirt',
   'Calzoncini',
 ];
