@@ -17,6 +17,7 @@ type ArticoloMagazzino =
   | 'Magliette da gara'
   | 'Magliette pregara'
   | 'T-shirt'
+  | 'Polo'  
   | 'Calzoncini';
 
 type TagliaMagazzino = 'S' | 'M' | 'L' | 'XL' | 'XXL';
