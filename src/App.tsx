@@ -381,7 +381,7 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
 const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsUnici2026V2';
 const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
 const CHIAVE_STORAGE_MAGAZZINO = 'bvaMovimentiMagazzino2026V2';
-const TABELLA_MAGAZZINO_DB = 'movimentiMagazzino';
+const TABELLA_MAGAZZINO_DB = 'movimentimagazzino';
 
 function normalizzaColorePalette(hexValore: string): string | null {
   const pulito = hexValore.trim().toLowerCase();
@@ -1469,7 +1469,7 @@ export default function App() {
     const { data, error } = await supabase
       .from(TABELLA_MAGAZZINO_DB)
       .select('*')
-      .order('creatoIl', { ascending: false });
+      .order('creatoil', { ascending: false });
 
     setCaricamentoMagazzinoDb(false);
 
@@ -1487,7 +1487,7 @@ export default function App() {
       ) as ArticoloMagazzino;
       const tagliaVal = String(riga.taglia ?? 'M') as TagliaMagazzino;
       const tipoVal = String(riga.tipo ?? 'carico') as TipoMovimentoMagazzino;
-      const dataRaw = riga.dataMovimento ?? riga.datamovimento ?? '';
+      const dataRaw = riga.datamovimento ?? riga.dataMovimento ?? '';
 
       return {
         id: riga.id ? String(riga.id) : `mov-${idx}`,
@@ -1501,8 +1501,8 @@ export default function App() {
         note: riga.note ? String(riga.note) : '',
         consegnato: Boolean(riga.consegnato),
         dataConsegna:
-          riga.dataConsegna || riga.dataconsegna
-            ? String(riga.dataConsegna ?? riga.dataconsegna)
+          riga.dataconsegna || riga.dataConsegna
+            ? String(riga.dataconsegna ?? riga.dataConsegna)
             : undefined,
       };
     });
@@ -1704,7 +1704,7 @@ export default function App() {
 
     if (idMovimentoInModifica) {
       const recordAggiornato = {
-        dataMovimento: dataPulita,
+        datamovimento: dataPulita,
         tipo: tipoMovimentoForm,
         articolo: articoloForm,
         taglia: tagliaEffettiva,
@@ -1713,7 +1713,7 @@ export default function App() {
         squadra: squadraMovimentoForm.trim(),
         note: noteMovimentoForm.trim(),
         consegnato: statoConsegnatoFinale,
-        dataConsegna: dataConsegnaFinale ?? null,
+        dataconsegna: dataConsegnaFinale ?? null,
       };
 
       const { error } = await supabase
@@ -1753,7 +1753,7 @@ export default function App() {
     const { error: erroreInsert } = await supabase.from(TABELLA_MAGAZZINO_DB).insert([
       {
         id: nuovoMovimento.id,
-        dataMovimento: nuovoMovimento.dataMovimento,
+        datamovimento: nuovoMovimento.dataMovimento,
         tipo: nuovoMovimento.tipo,
         articolo: nuovoMovimento.articolo,
         taglia: nuovoMovimento.taglia,
@@ -1762,7 +1762,7 @@ export default function App() {
         squadra: nuovoMovimento.squadra,
         note: nuovoMovimento.note,
         consegnato: nuovoMovimento.consegnato,
-        dataConsegna: nuovoMovimento.dataConsegna ?? null,
+        dataconsegna: nuovoMovimento.dataConsegna ?? null,
       },
     ]);
 
@@ -1794,7 +1794,7 @@ export default function App() {
         const assItem = assegnazioniDaChiudere[i];
         await supabase
           .from(TABELLA_MAGAZZINO_DB)
-          .update({ consegnato: true, dataConsegna: dataPulita })
+          .update({ consegnato: true, dataconsegna: dataPulita })
           .eq('id', assItem.id);
       }
     }
@@ -1860,7 +1860,7 @@ export default function App() {
       .insert([
         {
           id: movimentoDistribuzione.id,
-          dataMovimento: movimentoDistribuzione.dataMovimento,
+          datamovimento: movimentoDistribuzione.dataMovimento,
           tipo: movimentoDistribuzione.tipo,
           articolo: movimentoDistribuzione.articolo,
           taglia: movimentoDistribuzione.taglia,
@@ -1869,7 +1869,7 @@ export default function App() {
           squadra: movimentoDistribuzione.squadra,
           note: movimentoDistribuzione.note,
           consegnato: true,
-          dataConsegna: dataConsegnaOggi,
+          dataconsegna: dataConsegnaOggi,
         },
       ]);
 
@@ -1882,7 +1882,7 @@ export default function App() {
 
     const { error: erroreUpdateAssegnazione } = await supabase
       .from(TABELLA_MAGAZZINO_DB)
-      .update({ consegnato: true, dataConsegna: dataConsegnaOggi })
+      .update({ consegnato: true, dataconsegna: dataConsegnaOggi })
       .eq('id', idAssegnazione);
 
     if (erroreUpdateAssegnazione) {
@@ -6020,36 +6020,65 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-4">
                   <label
-                    htmlFor="selectOraAssociazione"
+                    htmlFor="selectOraFascia"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Ora *
+                    Fascia oraria *
                   </label>
                   <select
-                    id="selectOraAssociazione"
+                    id="selectOraFascia"
                     value={oraAssociazione}
                     onChange={(evento) => setOraAssociazione(evento.target.value)}
                     disabled={slotAssegnazioneSelezionata.length === 0}
-                    className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 disabled:bg-slate-100 focus:border-violet-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 disabled:bg-slate-100 focus:border-violet-600 focus:outline-none"
                   >
                     {slotAssegnazioneSelezionata.length === 0 ? (
-                      <option value="">—</option>
+                      <option value="">Nessuna ora</option>
                     ) : (
                       slotAssegnazioneSelezionata.map((slotItem) => (
                         <option
                           key={`${slotItem.oraInizioSlot}-${slotItem.oraFineSlot}`}
                           value={slotItem.oraInizioSlot}
                         >
-                          {slotItem.oraInizioSlot}–{slotItem.oraFineSlot}
+                          {slotItem.oraInizioSlot} – {slotItem.oraFineSlot}
                         </option>
                       ))
                     )}
                   </select>
                 </div>
 
-                <div className="sm:col-span-4">
+                <div className="sm:col-span-3">
+                  <label
+                    htmlFor="selectCampoAssociazione"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Campo
+                  </label>
+                  <select
+                    id="selectCampoAssociazione"
+                    value={campoAssociazione}
+                    disabled={!assegnazioneSelezionataObj?.doppioCampo}
+                    onChange={(evento) =>
+                      setCampoAssociazione(Number(evento.target.value) === 2 ? 2 : 1)
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 disabled:bg-slate-100 disabled:text-slate-500 focus:border-violet-600 focus:outline-none"
+                  >
+                    {assegnazioneSelezionataObj?.doppioCampo ? (
+                      <>
+                        <option value={1}>Campo 1</option>
+                        <option value={2}>Campo 2</option>
+                      </>
+                    ) : (
+                      <option value={1}>Campo unico</option>
+                    )}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="sm:col-span-6">
                   <label
                     htmlFor="selectTeamAssociazione"
                     className="mb-1 block text-xs font-semibold text-slate-700"
@@ -6076,89 +6105,79 @@ export default function App() {
                     ))}
                   </select>
                 </div>
+
+                <div className="sm:col-span-6">
+                  <label
+                    htmlFor="inputNoteAssociazione"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nota allenamento (opzionale)
+                  </label>
+                  <input
+                    id="inputNoteAssociazione"
+                    type="text"
+                    placeholder="es. Tecnica + atletica"
+                    value={noteAssociazioneTeam}
+                    onChange={(evento) => setNoteAssociazioneTeam(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                  />
+                </div>
               </div>
 
-              {assegnazioneSelezionataObj?.doppioCampo && (
-                <div>
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
-                    Campo *
-                  </span>
-                  <div className="inline-flex rounded border border-slate-300 bg-white p-0.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setCampoAssociazione(1)}
-                      className={`rounded px-3 py-1 font-semibold ${
-                        campoAssociazione === 1
-                          ? 'bg-slate-800 text-white'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Campo 1
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCampoAssociazione(2)}
-                      className={`rounded px-3 py-1 font-semibold ${
-                        campoAssociazione === 2
-                          ? 'bg-slate-800 text-white'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Campo 2
-                    </button>
-                  </div>
-                </div>
-              )}
-
               <div>
-                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                   <span className="block text-xs font-semibold text-slate-700">
-                    Colore squadra (1 colore per squadra · nessun duplicato)
+                    Colore squadra (1 colore univoco per squadra)
                   </span>
                   <button
                     type="button"
                     onClick={riassegnaTuttiColoriUnivoci}
                     className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                   >
-                    Riallinea colori univoci
+                    Riallinea tutti colori univoci
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
                     const selezionato =
                       coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
                     const squadreConColore =
-                      mappaColoreSquadreAssegnate.get(coloreItem.hex.toLowerCase()) ?? [];
-                    const occupatoDaAltraSquadra = squadreConColore.some(
+                      mappaColoreSquadreAssegnate.get(
+                        coloreItem.hex.toLowerCase()
+                      ) ?? [];
+                    const assegnataAdAltraSquadra = squadreConColore.some(
                       (sq) => sq.id !== teamAssociazioneId
                     );
-                    const etichettaSquadraColore =
-                      squadreConColore.map((s) => s.name).join(', ') || 'Libero';
+                    const etichettaSquadre = squadreConColore
+                      .map((sq) => sq.name)
+                      .join(', ');
 
                     return (
                       <button
                         key={coloreItem.hex}
                         type="button"
-                        title={`${coloreItem.nomeColore} — ${etichettaSquadraColore}`}
+                        title={
+                          etichettaSquadre
+                            ? `${coloreItem.nomeColore} · Assegnato a: ${etichettaSquadre}`
+                            : `${coloreItem.nomeColore} · Libero`
+                        }
                         onClick={() => applicaColoreASquadra(teamAssociazioneId, coloreItem.hex)}
                         style={{
                           backgroundColor: coloreItem.hex,
                           borderColor: selezionato ? '#0f172a' : coloreItem.bordo,
                         }}
-                        className={`flex items-center gap-1.5 rounded border-2 px-2 py-1 text-[11px] font-semibold text-slate-950 ${
+                        className={`relative h-7 w-7 rounded border-2 transition-transform ${
                           selezionato
-                            ? 'ring-2 ring-slate-900 ring-offset-1'
-                            : 'opacity-90 hover:opacity-100'
+                            ? 'scale-110 ring-2 ring-slate-900 ring-offset-1'
+                            : 'opacity-90 hover:scale-105'
                         }`}
                       >
-                        <span
-                          style={{ backgroundColor: coloreItem.bordo }}
-                          className="h-2.5 w-2.5 rounded-full"
-                        />
-                        <span>{coloreItem.nomeColore}</span>
-                        {occupatoDaAltraSquadra && (
-                          <span className="rounded bg-white/80 px-1 text-[10px] font-bold text-slate-800">
-                            {squadreConColore.find((s) => s.id !== teamAssociazioneId)?.name}
+                        {assegnataAdAltraSquadra && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-800 text-[9px] font-bold text-white"
+                          >
+                            •
                           </span>
                         )}
                       </button>
@@ -6167,45 +6186,37 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                <div className="sm:col-span-8">
-                  <label
-                    htmlFor="inputNotaAssociazioneTeam"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Note allenamento
-                  </label>
-                  <input
-                    id="inputNotaAssociazioneTeam"
-                    type="text"
-                    placeholder="es. Tecnica / Fisica"
-                    value={noteAssociazioneTeam}
-                    onChange={(evento) => setNoteAssociazioneTeam(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
-                  />
-                </div>
-                <div className="flex items-end sm:col-span-4">
-                  <button
-                    type="submit"
-                    disabled={salvataggioAssociazioneInCorso}
-                    className="w-full rounded border border-violet-700 bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
-                  >
-                    {salvataggioAssociazioneInCorso ? 'Salvataggio...' : 'Salva nella griglia'}
-                  </button>
-                </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPopupAssociaTeamAperto(false)}
+                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Chiudi
+                </button>
+                <button
+                  type="submit"
+                  disabled={salvataggioAssociazioneInCorso}
+                  className="rounded border border-violet-700 bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+                >
+                  {salvataggioAssociazioneInCorso
+                    ? 'Salvataggio...'
+                    : 'Salva associazione'}
+                </button>
               </div>
             </form>
 
             <div className="mt-4">
               <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                Associazioni squadra / fascia oraria attive ({associazioniAllenamenti.length})
+                Associazioni attive ({associazioniAllenamenti.length})
               </h4>
               <div className="max-h-52 overflow-y-auto rounded border border-slate-300">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-slate-100 font-semibold text-slate-700">
                     <tr>
-                      <th className="border border-slate-300 px-2.5 py-1.5">Giorno</th>
-                      <th className="border border-slate-300 px-2.5 py-1.5">Palestra</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5">
+                        Giorno / Palestra
+                      </th>
                       <th className="border border-slate-300 px-2.5 py-1.5">Fascia</th>
                       <th className="border border-slate-300 px-2.5 py-1.5">Campo</th>
                       <th className="border border-slate-300 px-2.5 py-1.5">Squadra</th>
@@ -6218,41 +6229,41 @@ export default function App() {
                     {associazioniAllenamenti.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={6}
+                          colSpan={5}
                           className="border border-slate-300 px-3 py-4 text-center text-slate-500"
                         >
-                          Nessuna squadra associata a una fascia oraria.
+                          Nessuna squadra associata a fasce orarie.
                         </td>
                       </tr>
                     ) : (
                       associazioniAllenamenti.map((assocItem) => {
-                        const spazioRef = assegnazioniPalestre.find(
+                        const spazioCollegato = assegnazioniPalestre.find(
                           (s) => s.id === assocItem.assegnazioneId
                         );
-                        const oraFineVisuale =
+                        const fineSlotTesto =
                           assocItem.oraFineSlot ||
-                          calcolaFineSlotDefault(assocItem.oraSlot, spazioRef);
+                          calcolaFineSlotDefault(assocItem.oraSlot, spazioCollegato);
                         const coloreVisuale = ottieniColoreTeam(assocItem.teamId);
 
                         return (
                           <tr key={assocItem.id}>
-                            <td className="border border-slate-300 px-2.5 py-1.5 capitalize text-slate-800">
-                              {spazioRef?.giorno ?? '—'}
-                            </td>
-                            <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
-                              {spazioRef?.palestraNome ?? '—'}
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                              <span className="capitalize">{spazioCollegato?.giorno}</span>{' '}
+                              · <strong>{spazioCollegato?.palestraNome}</strong>
                             </td>
                             <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5 font-mono text-slate-900">
                               {assocItem.oraSlot}
-                              {oraFineVisuale ? `–${oraFineVisuale}` : ''}
+                              {fineSlotTesto ? `–${fineSlotTesto}` : ''}
                             </td>
                             <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
-                              {spazioRef?.doppioCampo ? `Campo ${assocItem.campo}` : 'Unico'}
+                              {spazioCollegato?.doppioCampo
+                                ? `Campo ${assocItem.campo}`
+                                : 'Campo unico'}
                             </td>
                             <td className="border border-slate-300 px-2.5 py-1.5">
                               <span
                                 style={{ backgroundColor: coloreVisuale }}
-                                className="inline-flex rounded border border-slate-400 px-2 py-0.5 text-[11px] font-bold text-slate-950"
+                                className="inline-flex rounded border border-slate-400/50 px-2 py-0.5 text-[11px] font-bold text-slate-950"
                               >
                                 {assocItem.teamNome}
                               </span>
@@ -6260,7 +6271,9 @@ export default function App() {
                             <td className="border border-slate-300 px-2 py-1 text-center">
                               <button
                                 type="button"
-                                onClick={() => void gestisciRimuoviAssociazione(assocItem.id)}
+                                onClick={() =>
+                                  void gestisciRimuoviAssociazione(assocItem.id)
+                                }
                                 className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
                               >
                                 Rimuovi
@@ -6288,12 +6301,15 @@ export default function App() {
         >
           <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2">
-              <h3
-                id="titoloPopupPalestra"
-                className="text-base font-bold text-slate-900"
-              >
-                {popupPalestra.nomePalestra}
-              </h3>
+              <div>
+                <h3
+                  id="titoloPopupPalestra"
+                  className="text-base font-bold text-slate-900"
+                >
+                  {popupPalestra.nomePalestra}
+                </h3>
+                <p className="text-xs text-slate-500">Dettaglio impianto sportivo</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setPopupPalestra(null)}
@@ -6302,36 +6318,45 @@ export default function App() {
                 Chiudi
               </button>
             </div>
+
             {popupPalestra.dettaglio ? (
               <dl className="space-y-2 text-xs text-slate-800">
-                <div>
-                  <dt className="font-semibold text-slate-500">Indirizzo completo</dt>
+                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                  <dt className="font-semibold text-slate-500">Indirizzo</dt>
                   <dd className="mt-0.5 font-medium text-slate-900">
-                    {formattaIndirizzoPalestra(popupPalestra.dettaglio) || 'Non disponibile'}
+                    {popupPalestra.dettaglio.indirizzo || '—'}
                   </dd>
                 </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Via / Piazza</dt>
-                  <dd className="mt-0.5">{popupPalestra.dettaglio.indirizzo || '—'}</dd>
-                </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
+                  <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                     <dt className="font-semibold text-slate-500">Comune</dt>
-                    <dd className="mt-0.5">{popupPalestra.dettaglio.comune || '—'}</dd>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {popupPalestra.dettaglio.comune || '—'}
+                    </dd>
                   </div>
-                  <div>
+                  <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                     <dt className="font-semibold text-slate-500">Provincia</dt>
-                    <dd className="mt-0.5">
+                    <dd className="mt-0.5 font-medium text-slate-900">
                       {popupPalestra.dettaglio.provincia || '—'}
                     </dd>
                   </div>
                 </div>
               </dl>
             ) : (
-              <p className="text-xs text-slate-600">
-                Dettaglio indirizzo non presente nell’anagrafica palestre per questa gara.
+              <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                Nessun indirizzo associato a questa palestra nell’anagrafica.
               </p>
             )}
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPopupPalestra(null)}
+                className="rounded border border-slate-800 bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-900"
+              >
+                OK
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -6344,15 +6369,16 @@ export default function App() {
           aria-labelledby="titoloPopupStaff"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+          <div className="w-full max-w-lg rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2">
               <div>
-                <h3 id="titoloPopupStaff" className="text-base font-bold text-slate-900">
+                <h3
+                  id="titoloPopupStaff"
+                  className="text-base font-bold text-slate-900"
+                >
                   Staff &amp; Designazioni Gara
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {popupStaff.intestazioneGara}
-                </p>
+                <p className="text-xs text-slate-500">{popupStaff.intestazioneGara}</p>
               </div>
               <button
                 type="button"
@@ -6362,44 +6388,55 @@ export default function App() {
                 Chiudi
               </button>
             </div>
-            <dl className="grid grid-cols-1 gap-2.5 text-xs text-slate-800 sm:grid-cols-2">
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
+
+            <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">Allenatore</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.allenatore || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">Dirigente</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.dirigente || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">Refertista</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.refertista || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">DAE</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.dae || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">Addetto Arbitro</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.addettoArbitro || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">Arbitro</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.arbitro || '—'}
                 </dd>
               </div>
             </dl>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPopupStaff(null)}
+                className="rounded border border-slate-800 bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-900"
+              >
+                OK
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -6415,12 +6452,13 @@ export default function App() {
           <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2">
               <div>
-                <h3 id="titoloPopupNote" className="text-base font-bold text-slate-900">
+                <h3
+                  id="titoloPopupNote"
+                  className="text-base font-bold text-slate-900"
+                >
                   Note Gara
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {popupNote.intestazioneGara}
-                </p>
+                <p className="text-xs text-slate-500">{popupNote.intestazioneGara}</p>
               </div>
               <button
                 type="button"
@@ -6430,8 +6468,231 @@ export default function App() {
                 Chiudi
               </button>
             </div>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs whitespace-pre-wrap text-slate-800">
-              {popupNote.note ? popupNote.note : 'Nessuna nota inserita per questa gara.'}
+
+            <div className="min-h-[72px] whitespace-pre-wrap rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+              {popupNote.note || 'Nessuna nota inserita per questa gara.'}
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPopupNote(null)}
+                className="rounded border border-slate-800 bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-900"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup di Validazione e Avviso Conflitti prima del Salvataggio */}
+      {bozzaValidazione && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupValidazione"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupValidazione"
+                  className="text-base font-bold text-slate-900"
+                >
+                  {idInModifica
+                    ? 'Verifica Aggiornamento Partita'
+                    : 'Verifica Inserimento Partita'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Controllo partite in data {bozzaValidazione.payload.data} (
+                  {bozzaValidazione.payload.giorno || 'giorno'})
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={salvataggioInCorso}
+                onClick={() => setBozzaValidazione(null)}
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+              <div className="font-bold text-slate-900">
+                {bozzaValidazione.payload.numero
+                  ? `[N° ${bozzaValidazione.payload.numero}] `
+                  : ''}
+                {bozzaValidazione.payload.evento
+                  ? `[${bozzaValidazione.payload.evento}] `
+                  : ''}
+                {bozzaValidazione.payload.squadra}
+                {bozzaValidazione.payload.avversario
+                  ? ` vs ${bozzaValidazione.payload.avversario}`
+                  : ''}
+              </div>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-slate-700">
+                <span>
+                  <strong>Data:</strong> {bozzaValidazione.payload.data}
+                </span>
+                <span>
+                  <strong>Ora:</strong> {bozzaValidazione.payload.orario}
+                </span>
+                <span>
+                  <strong>Campo:</strong> {bozzaValidazione.payload.casa}
+                </span>
+                <span>
+                  <strong>Palestra:</strong> {bozzaValidazione.payload.palestra}
+                </span>
+              </div>
+              {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) && (
+                <div className="mt-1 text-[11px] text-slate-600">
+                  <strong>Indirizzo:</strong>{' '}
+                  {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata)}
+                </div>
+              )}
+              {(bozzaValidazione.payload.allenatore ||
+                bozzaValidazione.payload.dirigente ||
+                bozzaValidazione.payload.refertista ||
+                bozzaValidazione.payload.dae ||
+                bozzaValidazione.payload.addettoArbitro ||
+                bozzaValidazione.payload.arbitro) && (
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
+                  {bozzaValidazione.payload.allenatore && (
+                    <span>
+                      <strong>Allenatore:</strong> {bozzaValidazione.payload.allenatore}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.dirigente && (
+                    <span>
+                      <strong>Dirigente:</strong> {bozzaValidazione.payload.dirigente}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.refertista && (
+                    <span>
+                      <strong>Refertista:</strong> {bozzaValidazione.payload.refertista}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.dae && (
+                    <span>
+                      <strong>DAE:</strong> {bozzaValidazione.payload.dae}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.addettoArbitro && (
+                    <span>
+                      <strong>Addetto Arbitro:</strong>{' '}
+                      {bozzaValidazione.payload.addettoArbitro}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.arbitro && (
+                    <span>
+                      <strong>Arbitro:</strong> {bozzaValidazione.payload.arbitro}
+                    </span>
+                  )}
+                </div>
+              )}
+              {bozzaValidazione.payload.note && (
+                <div className="mt-1 text-[11px] text-slate-600">
+                  <strong>Note:</strong> {bozzaValidazione.payload.note}
+                </div>
+              )}
+            </div>
+
+            {bozzaValidazione.segnalazioni.length > 0 ? (
+              <div className="mt-3 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
+                <p className="font-bold">
+                  Attenzione: rilevate {bozzaValidazione.segnalazioni.length}{' '}
+                  potenziali concomitanze o sovrapposizioni:
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  {bozzaValidazione.segnalazioni.map((seg, idx) => (
+                    <li key={idx}>
+                      <strong>{seg.titolo}:</strong> {seg.dettaglio}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 p-2.5 text-xs font-medium text-emerald-900">
+                Nessuna concomitanza o sovrapposizione rilevata per questa data,
+                orario, staff o allenamento.
+              </div>
+            )}
+
+            <div className="mt-4">
+              <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
+                Altre partite in programma il {bozzaValidazione.payload.data} (
+                {bozzaValidazione.partiteDelGiorno.length})
+              </h4>
+              {bozzaValidazione.partiteDelGiorno.length === 0 ? (
+                <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                  Nessun’altra partita registrata in questa data.
+                </p>
+              ) : (
+                <div className="max-h-44 overflow-y-auto rounded border border-slate-300">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="bg-slate-100 text-[11px] font-semibold text-slate-700">
+                      <tr>
+                        <th className="border border-slate-300 px-2 py-1">Ora</th>
+                        <th className="border border-slate-300 px-2 py-1">Squadra</th>
+                        <th className="border border-slate-300 px-2 py-1">
+                          Avversario
+                        </th>
+                        <th className="border border-slate-300 px-2 py-1">Palestra</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white">
+                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
+                        <tr key={garaGiorno.id}>
+                          <td className="whitespace-nowrap border border-slate-300 px-2 py-1 font-mono text-slate-900">
+                            {formattaOrario(garaGiorno.orario)}
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+                            {garaGiorno.squadra}
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1 text-slate-700">
+                            {garaGiorno.avversario || '—'}
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1 text-slate-800">
+                            {garaGiorno.palestra}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                disabled={salvataggioInCorso}
+                onClick={() => setBozzaValidazione(null)}
+                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                Annulla
+              </button>
+              <button
+                type="button"
+                disabled={salvataggioInCorso}
+                onClick={() => void confermaESalvaPartita()}
+                className={`rounded border px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60 ${
+                  bozzaValidazione.segnalazioni.length > 0
+                    ? 'border-amber-700 bg-amber-600 hover:bg-amber-700'
+                    : 'border-blue-700 bg-blue-600 hover:bg-blue-700'
+                }`}
+              >
+                {salvataggioInCorso
+                  ? 'Salvataggio...'
+                  : bozzaValidazione.segnalazioni.length > 0
+                  ? 'Salva comunque'
+                  : idInModifica
+                  ? 'Conferma e Aggiorna'
+                  : 'Conferma e Salva'}
+              </button>
             </div>
           </div>
         </div>
@@ -6447,16 +6708,30 @@ export default function App() {
         >
           <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2">
-              <h3
-                id="titoloModaleAggiunta"
-                className="text-base font-bold text-slate-900"
-              >
-                {modaleAggiuntaAperta === 'squadra' && 'Nuova Squadra'}
-                {modaleAggiuntaAperta === 'evento' && 'Nuovo Evento'}
-                {modaleAggiuntaAperta === 'avversario' && 'Nuovo Avversario'}
-                {modaleAggiuntaAperta === 'staff' && 'Nuovo Staff'}
-                {modaleAggiuntaAperta === 'palestra' && 'Nuova Palestra'}
-              </h3>
+              <div>
+                <h3
+                  id="titoloModaleAggiunta"
+                  className="text-base font-bold text-slate-900"
+                >
+                  {modaleAggiuntaAperta === 'squadra' && 'Nuova Squadra'}
+                  {modaleAggiuntaAperta === 'evento' && 'Nuovo Evento'}
+                  {modaleAggiuntaAperta === 'avversario' && 'Nuovo Avversario'}
+                  {modaleAggiuntaAperta === 'staff' && 'Nuovo Staff'}
+                  {modaleAggiuntaAperta === 'palestra' && 'Nuova Palestra'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {modaleAggiuntaAperta === 'squadra' &&
+                    'Aggiungi una squadra alla tabella teams'}
+                  {modaleAggiuntaAperta === 'evento' &&
+                    'Aggiungi un evento alla tabella evento'}
+                  {modaleAggiuntaAperta === 'avversario' &&
+                    'Aggiungi un avversario alla tabella avversari'}
+                  {modaleAggiuntaAperta === 'staff' &&
+                    'Aggiungi un nominativo alla tabella staff'}
+                  {modaleAggiuntaAperta === 'palestra' &&
+                    'Aggiungi un impianto alla tabella palestre'}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={chiudiModaleAggiunta}
@@ -6485,11 +6760,10 @@ export default function App() {
                     id="inputNuovaSquadra"
                     type="text"
                     required
-                    autoFocus
-                    placeholder="es. U14 Femminile"
+                    placeholder="es. Under 16 Femminile"
                     value={nuovaSquadraNome}
                     onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -6497,29 +6771,32 @@ export default function App() {
                     htmlFor="inputNuovaSquadraAllenatore"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Allenatore squadra
+                    Allenatore (opzionale)
                   </label>
                   <input
                     id="inputNuovaSquadraAllenatore"
+                    list="elencoSuggerimentiStaff"
                     type="text"
-                    placeholder="Nome allenatore..."
+                    placeholder="Nome e cognome allenatore"
                     value={nuovaSquadraAllenatore}
-                    onChange={(evento) => setNuovaSquadraAllenatore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    onChange={(evento) =>
+                      setNuovaSquadraAllenatore(evento.target.value)
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
                     Annulla
                   </button>
                   <button
                     type="submit"
                     disabled={aggiuntaSquadraInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
                     {aggiuntaSquadraInCorso ? 'Salvataggio...' : 'Salva squadra'}
                   </button>
@@ -6534,31 +6811,30 @@ export default function App() {
                     htmlFor="inputNuovoEvento"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Evento *
+                    Nome evento *
                   </label>
                   <input
                     id="inputNuovoEvento"
                     type="text"
                     required
-                    autoFocus
-                    placeholder="es. Campionato FIPAV"
+                    placeholder="es. Coppa Lombardia"
                     value={nuovoEventoValore}
                     onChange={(evento) => setNuovoEventoValore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
                     Annulla
                   </button>
                   <button
                     type="submit"
                     disabled={aggiuntaEventoInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
                     {aggiuntaEventoInCorso ? 'Salvataggio...' : 'Salva evento'}
                   </button>
@@ -6573,31 +6849,30 @@ export default function App() {
                     htmlFor="inputNuovoAvversario"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Avversario *
+                    Nome o codice avversario *
                   </label>
                   <input
                     id="inputNuovoAvversario"
                     type="text"
                     required
-                    autoFocus
-                    placeholder="es. Pallavolo Rho"
+                    placeholder="es. Volley Milano"
                     value={nuovoAvversarioValore}
                     onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
                     Annulla
                   </button>
                   <button
                     type="submit"
                     disabled={aggiuntaAvversarioInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
                     {aggiuntaAvversarioInCorso ? 'Salvataggio...' : 'Salva avversario'}
                   </button>
@@ -6618,25 +6893,24 @@ export default function App() {
                     id="inputNuovoStaff"
                     type="text"
                     required
-                    autoFocus
-                    placeholder="Nome e cognome..."
+                    placeholder="Nome e cognome"
                     value={nuovoStaffValore}
                     onChange={(evento) => setNuovoStaffValore(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
                     Annulla
                   </button>
                   <button
                     type="submit"
                     disabled={aggiuntaStaffInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
                     {aggiuntaStaffInCorso ? 'Salvataggio...' : 'Salva staff'}
                   </button>
@@ -6657,11 +6931,10 @@ export default function App() {
                     id="inputNuovaPalestraNome"
                     type="text"
                     required
-                    autoFocus
-                    placeholder="es. PalaBollate"
+                    placeholder="es. Palazzetto dello Sport"
                     value={nuovaPalestraNome}
                     onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -6674,14 +6947,14 @@ export default function App() {
                   <input
                     id="inputNuovaPalestraIndirizzo"
                     type="text"
-                    placeholder="es. Via Repubblica 10"
+                    placeholder="es. Via Roma 10"
                     value={nuovaPalestraIndirizzo}
                     onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="col-span-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
                     <label
                       htmlFor="inputNuovaPalestraComune"
                       className="mb-1 block text-xs font-semibold text-slate-700"
@@ -6694,7 +6967,7 @@ export default function App() {
                       placeholder="es. Bollate"
                       value={nuovaPalestraComune}
                       onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -6713,22 +6986,22 @@ export default function App() {
                       onChange={(evento) =>
                         setNuovaPalestraProvincia(evento.target.value.toUpperCase())
                       }
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 uppercase text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                     />
                   </div>
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={chiudiModaleAggiunta}
-                    className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
                     Annulla
                   </button>
                   <button
                     type="submit"
                     disabled={aggiuntaPalestraInCorso}
-                    className="rounded border border-emerald-700 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
                     {aggiuntaPalestraInCorso ? 'Salvataggio...' : 'Salva palestra'}
                   </button>
@@ -6739,231 +7012,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Modale Validazione e Riepilogo prima del salvataggio gara */}
-      {bozzaValidazione && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titoloModaleValidazione"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-        >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
-            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
-              <div>
-                <h3
-                  id="titoloModaleValidazione"
-                  className="text-base font-bold text-slate-900"
-                >
-                  {idInModifica
-                    ? 'Verifica Aggiornamento Partita'
-                    : 'Verifica Nuova Partita'}
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Controlla i dati della gara, le partite del giorno e le eventuali
-                  segnalazioni prima di salvare
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-              >
-                Chiudi
-              </button>
-            </div>
-
-            {bozzaValidazione.segnalazioni.length > 0 ? (
-              <div className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-                <p className="font-bold">
-                  Segnalazioni rilevate ({bozzaValidazione.segnalazioni.length}):
-                </p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                  {bozzaValidazione.segnalazioni.map((seg, idx) => (
-                    <li key={`seg-${idx}`}>
-                      <strong>{seg.titolo}:</strong> {seg.dettaglio}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                Nessuna concomitanza o conflitto rilevato per questa gara.
-              </div>
-            )}
-
-            <div className="mb-4 rounded border border-slate-200 bg-slate-50 p-3.5 text-xs">
-              <div className="mb-2 font-bold uppercase tracking-wider text-slate-600">
-                Riepilogo gara da salvare
-              </div>
-              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <div>
-                  <dt className="font-semibold text-slate-500">Numero gara</dt>
-                  <dd className="font-mono font-bold text-slate-900">
-                    {bozzaValidazione.payload.numero || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Evento</dt>
-                  <dd className="font-medium text-slate-900">
-                    {bozzaValidazione.payload.evento || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Campo</dt>
-                  <dd className="font-semibold text-slate-900">
-                    {bozzaValidazione.payload.casa}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Data e giorno</dt>
-                  <dd className="font-medium text-slate-900">
-                    {bozzaValidazione.payload.data}
-                    {bozzaValidazione.payload.giorno
-                      ? ` (${bozzaValidazione.payload.giorno})`
-                      : ''}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Orario</dt>
-                  <dd className="font-mono font-medium text-slate-900">
-                    {bozzaValidazione.payload.orario}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Squadra</dt>
-                  <dd className="font-bold text-slate-900">
-                    {bozzaValidazione.payload.squadra}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Avversario</dt>
-                  <dd className="font-medium text-slate-900">
-                    {bozzaValidazione.payload.avversario || '—'}
-                  </dd>
-                </div>
-                <div className="sm:col-span-2">
-                  <dt className="font-semibold text-slate-500">Palestra e indirizzo</dt>
-                  <dd className="font-medium text-slate-900">
-                    {bozzaValidazione.payload.palestra}
-                    {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata)
-                      ? ` — ${formattaIndirizzoPalestra(
-                          bozzaValidazione.palestraSelezionata
-                        )}`
-                      : ''}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Allenatore</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.allenatore || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Dirigente</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.dirigente || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Refertista</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.refertista || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">DAE</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.dae || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Addetto Arbitro</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.addettoArbitro || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-slate-500">Arbitro</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.arbitro || '—'}
-                  </dd>
-                </div>
-                <div className="sm:col-span-3">
-                  <dt className="font-semibold text-slate-500">Note</dt>
-                  <dd className="text-slate-900">
-                    {bozzaValidazione.payload.note || '—'}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="mb-4">
-              <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-                Altre partite in programma il {bozzaValidazione.payload.data} (
-                {bozzaValidazione.partiteDelGiorno.length})
-              </h4>
-              {bozzaValidazione.partiteDelGiorno.length === 0 ? (
-                <p className="rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
-                  Nessun’altra partita registrata per questa data.
-                </p>
-              ) : (
-                <div className="max-h-40 overflow-y-auto rounded border border-slate-300">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-slate-100 font-semibold text-slate-700">
-                      <tr>
-                        <th className="border border-slate-300 px-2 py-1">Ora</th>
-                        <th className="border border-slate-300 px-2 py-1">Squadra</th>
-                        <th className="border border-slate-300 px-2 py-1">Avversario</th>
-                        <th className="border border-slate-300 px-2 py-1">Palestra</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white">
-                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
-                        <tr key={garaGiorno.id}>
-                          <td className="whitespace-nowrap border border-slate-300 px-2 py-1 font-mono">
-                            {formattaOrario(garaGiorno.orario)}
-                          </td>
-                          <td className="border border-slate-300 px-2 py-1 font-semibold">
-                            {garaGiorno.squadra}
-                          </td>
-                          <td className="border border-slate-300 px-2 py-1">
-                            {garaGiorno.avversario || '—'}
-                          </td>
-                          <td className="border border-slate-300 px-2 py-1">
-                            {garaGiorno.palestra}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-              <button
-                type="button"
-                onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-              >
-                Modifica dati
-              </button>
-              <button
-                type="button"
-                disabled={salvataggioInCorso}
-                onClick={() => void confermaESalvaPartita()}
-                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-              >
-                {salvataggioInCorso
-                  ? 'Salvataggio...'
-                  : bozzaValidazione.segnalazioni.length > 0
-                  ? 'Salva comunque'
-                  : 'Conferma e Salva'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <datalist id="elencoSuggerimentiStaff">
+        {opzioniStaffRicerca.map((personaItem) => (
+          <option key={personaItem.id} value={personaItem.name} />
+        ))}
+      </datalist>
     </div>
   );
 }
