@@ -120,7 +120,7 @@ interface AssegnazioneSpazioPalestra {
 interface AssociazioneAllenamentoTeam {
   id: string;
   assegnazioneId: string;
-  oraMezzora: string;
+  oraSlot: string;
   teamId: string;
   teamNome: string;
   campo: 1 | 2;
@@ -174,17 +174,21 @@ const GIORNI_ALLENAMENTO_ORDINATI = [
   'domenica',
 ];
 
-const PALETTE_COLORI_PASTELLO: { hex: string; bordo: string }[] = [
-  { hex: '#dbeafe', bordo: '#93c5fd' },
-  { hex: '#dcfce7', bordo: '#86efac' },
-  { hex: '#ffedd5', bordo: '#fdba74' },
-  { hex: '#f3e8ff', bordo: '#d8b4fe' },
-  { hex: '#fce7f3', bordo: '#f9a8d4' },
-  { hex: '#fef9c3', bordo: '#fde047' },
-  { hex: '#cffafe', bordo: '#67e8f9' },
-  { hex: '#fee2e2', bordo: '#fca5a5' },
-  { hex: '#d1fae5', bordo: '#6ee7b7' },
-  { hex: '#e0e7ff', bordo: '#a5b4fc' },
+const PALETTE_COLORI_PASTELLO: { nomeColore: string; hex: string; bordo: string }[] = [
+  { nomeColore: 'Azzurro', hex: '#dbeafe', bordo: '#93c5fd' },
+  { nomeColore: 'Verde', hex: '#dcfce7', bordo: '#86efac' },
+  { nomeColore: 'Pesca', hex: '#ffedd5', bordo: '#fdba74' },
+  { nomeColore: 'Lilla', hex: '#f3e8ff', bordo: '#d8b4fe' },
+  { nomeColore: 'Rosa', hex: '#fce7f3', bordo: '#f9a8d4' },
+  { nomeColore: 'Giallo', hex: '#fef9c3', bordo: '#fde047' },
+  { nomeColore: 'Ciano', hex: '#cffafe', bordo: '#67e8f9' },
+  { nomeColore: 'Corallo', hex: '#fee2e2', bordo: '#fca5a5' },
+  { nomeColore: 'Menta', hex: '#d1fae5', bordo: '#6ee7b7' },
+  { nomeColore: 'Indaco', hex: '#e0e7ff', bordo: '#a5b4fc' },
+  { nomeColore: 'Champagne', hex: '#fef3c7', bordo: '#fcd34d' },
+  { nomeColore: 'Lavanda', hex: '#ede9fe', bordo: '#c4b5fd' },
+  { nomeColore: 'Salvia', hex: '#ecfccb', bordo: '#bef264' },
+  { nomeColore: 'Ghiaccio', hex: '#e0f2fe', bordo: '#7dd3fc' },
 ];
 
 const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
@@ -195,8 +199,8 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
   { tipo: 'palestra', etichetta: 'Nuova Palestra' },
 ];
 
-const CHIAVE_STORAGE_COLORI = 'bvaColoriPastelloTeams';
-const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamenti';
+const CHIAVE_STORAGE_COLORI = 'bvaColoriPastelloTeamsOre';
+const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
 
 function normalizzaTesto(valore: string): string {
   return valore.trim().toLowerCase();
@@ -389,13 +393,17 @@ function minutiInOrario(minutiTotali: number): string {
   return `${String(ore).padStart(2, '0')}:${String(minuti).padStart(2, '0')}`;
 }
 
-function estraiMezzoreAssegnateSpazio(spazio: AssegnazioneSpazioPalestra): string[] {
+// Estrae i blocchi da 1 ora (es. 17:00, 18:00, 19:00) assegnati allo spazio
+function estraiOreAssegnateSpazio(spazio: AssegnazioneSpazioPalestra): string[] {
   const inizioMin = orarioInMinuti(spazio.oraInizio);
   const fineMin = orarioInMinuti(spazio.oraFine);
   if (inizioMin < 0 || fineMin <= inizioMin) return [];
+  const primaOraIntera = Math.floor(inizioMin / 60) * 60;
   const slots: string[] = [];
-  for (let m = inizioMin; m < fineMin; m += 30) {
-    slots.push(minutiInOrario(m));
+  for (let m = primaOraIntera; m < fineMin; m += 60) {
+    if (m + 60 > inizioMin) {
+      slots.push(minutiInOrario(m));
+    }
   }
   return slots;
 }
@@ -868,7 +876,7 @@ export default function App() {
   const [erroreMessaggio, setErroreMessaggio] = useState<string>('');
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
 
-  // Stati Sezione Allenamenti (Palestre_bollate con flag doppioCampo, associazione su singola mezz'ora e colori per squadra)
+  // Stati Sezione Allenamenti (Palestre_bollate con flag doppioCampo, assegnazione su singola ORA e colore scelto dall'utente)
   const [assegnazioniPalestre, setAssegnazioniPalestre] = useState<
     AssegnazioneSpazioPalestra[]
   >([]);
@@ -899,19 +907,19 @@ export default function App() {
   const [popupAssociaTeamAperto, setPopupAssociaTeamAperto] = useState<boolean>(false);
   const [errorePopupAllenamenti, setErrorePopupAllenamenti] = useState<string>('');
 
-  // Campi form popup Palestre_bollate (con flag doppioCampo)
+  // Campi form popup Palestre_bollate
   const [palestraSpazioNome, setPalestraSpazioNome] = useState<string>('');
   const [giornoSpazio, setGiornoSpazio] = useState<string>('lunedi');
-  const [oraInizioSpazio, setOraInizioSpazio] = useState<string>('17:30');
-  const [oraFineSpazio, setOraFineSpazio] = useState<string>('19:30');
+  const [oraInizioSpazio, setOraInizioSpazio] = useState<string>('17:00');
+  const [oraFineSpazio, setOraFineSpazio] = useState<string>('19:00');
   const [doppioCampoSpazio, setDoppioCampoSpazio] = useState<boolean>(false);
   const [noteSpazio, setNoteSpazio] = useState<string>('');
   const [salvataggioSpazioInCorso, setSalvataggioSpazioInCorso] =
     useState<boolean>(false);
 
-  // Campi form popup Associazione Team + Singola Mezz'ora + Campo (1 o 2) + Colore Squadra
+  // Campi form popup Associazione Team + Singola ORA + Campo (1 o 2) + Colore scelto in fase di inserimento
   const [assegnazioneSceltaId, setAssegnazioneSceltaId] = useState<string>('');
-  const [mezzoraAssociazione, setMezzoraAssociazione] = useState<string>('');
+  const [oraAssociazione, setOraAssociazione] = useState<string>('');
   const [teamAssociazioneId, setTeamAssociazioneId] = useState<string>('');
   const [campoAssociazione, setCampoAssociazione] = useState<1 | 2>(1);
   const [colorePastelloScelto, setColorePastelloScelto] = useState<string>(
@@ -1036,14 +1044,31 @@ export default function App() {
     return PALETTE_COLORI_PASTELLO[indiceFallback % PALETTE_COLORI_PASTELLO.length].hex;
   }
 
-  // Mappa colore pastello -> nome della squadra associata
-  const mappaColoreSquadraAssegnata = useMemo(() => {
-    const mappa = new Map<string, { teamId: string; teamNome: string }>();
+  // Aggiorna il colore scelto per una squadra e allinea le sue associazioni esistenti
+  function applicaColoreASquadra(teamId: string, nuovoColoreHex: string) {
+    setColorePastelloScelto(nuovoColoreHex);
+    if (!teamId) return;
+
+    setColoriTeamsPastello((precedenti) => ({
+      ...precedenti,
+      [teamId]: nuovoColoreHex,
+    }));
+
+    setAssociazioniAllenamenti((precedenti) =>
+      precedenti.map((item) =>
+        item.teamId === teamId ? { ...item, colorePastello: nuovoColoreHex } : item
+      )
+    );
+  }
+
+  // Mappa colore pastello -> elenco squadre a cui quel colore è assegnato
+  const mappaColoreSquadreAssegnate = useMemo(() => {
+    const mappa = new Map<string, OpzioneEntita[]>();
     listaSquadre.forEach((sq, idx) => {
       const colore = ottieniColorePastelloTeam(sq.id, idx).toLowerCase();
-      if (!mappa.has(colore)) {
-        mappa.set(colore, { teamId: sq.id, teamNome: sq.name });
-      }
+      const elenco = mappa.get(colore) ?? [];
+      elenco.push(sq);
+      mappa.set(colore, elenco);
     });
     return mappa;
   }, [listaSquadre, coloriTeamsPastello]);
@@ -1246,12 +1271,16 @@ export default function App() {
       const mappate: AssociazioneAllenamentoTeam[] = righe
         .map((riga, idx) => {
           const campoVal = Number(riga.campo ?? 1) === 2 ? 2 : 1;
+          const oraGrezza = formattaOrario(
+            estraiCampoTesto(riga, ['oraSlot', 'ora', 'orario', 'oraMezzora'])
+          );
+          const minOra = orarioInMinuti(oraGrezza);
+          const oraIntera =
+            minOra >= 0 ? minutiInOrario(Math.floor(minOra / 60) * 60) : oraGrezza;
           return {
             id: riga.id ? String(riga.id) : `assoc-${idx}`,
             assegnazioneId: estraiCampoTesto(riga, ['assegnazioneId', 'spazioId']),
-            oraMezzora: formattaOrario(
-              estraiCampoTesto(riga, ['oraMezzora', 'orario', 'ora'])
-            ),
+            oraSlot: oraIntera,
             teamId: estraiCampoTesto(riga, ['teamId']),
             teamNome: estraiCampoTesto(riga, ['teamNome', 'squadra', 'nome']),
             campo: campoVal,
@@ -1355,7 +1384,7 @@ export default function App() {
   function apriPopupAssociaTeam(
     assegnazionePreselezionataId?: string,
     campoPreselezionato?: 1 | 2,
-    mezzoraPreselezionata?: string
+    oraPreselezionata?: string
   ) {
     setErrorePopupAllenamenti('');
     const primaAssegnazioneId = assegnazioniPalestre[0]?.id ?? '';
@@ -1372,11 +1401,11 @@ export default function App() {
       setCampoAssociazione(1);
     }
 
-    const mezzoreSpazio = spazioTarget ? estraiMezzoreAssegnateSpazio(spazioTarget) : [];
-    if (mezzoraPreselezionata && mezzoreSpazio.includes(mezzoraPreselezionata)) {
-      setMezzoraAssociazione(mezzoraPreselezionata);
-    } else if (!mezzoreSpazio.includes(mezzoraAssociazione)) {
-      setMezzoraAssociazione(mezzoreSpazio[0] ?? '');
+    const oreSpazio = spazioTarget ? estraiOreAssegnateSpazio(spazioTarget) : [];
+    if (oraPreselezionata && oreSpazio.includes(oraPreselezionata)) {
+      setOraAssociazione(oraPreselezionata);
+    } else if (!oreSpazio.includes(oraAssociazione)) {
+      setOraAssociazione(oreSpazio[0] ?? '');
     }
 
     const primoTeamId = teamAssociazioneId || listaSquadre[0]?.id || '';
@@ -1418,9 +1447,9 @@ export default function App() {
     const minutiInizio = orarioInMinuti(inizioPulito);
     const minutiFine = orarioInMinuti(finePulito);
 
-    if (minutiFine <= minutiInizio || minutiInizio % 30 !== 0 || minutiFine % 30 !== 0) {
+    if (minutiFine <= minutiInizio) {
       setErrorePopupAllenamenti(
-        'Usa orari su mezz’ora (es. 17:30, 18:00, 19:30) con ora di fine maggiore dell’inizio.'
+        'L’ora di fine deve essere maggiore dell’ora di inizio.'
       );
       return;
     }
@@ -1457,7 +1486,8 @@ export default function App() {
     );
     await caricaAssegnazioniPalestreBollate();
     setAssegnazioneSceltaId(nuovoId);
-    setMezzoraAssociazione(inizioPulito);
+    const primaOra = minutiInOrario(Math.floor(minutiInizio / 60) * 60);
+    setOraAssociazione(primaOra);
   }
 
   async function gestisciToggleDoppioCampoSpazio(spazio: AssegnazioneSpazioPalestra) {
@@ -1494,11 +1524,11 @@ export default function App() {
     await caricaAssegnazioniPalestreBollate();
   }
 
-  const mezzoreAssegnazioneSelezionata = useMemo(() => {
+  const oreAssegnazioneSelezionata = useMemo(() => {
     const spazio = assegnazioniPalestre.find(
       (item) => item.id === assegnazioneSceltaId
     );
-    return spazio ? estraiMezzoreAssegnateSpazio(spazio) : [];
+    return spazio ? estraiOreAssegnateSpazio(spazio) : [];
   }, [assegnazioniPalestre, assegnazioneSceltaId]);
 
   async function gestisciSalvaAssociazioneTeam(
@@ -1520,13 +1550,13 @@ export default function App() {
       return;
     }
 
-    const mezzoreDisponibili = estraiMezzoreAssegnateSpazio(assegnazioneScelta);
-    const mezzoraEffettiva = mezzoreDisponibili.includes(mezzoraAssociazione)
-      ? mezzoraAssociazione
-      : mezzoreDisponibili[0] ?? '';
+    const oreDisponibili = estraiOreAssegnateSpazio(assegnazioneScelta);
+    const oraEffettiva = oreDisponibili.includes(oraAssociazione)
+      ? oraAssociazione
+      : oreDisponibili[0] ?? '';
 
-    if (!mezzoraEffettiva) {
-      setErrorePopupAllenamenti('Nessuna mezz’ora valida disponibile per questo spazio.');
+    if (!oraEffettiva) {
+      setErrorePopupAllenamenti('Nessuna ora valida disponibile per questo spazio.');
       return;
     }
 
@@ -1536,22 +1566,23 @@ export default function App() {
     }
 
     const campoEffettivo: 1 | 2 = assegnazioneScelta.doppioCampo ? campoAssociazione : 1;
+    const coloreEffettivo = colorePastelloScelto;
 
     setSalvataggioAssociazioneInCorso(true);
 
     setColoriTeamsPastello((precedenti) => ({
       ...precedenti,
-      [squadraScelta.id]: colorePastelloScelto,
+      [squadraScelta.id]: coloreEffettivo,
     }));
 
     const nuovaAssociazione: AssociazioneAllenamentoTeam = {
-      id: `assoc-${assegnazioneScelta.id}-${mezzoraEffettiva.replace(':', '')}-c${campoEffettivo}-${squadraScelta.id}`,
+      id: `assoc-${assegnazioneScelta.id}-${oraEffettiva.replace(':', '')}-c${campoEffettivo}-${squadraScelta.id}`,
       assegnazioneId: assegnazioneScelta.id,
-      oraMezzora: mezzoraEffettiva,
+      oraSlot: oraEffettiva,
       teamId: squadraScelta.id,
       teamNome: squadraScelta.name,
       campo: campoEffettivo,
-      colorePastello: colorePastelloScelto,
+      colorePastello: coloreEffettivo,
       noteAllenamento: noteAssociazioneTeam.trim(),
     };
 
@@ -1559,7 +1590,7 @@ export default function App() {
       {
         id: nuovaAssociazione.id,
         assegnazioneId: nuovaAssociazione.assegnazioneId,
-        oraMezzora: nuovaAssociazione.oraMezzora,
+        oraSlot: nuovaAssociazione.oraSlot,
         teamId: nuovaAssociazione.teamId,
         teamNome: nuovaAssociazione.teamNome,
         campo: nuovaAssociazione.campo,
@@ -1573,31 +1604,37 @@ export default function App() {
     const etichettaCampo = assegnazioneScelta.doppioCampo
       ? ` · Campo ${campoEffettivo}`
       : '';
-    const fineMezzora = minutiInOrario(orarioInMinuti(mezzoraEffettiva) + 30);
+    const fineOra = minutiInOrario(orarioInMinuti(oraEffettiva) + 60);
+
+    setAssociazioniAllenamenti((precedenti) => {
+      const senzaDuplicato = precedenti.filter(
+        (item) =>
+          !(
+            item.assegnazioneId === assegnazioneScelta.id &&
+            item.oraSlot === oraEffettiva &&
+            item.campo === campoEffettivo &&
+            item.teamId === squadraScelta.id
+          )
+      );
+      const aggiornateConColore = senzaDuplicato.map((item) =>
+        item.teamId === squadraScelta.id
+          ? { ...item, colorePastello: coloreEffettivo }
+          : item
+      );
+      return [...aggiornateConColore, nuovaAssociazione];
+    });
+
+    setNoteAssociazioneTeam('');
 
     if (error) {
-      setAssociazioniAllenamenti((precedenti) => {
-        const senzaDuplicato = precedenti.filter(
-          (item) =>
-            !(
-              item.assegnazioneId === assegnazioneScelta.id &&
-              item.oraMezzora === mezzoraEffettiva &&
-              item.campo === campoEffettivo &&
-              item.teamId === squadraScelta.id
-            )
-        );
-        return [...senzaDuplicato, nuovaAssociazione];
-      });
-      setNoteAssociazioneTeam('');
       setAvvisoSuccesso(
-        `Squadra ${squadraScelta.name} associata alla mezz’ora ${mezzoraEffettiva}–${fineMezzora} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
+        `Squadra ${squadraScelta.name} associata all’ora ${oraEffettiva}–${fineOra} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
       );
       return;
     }
 
-    setNoteAssociazioneTeam('');
     setAvvisoSuccesso(
-      `Squadra ${squadraScelta.name} associata alla mezz’ora ${mezzoraEffettiva}–${fineMezzora} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
+      `Squadra ${squadraScelta.name} associata all’ora ${oraEffettiva}–${fineOra} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
     );
     await caricaAssociazioniAllenamentiDb();
   }
@@ -1683,7 +1720,7 @@ export default function App() {
     return GIORNI_ALLENAMENTO_ORDINATI;
   }, [filtroGiornoGriglia]);
 
-  // Per ogni (giorno, sottocolonna campo), restituisce solo le mezz'ore assegnate per quella palestra in quel giorno
+  // Per ogni (giorno, sottocolonna campo), restituisce le ORE assegnate per quella palestra in quel giorno
   const mappaSlotGiornoColonna = useMemo(() => {
     const mappa = new Map<
       string,
@@ -1713,12 +1750,12 @@ export default function App() {
         >();
 
         spaziMatch.forEach((spazio) => {
-          estraiMezzoreAssegnateSpazio(spazio).forEach((oraSlot) => {
+          estraiOreAssegnateSpazio(spazio).forEach((oraSlot) => {
             const assocSlot = associazioniAllenamenti.filter((assoc) => {
               if (assoc.assegnazioneId !== spazio.id) return false;
               const campoAssoc = assoc.campo === 2 ? 2 : 1;
               if (campoAssoc !== col.numeroCampo) return false;
-              if (assoc.oraMezzora && assoc.oraMezzora !== oraSlot) return false;
+              if (assoc.oraSlot && assoc.oraSlot !== oraSlot) return false;
               if (filtroTeamGriglia !== 'tutti' && assoc.teamId !== filtroTeamGriglia) {
                 return false;
               }
@@ -2660,7 +2697,7 @@ export default function App() {
                   onClick={() => apriPopupAssociaTeam()}
                   className="rounded border border-violet-700 bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-violet-700"
                 >
-                  Associa Squadra a Mezz’ora
+                  Associa Squadra a Ora
                 </button>
               </>
             )}
@@ -3614,7 +3651,8 @@ export default function App() {
                     <p className="mt-0.5 text-xs text-slate-600">
                       Ogni colonna è una palestra (divisa in <strong>Campo 1</strong> e{' '}
                       <strong>Campo 2</strong> se ha due campi), ogni riga è un giorno e
-                      mostra le mezz’ore assegnate colorate con il colore della squadra.
+                      mostra le ore assegnate colorate con il colore scelto per la
+                      squadra.
                     </p>
                   </div>
 
@@ -3689,7 +3727,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Tabella: Colonne = Palestre (divise in due se doppio campo), Righe = Giorni della settimana, Celle = Mezz'ore assegnate colorate per squadra */}
+              {/* Tabella: Colonne = Palestre (divise in due se doppio campo), Righe = Giorni della settimana, Celle = Ore assegnate colorate per squadra */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
                   <span>
@@ -3699,7 +3737,7 @@ export default function App() {
                   <span>
                     {caricamentoAllenamenti
                       ? 'Aggiornamento Palestre_bollate...'
-                      : `${assegnazioniPalestre.length} assegnazioni spazio · ${associazioniAllenamenti.length} associazioni mezz’ora`}
+                      : `${assegnazioniPalestre.length} assegnazioni spazio · ${associazioniAllenamenti.length} associazioni ora`}
                   </span>
                 </div>
 
@@ -3793,13 +3831,14 @@ export default function App() {
                                   ) : (
                                     <div className="space-y-1">
                                       {slotsGiorno.map((slotItem) => {
-                                        const fineMezzora = minutiInOrario(
-                                          orarioInMinuti(slotItem.oraSlot) + 30
+                                        const fineOra = minutiInOrario(
+                                          orarioInMinuti(slotItem.oraSlot) + 60
                                         );
-                                        const etichettaMezzora = `${slotItem.oraSlot}–${fineMezzora}`;
+                                        const etichettaOra = `${slotItem.oraSlot}–${fineOra}`;
                                         const primaAssoc = slotItem.associazioni[0];
                                         const coloreCella = primaAssoc
-                                          ? ottieniColorePastelloTeam(
+                                          ? primaAssoc.colorePastello ||
+                                            ottieniColorePastelloTeam(
                                               primaAssoc.teamId,
                                               listaSquadre.findIndex(
                                                 (s) => s.id === primaAssoc.teamId
@@ -3821,7 +3860,7 @@ export default function App() {
                                             className="cursor-pointer rounded border border-slate-400/80 px-2 py-1 text-[11px] text-slate-900 hover:brightness-95"
                                           >
                                             <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-semibold text-slate-800">
-                                              <span>{etichettaMezzora}</span>
+                                              <span>{etichettaOra}</span>
                                               {slotItem.associazioni.length === 0 && (
                                                 <span className="font-sans text-[10px] font-medium text-slate-600">
                                                   + Assegna
@@ -3986,7 +4025,7 @@ export default function App() {
                   type="text"
                   maxLength={5}
                   required
-                  placeholder="17:30"
+                  placeholder="17:00"
                   value={oraInizioSpazio}
                   onChange={(evento) =>
                     setOraInizioSpazio(formattaMascheraOrario(evento.target.value))
@@ -4007,7 +4046,7 @@ export default function App() {
                   type="text"
                   maxLength={5}
                   required
-                  placeholder="19:30"
+                  placeholder="19:00"
                   value={oraFineSpazio}
                   onChange={(evento) =>
                     setOraFineSpazio(formattaMascheraOrario(evento.target.value))
@@ -4134,7 +4173,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup 2: Associazione Squadra alla singola mezz'ora + Campo + Colore assegnato alla squadra */}
+      {/* Popup 2: Associazione Squadra alla singola ORA + Campo + Scelta colore in fase di inserimento */}
       {popupAssociaTeamAperto && (
         <div
           role="dialog"
@@ -4149,10 +4188,10 @@ export default function App() {
                   id="titoloPopupAssociaTeam"
                   className="text-base font-bold text-slate-900"
                 >
-                  Associa Squadra alla Singola Mezz’ora
+                  Associa Squadra alla Singola Ora
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Seleziona assegnazione, mezz’ora esatta, eventuale campo e squadra
+                  Seleziona assegnazione, ora, eventuale campo, squadra e colore
                 </p>
               </div>
               <button
@@ -4195,9 +4234,9 @@ export default function App() {
                         setCampoAssociazione(1);
                       }
                       const slotSpazio = spazioTrovato
-                        ? estraiMezzoreAssegnateSpazio(spazioTrovato)
+                        ? estraiOreAssegnateSpazio(spazioTrovato)
                         : [];
-                      setMezzoraAssociazione(slotSpazio[0] ?? '');
+                      setOraAssociazione(slotSpazio[0] ?? '');
                     }}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
                   >
@@ -4214,23 +4253,23 @@ export default function App() {
 
                 <div className="sm:col-span-3">
                   <label
-                    htmlFor="selectMezzoraAssociazione"
+                    htmlFor="selectOraAssociazione"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Mezz’ora *
+                    Ora *
                   </label>
                   <select
-                    id="selectMezzoraAssociazione"
-                    value={mezzoraAssociazione}
-                    onChange={(evento) => setMezzoraAssociazione(evento.target.value)}
+                    id="selectOraAssociazione"
+                    value={oraAssociazione}
+                    onChange={(evento) => setOraAssociazione(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
                   >
-                    {mezzoreAssegnazioneSelezionata.length === 0 ? (
+                    {oreAssegnazioneSelezionata.length === 0 ? (
                       <option value="">—</option>
                     ) : (
-                      mezzoreAssegnazioneSelezionata.map((slot) => (
+                      oreAssegnazioneSelezionata.map((slot) => (
                         <option key={slot} value={slot}>
-                          {slot}–{minutiInOrario(orarioInMinuti(slot) + 30)}
+                          {slot}–{minutiInOrario(orarioInMinuti(slot) + 60)}
                         </option>
                       ))
                     )}
@@ -4289,32 +4328,29 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Selezione colore pastello etichettata con il nome della squadra a cui quel colore è assegnato */}
+              {/* Scelta libera del colore in fase di inserimento dati */}
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Colore assegnato alla squadra
+                  Colore per la squadra selezionata
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   {PALETTE_COLORI_PASTELLO.map((coloreItem) => {
                     const selezionato =
                       colorePastelloScelto.toLowerCase() ===
                       coloreItem.hex.toLowerCase();
-                    const squadraAssegnataAlColore = mappaColoreSquadraAssegnata.get(
-                      coloreItem.hex.toLowerCase()
-                    );
-                    const etichettaPulsante = squadraAssegnataAlColore
-                      ? squadraAssegnataAlColore.teamNome
-                      : 'Non assegnato';
+                    const squadreConQuestoColore =
+                      mappaColoreSquadreAssegnate.get(coloreItem.hex.toLowerCase()) ?? [];
+                    const etichettaSquadre =
+                      squadreConQuestoColore.length > 0
+                        ? squadreConQuestoColore.map((s) => s.name).join(', ')
+                        : 'Libero';
 
                     return (
                       <button
                         key={coloreItem.hex}
                         type="button"
                         onClick={() => {
-                          setColorePastelloScelto(coloreItem.hex);
-                          if (squadraAssegnataAlColore) {
-                            setTeamAssociazioneId(squadraAssegnataAlColore.teamId);
-                          }
+                          applicaColoreASquadra(teamAssociazioneId, coloreItem.hex);
                         }}
                         style={{
                           backgroundColor: coloreItem.hex,
@@ -4324,7 +4360,9 @@ export default function App() {
                           selezionato ? 'ring-2 ring-violet-500' : ''
                         }`}
                       >
-                        <span>{etichettaPulsante}</span>
+                        <span>
+                          {coloreItem.nomeColore} ({etichettaSquadre})
+                        </span>
                       </button>
                     );
                   })}
@@ -4354,9 +4392,7 @@ export default function App() {
                     disabled={salvataggioAssociazioneInCorso}
                     className="w-full rounded border border-violet-700 bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
                   >
-                    {salvataggioAssociazioneInCorso
-                      ? 'Salvataggio...'
-                      : 'Salva mezz’ora'}
+                    {salvataggioAssociazioneInCorso ? 'Salvataggio...' : 'Salva ora'}
                   </button>
                 </div>
               </div>
@@ -4364,7 +4400,7 @@ export default function App() {
 
             <div className="mt-4">
               <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                Associazioni per mezz’ora ({associazioniAllenamenti.length})
+                Associazioni per ora ({associazioniAllenamenti.length})
               </h4>
               <div className="max-h-52 overflow-y-auto rounded border border-slate-300">
                 <table className="w-full border-collapse text-left text-xs">
@@ -4372,7 +4408,7 @@ export default function App() {
                     <tr>
                       <th className="border border-slate-300 px-2.5 py-1.5">Squadra</th>
                       <th className="border border-slate-300 px-2.5 py-1.5">
-                        Mezz’ora &amp; Spazio
+                        Ora &amp; Spazio
                       </th>
                       <th className="border border-slate-300 px-2.5 py-1.5 text-center">
                         Azioni
@@ -4386,7 +4422,7 @@ export default function App() {
                           colSpan={3}
                           className="border border-slate-300 px-3 py-4 text-center text-slate-500"
                         >
-                          Nessuna squadra associata a una mezz’ora.
+                          Nessuna squadra associata a un’ora.
                         </td>
                       </tr>
                     ) : (
@@ -4394,15 +4430,15 @@ export default function App() {
                         const spazioCol = assegnazioniPalestre.find(
                           (s) => s.id === assocItem.assegnazioneId
                         );
-                        const coloreVisualizzato = ottieniColorePastelloTeam(
-                          assocItem.teamId
-                        );
+                        const coloreVisualizzato =
+                          assocItem.colorePastello ||
+                          ottieniColorePastelloTeam(assocItem.teamId);
                         const dettaglioCampo = spazioCol?.doppioCampo
                           ? ` · Campo ${assocItem.campo === 2 ? 2 : 1}`
                           : '';
-                        const oraSlot = assocItem.oraMezzora || spazioCol?.oraInizio || '';
+                        const oraSlot = assocItem.oraSlot || spazioCol?.oraInizio || '';
                         const intervalloSlot = oraSlot
-                          ? `${oraSlot}–${minutiInOrario(orarioInMinuti(oraSlot) + 30)}`
+                          ? `${oraSlot}–${minutiInOrario(orarioInMinuti(oraSlot) + 60)}`
                           : '';
                         return (
                           <tr key={assocItem.id}>
