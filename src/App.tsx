@@ -200,8 +200,49 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
   { tipo: 'palestra', etichetta: 'Nuova Palestra' },
 ];
 
-const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsDistintiOre';
+const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsDistintiUnivoci';
 const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
+
+function normalizzaColorePalette(hexValore: string): string | null {
+  const pulito = hexValore.trim().toLowerCase();
+  const trovato = PALETTE_COLORI_SQUADRE.find(
+    (c) => c.hex.toLowerCase() === pulito
+  );
+  return trovato ? trovato.hex : null;
+}
+
+function costruisciMappaColoriUnivoci(
+  squadre: OpzioneEntita[],
+  mappaEsistente: Record<string, string>
+): Record<string, string> {
+  const risultato: Record<string, string> = {};
+  const coloriUsati = new Set<string>();
+
+  squadre.forEach((sq) => {
+    const candidatoRaw = mappaEsistente[sq.id];
+    const candidato = candidatoRaw ? normalizzaColorePalette(candidatoRaw) : null;
+    if (candidato && !coloriUsati.has(candidato.toLowerCase())) {
+      risultato[sq.id] = candidato;
+      coloriUsati.add(candidato.toLowerCase());
+    }
+  });
+
+  squadre.forEach((sq, idx) => {
+    if (risultato[sq.id]) return;
+    const libero = PALETTE_COLORI_SQUADRE.find(
+      (c) => !coloriUsati.has(c.hex.toLowerCase())
+    );
+    if (libero) {
+      risultato[sq.id] = libero.hex;
+      coloriUsati.add(libero.hex.toLowerCase());
+    } else {
+      risultato[sq.id] =
+        PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
+    }
+  });
+
+  return risultato;
+}
 
 function normalizzaTesto(valore: string): string {
   return valore.trim().toLowerCase();
@@ -1036,7 +1077,8 @@ export default function App() {
 
   function ottieniColoreTeam(teamId: string, indiceFallback = 0): string {
     if (teamId && coloriTeams[teamId]) {
-      return coloriTeams[teamId];
+      const valido = normalizzaColorePalette(coloriTeams[teamId]);
+      if (valido) return valido;
     }
     return PALETTE_COLORI_SQUADRE[indiceFallback % PALETTE_COLORI_SQUADRE.length].hex;
   }
@@ -1045,16 +1087,65 @@ export default function App() {
     setColoreScelto(nuovoColoreHex);
     if (!teamId) return;
 
-    setColoriTeams((precedenti) => ({
-      ...precedenti,
-      [teamId]: nuovoColoreHex,
-    }));
+    setColoriTeams((precedenti) => {
+      const aggiornati: Record<string, string> = { ...precedenti };
+      const colorePrecedenteDellaSquadra = aggiornati[teamId];
 
-    setAssociazioniAllenamenti((precedenti) =>
-      precedenti.map((item) =>
-        item.teamId === teamId ? { ...item, coloreTeam: nuovoColoreHex } : item
-      )
+      const altraSquadraId = Object.keys(aggiornati).find(
+        (altroId) =>
+          altroId !== teamId &&
+          aggiornati[altroId]?.toLowerCase() === nuovoColoreHex.toLowerCase()
+      );
+
+      aggiornati[teamId] = nuovoColoreHex;
+
+      if (altraSquadraId) {
+        if (
+          colorePrecedenteDellaSquadra &&
+          colorePrecedenteDellaSquadra.toLowerCase() !== nuovoColoreHex.toLowerCase()
+        ) {
+          aggiornati[altraSquadraId] = colorePrecedenteDellaSquadra;
+        } else {
+          const usati = new Set(
+            Object.entries(aggiornati)
+              .filter(([id]) => id !== altraSquadraId)
+              .map(([, hex]) => hex.toLowerCase())
+          );
+          const libero = PALETTE_COLORI_SQUADRE.find(
+            (c) => !usati.has(c.hex.toLowerCase())
+          );
+          if (libero) {
+            aggiornati[altraSquadraId] = libero.hex;
+          }
+        }
+      }
+
+      const univoci = costruisciMappaColoriUnivoci(listaSquadre, aggiornati);
+
+      setAssociazioniAllenamenti((prevAssoc) =>
+        prevAssoc.map((item) => ({
+          ...item,
+          coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
+        }))
+      );
+
+      return univoci;
+    });
+  }
+
+  function riassegnaTuttiColoriUnivoci() {
+    const puliti = costruisciMappaColoriUnivoci(listaSquadre, {});
+    setColoriTeams(puliti);
+    setAssociazioniAllenamenti((prevAssoc) =>
+      prevAssoc.map((item) => ({
+        ...item,
+        coloreTeam: puliti[item.teamId] ?? item.coloreTeam,
+      }))
     );
+    if (teamAssociazioneId && puliti[teamAssociazioneId]) {
+      setColoreScelto(puliti[teamAssociazioneId]);
+    }
+    setAvvisoSuccesso('Colori riassegnati in modo univoco (1 colore per squadra).');
   }
 
   const mappaColoreSquadreAssegnate = useMemo(() => {
@@ -1167,14 +1258,14 @@ export default function App() {
     setListaSquadre(squadreCaricate);
 
     setColoriTeams((precedenti) => {
-      const aggiornati = { ...precedenti };
-      squadreCaricate.forEach((sq, idx) => {
-        if (!aggiornati[sq.id]) {
-          aggiornati[sq.id] =
-            PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
-        }
-      });
-      return aggiornati;
+      const univoci = costruisciMappaColoriUnivoci(squadreCaricate, precedenti);
+      setAssociazioniAllenamenti((prevAssoc) =>
+        prevAssoc.map((item) => ({
+          ...item,
+          coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
+        }))
+      );
+      return univoci;
     });
   }
 
@@ -1278,6 +1369,15 @@ export default function App() {
           const minOra = orarioInMinuti(oraGrezza);
           const oraIntera =
             minOra >= 0 ? minutiInOrario(Math.floor(minOra / 60) * 60) : oraGrezza;
+          const rawColore = estraiCampoTesto(riga, [
+            'coloreTeam',
+            'colorePastello',
+            'colore',
+          ]);
+          const coloreValido =
+            normalizzaColorePalette(rawColore) ||
+            PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
+
           return {
             id: riga.id ? String(riga.id) : `assoc-${idx}`,
             assegnazioneId: estraiCampoTesto(riga, ['assegnazioneId', 'spazioId']),
@@ -1285,25 +1385,13 @@ export default function App() {
             teamId: estraiCampoTesto(riga, ['teamId']),
             teamNome: estraiCampoTesto(riga, ['teamNome', 'squadra', 'nome']),
             campo: campoVal,
-            coloreTeam:
-              estraiCampoTesto(riga, ['coloreTeam', 'colorePastello', 'colore']) ||
-              PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex,
+            coloreTeam: coloreValido,
             noteAllenamento: estraiCampoTesto(riga, ['note', 'noteAllenamento']),
           };
         })
         .filter((item) => item.assegnazioneId !== '' && item.teamNome !== '');
 
       setAssociazioniAllenamenti(mappate);
-
-      setColoriTeams((precedenti) => {
-        const aggiornati = { ...precedenti };
-        mappate.forEach((assoc) => {
-          if (assoc.teamId && assoc.coloreTeam) {
-            aggiornati[assoc.teamId] = assoc.coloreTeam;
-          }
-        });
-        return aggiornati;
-      });
     }
   }
 
@@ -1347,7 +1435,7 @@ export default function App() {
         dirigente: estraiCampoTesto(riga, ['dirigente']),
         refertista: estraiCampoTesto(riga, ['refertista']),
         dae: estraiCampoTesto(riga, ['dae']),
-        addettoArbitro: estraiCampoTesto(riga, ['addettoArbitro', 'addetto_arbitro']),
+        addettoArbitro: estraiCampoTesto(riga, ['addetto_arbitro', 'addettoArbitro']),
         arbitro: estraiCampoTesto(riga, ['arbitro']),
         note: estraiCampoTesto(riga, ['note']),
       };
@@ -1567,14 +1655,9 @@ export default function App() {
     }
 
     const campoEffettivo: 1 | 2 = assegnazioneScelta.doppioCampo ? campoAssociazione : 1;
-    const coloreEffettivo = coloreScelto;
+    const coloreEffettivo = ottieniColoreTeam(squadraScelta.id);
 
     setSalvataggioAssociazioneInCorso(true);
-
-    setColoriTeams((precedenti) => ({
-      ...precedenti,
-      [squadraScelta.id]: coloreEffettivo,
-    }));
 
     const nuovaAssociazione: AssociazioneAllenamentoTeam = {
       id: `assoc-${assegnazioneScelta.id}-${oraEffettiva.replace(':', '')}-c${campoEffettivo}-${squadraScelta.id}`,
@@ -2438,11 +2521,31 @@ export default function App() {
     setAvvisoSuccesso('');
 
     const payloadCorrente = bozzaValidazione.payload;
+    const recordDb = {
+      numero: payloadCorrente.numero,
+      evento: payloadCorrente.evento,
+      teamId: payloadCorrente.teamId,
+      squadra: payloadCorrente.squadra,
+      avversario: payloadCorrente.avversario,
+      data: payloadCorrente.data,
+      giorno: payloadCorrente.giorno,
+      orario: payloadCorrente.orario,
+      casa: payloadCorrente.casa,
+      palestraId: payloadCorrente.palestraId,
+      palestra: payloadCorrente.palestra,
+      allenatore: payloadCorrente.allenatore,
+      dirigente: payloadCorrente.dirigente,
+      refertista: payloadCorrente.refertista,
+      dae: payloadCorrente.dae,
+      addetto_arbitro: payloadCorrente.addettoArbitro,
+      arbitro: payloadCorrente.arbitro,
+      note: payloadCorrente.note,
+    };
 
     if (idInModifica) {
       const { error } = await supabase
         .from('partite')
-        .update(payloadCorrente)
+        .update(recordDb)
         .eq('id', idInModifica);
 
       setSalvataggioInCorso(false);
@@ -2459,7 +2562,7 @@ export default function App() {
       return;
     }
 
-    const { error } = await supabase.from('partite').insert([payloadCorrente]);
+    const { error } = await supabase.from('partite').insert([recordDb]);
     setSalvataggioInCorso(false);
 
     if (error) {
@@ -3877,8 +3980,7 @@ export default function App() {
                                         const etichettaOra = `${slotItem.oraSlot}–${fineOra}`;
                                         const primaAssoc = slotItem.associazioni[0];
                                         const coloreCella = primaAssoc
-                                          ? primaAssoc.coloreTeam ||
-                                            ottieniColoreTeam(
+                                          ? ottieniColoreTeam(
                                               primaAssoc.teamId,
                                               listaSquadre.findIndex(
                                                 (s) => s.id === primaAssoc.teamId
@@ -4380,13 +4482,25 @@ export default function App() {
               </div>
 
               <div>
-                <span className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Colore per la squadra selezionata
-                </span>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Colore per la squadra selezionata (1 colore univoco per squadra)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={riassegnaTuttiColoriUnivoci}
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Riassegna tutti 1-a-1
+                  </button>
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
+                    const coloreSquadraCorrente = teamAssociazioneId
+                      ? ottieniColoreTeam(teamAssociazioneId)
+                      : coloreScelto;
                     const selezionato =
-                      coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
+                      coloreSquadraCorrente.toLowerCase() === coloreItem.hex.toLowerCase();
                     const squadreConQuestoColore =
                       mappaColoreSquadreAssegnate.get(coloreItem.hex.toLowerCase()) ?? [];
                     const etichettaSquadre =
@@ -4479,8 +4593,7 @@ export default function App() {
                         const spazioCol = assegnazioniPalestre.find(
                           (s) => s.id === assocItem.assegnazioneId
                         );
-                        const coloreVisualizzato =
-                          assocItem.coloreTeam || ottieniColoreTeam(assocItem.teamId);
+                        const coloreVisualizzato = ottieniColoreTeam(assocItem.teamId);
                         const dettaglioCampo = spazioCol?.doppioCampo
                           ? ` · Campo ${assocItem.campo === 2 ? 2 : 1}`
                           : '';
