@@ -1,9 +1,3 @@
-alter table public.allenamenti_teams
-  add column if not exists "oraSlot" text,
-  add column if not exists "oraFineSlot" text;
-```[cite: 3]
-
-```tsx
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 
