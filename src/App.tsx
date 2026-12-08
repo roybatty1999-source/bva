@@ -91,14 +91,14 @@ interface EsitoControlloCalendario {
 interface PayloadPartitaDb {
   numero: string | null;
   evento: string | null;
-  teamId: string;
+  teamId: string | null;
   squadra: string;
   avversario: string | null;
   data: string;
   giorno: string | null;
   orario: string;
   casa: TipoCampoGara;
-  palestraId: string;
+  palestraId: string | null;
   palestra: string;
   allenatore: string | null;
   dirigente: string | null;
@@ -187,6 +187,16 @@ interface CampoRicercabileProps {
   obbligatorio?: boolean;
   onCambioTesto: (nuovoTesto: string) => void;
   onSelezionaOpzione: (opzione: OpzioneEntita) => void;
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function normalizzaUuidNullable(valore: string | null | undefined): string | null {
+  if (!valore) return null;
+  const pulito = valore.trim();
+  if (!pulito) return null;
+  return UUID_REGEX.test(pulito) ? pulito : null;
 }
 
 const GIORNI_SETTIMANA = [
@@ -1762,21 +1772,25 @@ export default function App() {
         estraiCampoTesto(riga, ['orario', 'ora'])
       );
       const giornoSalvato = estraiCampoTesto(riga, ['giorno']);
-      const teamIdValore = estraiCampoTesto(riga, ['teamId', 'team_id']);
-      const palestraIdValore = estraiCampoTesto(riga, ['palestraId', 'palestra_id']);
+      const teamIdValore = normalizzaUuidNullable(
+        estraiCampoTesto(riga, ['team_id', 'teamId'])
+      );
+      const palestraIdValore = normalizzaUuidNullable(
+        estraiCampoTesto(riga, ['palestra_id', 'palestraId'])
+      );
 
       return {
         id: riga.id ? String(riga.id) : `partita-${idx}`,
         numero: estraiCampoTesto(riga, ['numero']),
         evento: estraiCampoTesto(riga, ['evento']),
-        teamId: teamIdValore || null,
+        teamId: teamIdValore,
         squadra: estraiCampoTesto(riga, ['squadra']),
         avversario: estraiCampoTesto(riga, ['avversario']),
         data: dataFormattata,
         giorno: giornoSalvato || calcolaGiornoSettimana(dataFormattata),
         orario: orarioFormattato,
         casa: normalizzaCampoGara(riga.casa),
-        palestraId: palestraIdValore || null,
+        palestraId: palestraIdValore,
         palestra: estraiCampoTesto(riga, ['palestra']),
         allenatore: estraiCampoTesto(riga, ['allenatore']),
         dirigente: estraiCampoTesto(riga, ['dirigente']),
@@ -2875,14 +2889,14 @@ export default function App() {
       payload: {
         numero: numeroPulito !== '' ? numeroPulito : null,
         evento: eventoPulito !== '' ? eventoPulito : null,
-        teamId: squadraScelta.id,
+        teamId: normalizzaUuidNullable(squadraScelta.id),
         squadra: squadraScelta.name,
         avversario: avversarioPulito !== '' ? avversarioPulito : null,
         data: dataPulita,
         giorno: giornoCalcolato !== '' ? giornoCalcolato : null,
         orario: orarioNuovoPulito,
         casa: casaTrasferta,
-        palestraId: palestraScelta.id,
+        palestraId: normalizzaUuidNullable(palestraScelta.id),
         palestra: palestraScelta.name,
         allenatore: allenatoreEffettivo !== '' ? allenatoreEffettivo : null,
         dirigente: dirigentePulito !== '' ? dirigentePulito : null,
@@ -2909,17 +2923,16 @@ export default function App() {
     const recordDb = {
       numero: payloadCorrente.numero,
       evento: payloadCorrente.evento,
-      teamId: payloadCorrente.teamId,
+      team_id: normalizzaUuidNullable(payloadCorrente.teamId),
       squadra: payloadCorrente.squadra,
       avversario: payloadCorrente.avversario,
       data: payloadCorrente.data,
       giorno: payloadCorrente.giorno,
       orario: payloadCorrente.orario,
       casa: payloadCorrente.casa,
-      palestraId: payloadCorrente.palestraId,
+      palestra_id: normalizzaUuidNullable(payloadCorrente.palestraId),
       palestra: payloadCorrente.palestra,
       allenatore: payloadCorrente.allenatore,
-      dirigente: payloadCorrente.dirigente,
       refertista: payloadCorrente.refertista,
       dae: payloadCorrente.dae,
       addetto_arbitro: payloadCorrente.addettoArbitro,
@@ -5949,7 +5962,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup di validazione salvataggio */}
+      {/* Popup di validazione pre-salvataggio */}
       {bozzaValidazione && (
         <div
           role="dialog"
@@ -5964,12 +5977,10 @@ export default function App() {
                   id="titoloPopupValidazione"
                   className="text-base font-bold text-slate-900"
                 >
-                  {idInModifica
-                    ? 'Verifica aggiornamento partita'
-                    : 'Verifica salvataggio nuova partita'}
+                  Verifica Dati Partita prima del Salvataggio
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Controlla i dati della gara, le partite del giorno e le eventuali
+                  Controlla i dati inseriti, le gare della giornata e le eventuali
                   segnalazioni
                 </p>
               </div>
@@ -5984,112 +5995,143 @@ export default function App() {
 
             {bozzaValidazione.segnalazioni.length > 0 ? (
               <div className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
-                <p className="font-bold">Attenzione: rilevati possibili conflitti</p>
+                <p className="font-bold">Attenzione: rilevate potenziali anomalie</p>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                  {bozzaValidazione.segnalazioni.map((seg, indice) => (
-                    <li key={indice}>
-                      <strong>{seg.titolo}:</strong> {seg.dettaglio}
+                  {bozzaValidazione.segnalazioni.map((segItem, idx) => (
+                    <li key={idx}>
+                      <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
                     </li>
                   ))}
                 </ul>
               </div>
             ) : (
               <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                Nessun conflitto o sovrapposizione rilevato per questa gara.
+                Nessun conflitto o sovrapposizione rilevato per la data, l’orario, la
+                palestra, lo staff o gli allenamenti.
               </div>
             )}
 
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
-              <div className="mb-1.5 font-bold text-slate-900">
+            <div className="mb-4 rounded border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-800">
+              <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 Riepilogo gara da salvare
-              </div>
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              </h4>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <span className="font-semibold text-slate-600">N°: </span>
-                  <span>{bozzaValidazione.payload.numero || '—'}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Evento: </span>
-                  <span>{bozzaValidazione.payload.evento || '—'}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Squadra: </span>
-                  <span>{bozzaValidazione.payload.squadra}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Avversario: </span>
-                  <span>{bozzaValidazione.payload.avversario || '—'}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Data e giorno: </span>
-                  <span className="capitalize">
-                    {bozzaValidazione.payload.data}
-                    {bozzaValidazione.payload.giorno
-                      ? ` (${bozzaValidazione.payload.giorno})`
-                      : ''}
+                  <span className="font-semibold text-slate-600">N° partita: </span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {bozzaValidazione.payload.numero || '—'}
                   </span>
                 </div>
                 <div>
+                  <span className="font-semibold text-slate-600">Evento: </span>
+                  <span className="font-semibold text-slate-900">
+                    {bozzaValidazione.payload.evento || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Squadra: </span>
+                  <span className="font-semibold text-slate-900">
+                    {bozzaValidazione.payload.squadra}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Avversario: </span>
+                  <span className="font-medium text-slate-900">
+                    {bozzaValidazione.payload.avversario || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Data e giorno: </span>
+                  <span className="font-mono text-slate-900">
+                    {bozzaValidazione.payload.data}
+                  </span>
+                  {bozzaValidazione.payload.giorno && (
+                    <span className="ml-1 capitalize text-slate-700">
+                      ({bozzaValidazione.payload.giorno})
+                    </span>
+                  )}
+                </div>
+                <div>
                   <span className="font-semibold text-slate-600">Orario: </span>
-                  <span>{bozzaValidazione.payload.orario}</span>
+                  <span className="font-mono text-slate-900">
+                    {bozzaValidazione.payload.orario}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Campo: </span>
-                  <span>{bozzaValidazione.payload.casa}</span>
+                  <span className="font-semibold text-slate-900">
+                    {bozzaValidazione.payload.casa}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Palestra: </span>
-                  <span>{bozzaValidazione.payload.palestra}</span>
+                  <span className="font-semibold text-slate-900">
+                    {bozzaValidazione.payload.palestra}
+                  </span>
                 </div>
                 <div className="sm:col-span-2">
                   <span className="font-semibold text-slate-600">Indirizzo: </span>
-                  <span>
+                  <span className="text-slate-900">
                     {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) ||
                       '—'}
                   </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Allenatore: </span>
-                  <span>{bozzaValidazione.payload.allenatore || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.allenatore || '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Dirigente: </span>
-                  <span>{bozzaValidazione.payload.dirigente || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.dirigente || '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Refertista: </span>
-                  <span>{bozzaValidazione.payload.refertista || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.refertista || '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">DAE: </span>
-                  <span>{bozzaValidazione.payload.dae || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.dae || '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Addetto Arbitro: </span>
-                  <span>{bozzaValidazione.payload.addettoArbitro || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.addettoArbitro || '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="font-semibold text-slate-600">Arbitro: </span>
-                  <span>{bozzaValidazione.payload.arbitro || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.arbitro || '—'}
+                  </span>
                 </div>
                 <div className="sm:col-span-2">
                   <span className="font-semibold text-slate-600">Note: </span>
-                  <span>{bozzaValidazione.payload.note || '—'}</span>
+                  <span className="text-slate-900">
+                    {bozzaValidazione.payload.note || '—'}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4">
-              <div className="mb-1.5 text-xs font-bold text-slate-800">
+            <div className="mb-4">
+              <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 Altre partite in programma il {bozzaValidazione.payload.data} (
                 {bozzaValidazione.partiteDelGiorno.length})
-              </div>
+              </h4>
               {bozzaValidazione.partiteDelGiorno.length === 0 ? (
                 <p className="rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
-                  Nessun’altra partita registrata per questa data.
+                  Nessun’altra partita registrata in questa data.
                 </p>
               ) : (
-                <div className="max-h-44 overflow-y-auto rounded border border-slate-200">
+                <div className="max-h-40 overflow-y-auto rounded border border-slate-200">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-slate-100 text-[11px] font-semibold text-slate-700">
                       <tr>
@@ -6098,26 +6140,34 @@ export default function App() {
                           Squadra
                         </th>
                         <th className="border-b border-slate-200 px-2.5 py-1.5">
-                          Avversario
+                          Palestra
                         </th>
                         <th className="border-b border-slate-200 px-2.5 py-1.5">
-                          Palestra
+                          Campo
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 bg-white">
+                    <tbody className="divide-y divide-slate-100 bg-white">
                       {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
                         <tr key={garaGiorno.id}>
-                          <td className="whitespace-nowrap px-2.5 py-1.5 font-mono">
+                          <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-slate-800">
                             {formattaOrario(garaGiorno.orario)}
                           </td>
-                          <td className="px-2.5 py-1.5 font-semibold">
+                          <td className="px-2.5 py-1.5 font-medium text-slate-900">
                             {garaGiorno.squadra}
                           </td>
-                          <td className="px-2.5 py-1.5">
-                            {garaGiorno.avversario || '—'}
+                          <td className="px-2.5 py-1.5 text-slate-800">
+                            {garaGiorno.palestra}
                           </td>
-                          <td className="px-2.5 py-1.5">{garaGiorno.palestra}</td>
+                          <td className="whitespace-nowrap px-2.5 py-1.5">
+                            <span
+                              className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${badgeCampoClasse(
+                                garaGiorno.casa
+                              )}`}
+                            >
+                              {garaGiorno.casa}
+                            </span>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -6126,13 +6176,13 @@ export default function App() {
               )}
             </div>
 
-            <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-3">
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
               <button
                 type="button"
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
               >
-                Annulla
+                Modifica dati
               </button>
               <button
                 type="button"
@@ -6144,7 +6194,7 @@ export default function App() {
                   ? 'Salvataggio...'
                   : bozzaValidazione.segnalazioni.length > 0
                   ? 'Salva comunque'
-                  : 'Conferma e salva'}
+                  : 'Conferma e Salva'}
               </button>
             </div>
           </div>
