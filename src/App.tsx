@@ -48,7 +48,11 @@ interface PartitaRecord {
 }
 
 interface SegnalazioneGara {
-  tipo: 'stessaSquadraGiorno' | 'stessaPalestraOrario' | 'stessoStaffGiorno';
+  tipo:
+    | 'stessaSquadraGiorno'
+    | 'stessaPalestraOrario'
+    | 'stessoStaffGiorno'
+    | 'coincidenzaAllenamento';
   titolo: string;
   dettaglio: string;
 }
@@ -478,6 +482,18 @@ function calcolaFineSlotDefault(
   return minutiInOrario(Math.min(minInizio + 60, 24 * 60 - 1));
 }
 
+function orarioRientraInFascia(
+  oraPartitaHhMm: string,
+  oraInizioFascia: string,
+  oraFineFascia: string
+): boolean {
+  const minPartita = orarioInMinuti(oraPartitaHhMm);
+  const minInizio = orarioInMinuti(oraInizioFascia);
+  const minFine = orarioInMinuti(oraFineFascia);
+  if (minPartita < 0 || minInizio < 0 || minFine <= minInizio) return false;
+  return minPartita >= minInizio && minPartita < minFine;
+}
+
 function formattaIndirizzoPalestra(palestra?: PalestraDettaglio | null): string {
   if (!palestra) return '';
   const partiLocalita: string[] = [];
@@ -650,7 +666,110 @@ function trovaConflittiStaffGiorno(
   return segnalazioni;
 }
 
-function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
+function trovaConflittiConAllenamenti(
+  gara: {
+    data: string;
+    giorno: string;
+    orario: string;
+    casa?: TipoCampoGara;
+    teamId?: string | null;
+    squadra: string;
+    palestraId?: string | null;
+    palestra: string;
+  },
+  assegnazioniSpazi: AssegnazioneSpazioPalestra[],
+  associazioniTeams: AssociazioneAllenamentoTeam[],
+  squadreAnagrafica: OpzioneEntita[]
+): SegnalazioneGara[] {
+  const dataPulita = normalizzaDataGgMmAaaa(gara.data);
+  const giornoGara = normalizzaGiornoSettimana(
+    gara.giorno || calcolaGiornoSettimana(dataPulita)
+  );
+  const oraPulita = formattaOrario(gara.orario);
+  if (!giornoGara || !oraPulita) return [];
+
+  const squadraAnagraficaMatch = squadreAnagrafica.find(
+    (sq) =>
+      (gara.teamId && sq.id === gara.teamId) ||
+      normalizzaTesto(sq.name) === normalizzaTesto(gara.squadra)
+  );
+
+  const segnalazioni: SegnalazioneGara[] = [];
+  const giaSegnalate = new Set<string>();
+
+  associazioniTeams.forEach((assocItem) => {
+    const spazioCorrispondente = assegnazioniSpazi.find(
+      (spazio) => spazio.id === assocItem.assegnazioneId
+    );
+    if (!spazioCorrispondente) return;
+    if (normalizzaGiornoSettimana(spazioCorrispondente.giorno) !== giornoGara) return;
+
+    const oraInizioSlot = assocItem.oraSlot || spazioCorrispondente.oraInizio;
+    const oraFineSlot =
+      assocItem.oraFineSlot ||
+      calcolaFineSlotDefault(oraInizioSlot, spazioCorrispondente) ||
+      spazioCorrispondente.oraFine;
+
+    if (!orarioRientraInFascia(oraPulita, oraInizioSlot, oraFineSlot)) return;
+
+    const stessaSquadraAllenamento = stessaSquadraConfronto(
+      {
+        teamId: gara.teamId ?? squadraAnagraficaMatch?.id ?? null,
+        squadra: gara.squadra,
+      },
+      {
+        teamId: assocItem.teamId,
+        squadra: assocItem.teamNome,
+      }
+    );
+
+    const stessaPalestraGara = stessaPalestraConfronto(
+      {
+        palestraId: gara.palestraId ?? null,
+        palestra: gara.palestra,
+      },
+      {
+        palestraId: null,
+        palestra: spazioCorrispondente.palestraNome,
+      }
+    );
+
+    const campoTesto = spazioCorrispondente.doppioCampo
+      ? ` · Campo ${assocItem.campo}`
+      : '';
+
+    if (stessaSquadraAllenamento) {
+      const chiaveSquadra = `squadra|${assocItem.id}|${giornoGara}|${oraInizioSlot}|${oraFineSlot}`;
+      if (!giaSegnalate.has(chiaveSquadra)) {
+        giaSegnalate.add(chiaveSquadra);
+        segnalazioni.push({
+          tipo: 'coincidenzaAllenamento',
+          titolo: 'Coincidenza con allenamento della squadra',
+          dettaglio: `${gara.squadra} ha allenamento il ${giornoGara} dalle ${oraInizioSlot} alle ${oraFineSlot} presso ${spazioCorrispondente.palestraNome}${campoTesto} (partita alle ${oraPulita}).`,
+        });
+      }
+    } else if (stessaPalestraGara && gara.casa !== 'Trasferta') {
+      const chiavePalestra = `palestra|${assocItem.id}|${giornoGara}|${oraInizioSlot}|${oraFineSlot}|${assocItem.teamId}`;
+      if (!giaSegnalate.has(chiavePalestra)) {
+        giaSegnalate.add(chiavePalestra);
+        segnalazioni.push({
+          tipo: 'coincidenzaAllenamento',
+          titolo: 'Allenamento di altra squadra nella stessa palestra',
+          dettaglio: `${assocItem.teamNome} ha allenamento il ${giornoGara} dalle ${oraInizioSlot} alle ${oraFineSlot} presso ${spazioCorrispondente.palestraNome}${campoTesto} mentre è prevista la gara di ${gara.squadra} alle ${oraPulita}.`,
+        });
+      }
+    }
+  });
+
+  return segnalazioni;
+}
+
+function analizzaConflittiElenco(
+  elencoPartite: PartitaRecord[],
+  assegnazioniSpazi: AssegnazioneSpazioPalestra[],
+  associazioniTeams: AssociazioneAllenamentoTeam[],
+  squadreAnagrafica: OpzioneEntita[]
+): {
   partiteCoinvolteIds: Set<string>;
   dettaglioPerPartita: Map<string, SegnalazioneGara[]>;
 } {
@@ -695,6 +814,16 @@ function analizzaConflittiElenco(elencoPartite: PartitaRecord[]): {
     );
     segnalazioniStaff.forEach((segStaff) => {
       segnalazioniA.push(segStaff);
+    });
+
+    const segnalazioniAllenamenti = trovaConflittiConAllenamenti(
+      garaA,
+      assegnazioniSpazi,
+      associazioniTeams,
+      squadreAnagrafica
+    );
+    segnalazioniAllenamenti.forEach((segAllenamento) => {
+      segnalazioniA.push(segAllenamento);
     });
 
     if (segnalazioniA.length > 0) {
@@ -2109,7 +2238,12 @@ export default function App() {
   }
 
   function eseguiControlloCalendario() {
-    const analisi = analizzaConflittiElenco(partite);
+    const analisi = analizzaConflittiElenco(
+      partite,
+      assegnazioniPalestre,
+      associazioniAllenamenti,
+      listaSquadre
+    );
     const oraAttuale = new Date().toLocaleTimeString('it-IT', {
       hour: '2-digit',
       minute: '2-digit',
@@ -2521,6 +2655,25 @@ export default function App() {
     );
     segnalazioniStaff.forEach((segStaff) => {
       segnalazioni.push(segStaff);
+    });
+
+    const segnalazioniAllenamenti = trovaConflittiConAllenamenti(
+      {
+        data: dataPulita,
+        giorno: giornoCalcolato,
+        orario: orarioNuovoPulito,
+        casa: casaTrasferta,
+        teamId: squadraScelta.id,
+        squadra: squadraScelta.name,
+        palestraId: palestraScelta.id,
+        palestra: palestraScelta.name,
+      },
+      assegnazioniPalestre,
+      associazioniAllenamenti,
+      listaSquadre
+    );
+    segnalazioniAllenamenti.forEach((segAllenamento) => {
+      segnalazioni.push(segAllenamento);
     });
 
     setBozzaValidazione({
@@ -3042,9 +3195,9 @@ export default function App() {
 
                   {righeRiepilogoAudit.length === 0 ? (
                     <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                      Nessuna concomitanza di squadra nello stesso giorno, sovrapposizione
-                      di palestra nello stesso orario o doppio impegno dello staff nello
-                      stesso giorno rilevata nel calendario.
+                      Nessuna concomitanza di squadra, sovrapposizione di palestra,
+                      doppio impegno dello staff o coincidenza con allenamenti rilevata
+                      nel calendario.
                     </div>
                   ) : (
                     <div className="mt-3 space-y-2">
@@ -5261,8 +5414,9 @@ export default function App() {
               </div>
             ) : (
               <div className="mb-5 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
-                Nessuna sovrapposizione di palestra, concomitanza di squadra o doppio
-                impegno dello staff rilevata in questa giornata.
+                Nessuna sovrapposizione di palestra, concomitanza di squadra, doppio
+                impegno dello staff o coincidenza con allenamenti rilevata in questa
+                giornata.
               </div>
             )}
 
