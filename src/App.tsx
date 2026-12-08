@@ -1846,18 +1846,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 pt-6 pb-8 sm:px-6">
-        <header className="flex flex-wrap items-end justify-between gap-4 pb-3">
+        <header className="flex flex-wrap items-center justify-between gap-4 pb-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Gestione Sportiva Bollate Volley Academy 2026/27
             </h1>
-            <p className="mt-0.5 text-xs text-slate-600">
-              {calendarioAttivo
-                ? mostraPartiteDisputate
-                  ? 'Calendario partite — intero calendario (incluse partite disputate)'
-                  : 'Calendario partite — gare a venire (da oggi in poi)'
-                : 'Sezione allenamenti — pianificazione sedute e palestre'}
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
