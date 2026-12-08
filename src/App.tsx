@@ -14,6 +14,7 @@ type TipoAggiuntaEntita =
 interface OpzioneEntita {
   id: string;
   name: string;
+  allenatore?: string;
 }
 
 interface PalestraDettaglio {
@@ -393,7 +394,6 @@ function minutiInOrario(minutiTotali: number): string {
   return `${String(ore).padStart(2, '0')}:${String(minuti).padStart(2, '0')}`;
 }
 
-// Estrae i blocchi da 1 ora (es. 17:00, 18:00, 19:00) assegnati allo spazio
 function estraiOreAssegnateSpazio(spazio: AssegnazioneSpazioPalestra): string[] {
   const inizioMin = orarioInMinuti(spazio.oraInizio);
   const fineMin = orarioInMinuti(spazio.oraFine);
@@ -847,7 +847,12 @@ function CampoRicercabile({
                         : 'text-slate-800'
                     }`}
                   >
-                    {opzioneItem.name}
+                    <div>{opzioneItem.name}</div>
+                    {opzioneItem.allenatore && (
+                      <div className="text-[10px] font-normal text-slate-500">
+                        Allenatore: {opzioneItem.allenatore}
+                      </div>
+                    )}
                   </button>
                 </li>
               );
@@ -876,7 +881,7 @@ export default function App() {
   const [erroreMessaggio, setErroreMessaggio] = useState<string>('');
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
 
-  // Stati Sezione Allenamenti (Palestre_bollate con flag doppioCampo, assegnazione su singola ORA e colore scelto dall'utente)
+  // Stati Sezione Allenamenti
   const [assegnazioniPalestre, setAssegnazioniPalestre] = useState<
     AssegnazioneSpazioPalestra[]
   >([]);
@@ -907,7 +912,6 @@ export default function App() {
   const [popupAssociaTeamAperto, setPopupAssociaTeamAperto] = useState<boolean>(false);
   const [errorePopupAllenamenti, setErrorePopupAllenamenti] = useState<string>('');
 
-  // Campi form popup Palestre_bollate
   const [palestraSpazioNome, setPalestraSpazioNome] = useState<string>('');
   const [giornoSpazio, setGiornoSpazio] = useState<string>('lunedi');
   const [oraInizioSpazio, setOraInizioSpazio] = useState<string>('17:00');
@@ -917,7 +921,6 @@ export default function App() {
   const [salvataggioSpazioInCorso, setSalvataggioSpazioInCorso] =
     useState<boolean>(false);
 
-  // Campi form popup Associazione Team + Singola ORA + Campo (1 o 2) + Colore scelto in fase di inserimento
   const [assegnazioneSceltaId, setAssegnazioneSceltaId] = useState<string>('');
   const [oraAssociazione, setOraAssociazione] = useState<string>('');
   const [teamAssociazioneId, setTeamAssociazioneId] = useState<string>('');
@@ -929,7 +932,6 @@ export default function App() {
   const [salvataggioAssociazioneInCorso, setSalvataggioAssociazioneInCorso] =
     useState<boolean>(false);
 
-  // Filtro opzionale sulla griglia Allenamenti
   const [filtroGiornoGriglia, setFiltroGiornoGriglia] = useState<string>('tutti');
   const [filtroTeamGriglia, setFiltroTeamGriglia] = useState<string>('tutti');
 
@@ -950,6 +952,7 @@ export default function App() {
   const [bozzaValidazione, setBozzaValidazione] = useState<BozzaValidazione | null>(null);
 
   const [nuovaSquadraNome, setNuovaSquadraNome] = useState<string>('');
+  const [nuovaSquadraAllenatore, setNuovaSquadraAllenatore] = useState<string>('');
   const [aggiuntaSquadraInCorso, setAggiuntaSquadraInCorso] = useState<boolean>(false);
   const [nuovoEventoValore, setNuovoEventoValore] = useState<string>('');
   const [aggiuntaEventoInCorso, setAggiuntaEventoInCorso] = useState<boolean>(false);
@@ -1044,7 +1047,6 @@ export default function App() {
     return PALETTE_COLORI_PASTELLO[indiceFallback % PALETTE_COLORI_PASTELLO.length].hex;
   }
 
-  // Aggiorna il colore scelto per una squadra e allinea le sue associazioni esistenti
   function applicaColoreASquadra(teamId: string, nuovoColoreHex: string) {
     setColorePastelloScelto(nuovoColoreHex);
     if (!teamId) return;
@@ -1061,7 +1063,6 @@ export default function App() {
     );
   }
 
-  // Mappa colore pastello -> elenco squadre a cui quel colore è assegnato
   const mappaColoreSquadreAssegnate = useMemo(() => {
     const mappa = new Map<string, OpzioneEntita[]>();
     listaSquadre.forEach((sq, idx) => {
@@ -1154,7 +1155,7 @@ export default function App() {
   async function caricaSquadre() {
     const { data, error } = await supabase
       .from('teams')
-      .select('id, name')
+      .select('id, name, allenatore')
       .order('name', { ascending: true });
 
     if (error) {
@@ -1162,7 +1163,13 @@ export default function App() {
       return;
     }
 
-    const squadreCaricate = data ?? [];
+    const righeSquadre = (data ?? []) as Record<string, unknown>[];
+    const squadreCaricate: OpzioneEntita[] = righeSquadre.map((riga, idx) => ({
+      id: riga.id ? String(riga.id) : `team-${idx}`,
+      name: String(riga.name ?? riga.nome ?? ''),
+      allenatore: riga.allenatore ? String(riga.allenatore) : '',
+    }));
+
     setListaSquadre(squadreCaricate);
 
     setColoriTeamsPastello((precedenti) => {
@@ -1646,7 +1653,6 @@ export default function App() {
     void supabase.from('allenamenti_teams').delete().eq('id', idAssociazione);
   }
 
-  // Colonne: una colonna per palestra; se ha doppio campo, la colonna si divide in Campo 1 e Campo 2
   const gruppiPalestreGriglia = useMemo<ColonnaPalestraGruppo[]>(() => {
     const mappaPalestre = new Map<
       string,
@@ -1712,7 +1718,6 @@ export default function App() {
     return elenco;
   }, [gruppiPalestreGriglia]);
 
-  // Righe: giorni della settimana (lunedi .. domenica)
   const righeGiorniGriglia = useMemo<string[]>(() => {
     if (filtroGiornoGriglia !== 'tutti') {
       return [filtroGiornoGriglia];
@@ -1720,7 +1725,6 @@ export default function App() {
     return GIORNI_ALLENAMENTO_ORDINATI;
   }, [filtroGiornoGriglia]);
 
-  // Per ogni (giorno, sottocolonna campo), restituisce le ORE assegnate per quella palestra in quel giorno
   const mappaSlotGiornoColonna = useMemo(() => {
     const mappa = new Map<
       string,
@@ -1837,6 +1841,14 @@ export default function App() {
         mappa.set(normalizzaTesto(persona), persona.trim());
       }
     });
+    listaSquadre.forEach((sq) => {
+      if (sq.allenatore && sq.allenatore.trim() !== '') {
+        const chiave = normalizzaTesto(sq.allenatore);
+        if (!mappa.has(chiave)) {
+          mappa.set(chiave, sq.allenatore.trim());
+        }
+      }
+    });
     partite.forEach((p) => {
       [
         p.allenatore,
@@ -1860,7 +1872,7 @@ export default function App() {
         id: persona,
         name: persona,
       }));
-  }, [listaStaff, partite]);
+  }, [listaStaff, listaSquadre, partite]);
 
   const opzioniPalestreRicerca = useMemo<OpzioneEntita[]>(() => {
     return listaPalestre.map((palestraItem) => ({
@@ -1868,6 +1880,14 @@ export default function App() {
       name: palestraItem.name,
     }));
   }, [listaPalestre]);
+
+  function applicaSquadraSelezionata(squadraItem: OpzioneEntita) {
+    setTeamIdSelezionato(squadraItem.id);
+    setTestoRicercaSquadra(squadraItem.name);
+    if (squadraItem.allenatore && squadraItem.allenatore.trim() !== '') {
+      setAllenatoreValore(squadraItem.allenatore.trim());
+    }
+  }
 
   const palestraCorrente = useMemo(() => {
     if (palestraIdSelezionata) {
@@ -2000,6 +2020,8 @@ export default function App() {
     setAvvisoSuccesso('');
 
     const nomePulito = nuovaSquadraNome.trim();
+    const allenatorePulito = nuovaSquadraAllenatore.trim();
+
     if (!nomePulito) {
       setErroreModaleAggiunta('Inserisci il nome della squadra.');
       return;
@@ -2016,8 +2038,13 @@ export default function App() {
     setAggiuntaSquadraInCorso(true);
     const { data, error } = await supabase
       .from('teams')
-      .insert([{ name: nomePulito }])
-      .select('id, name')
+      .insert([
+        {
+          name: nomePulito,
+          allenatore: allenatorePulito !== '' ? allenatorePulito : null,
+        },
+      ])
+      .select('id, name, allenatore')
       .single();
     setAggiuntaSquadraInCorso(false);
 
@@ -2027,12 +2054,20 @@ export default function App() {
     }
 
     setNuovaSquadraNome('');
+    setNuovaSquadraAllenatore('');
     setModaleAggiuntaAperta(null);
     setAvvisoSuccesso('Squadra aggiunta correttamente.');
     await caricaSquadre();
     if (data?.id) {
+      const nomeSalvato = String(data.name ?? nomePulito);
+      const allenatoreSalvato = data.allenatore
+        ? String(data.allenatore)
+        : allenatorePulito;
       setTeamIdSelezionato(String(data.id));
-      setTestoRicercaSquadra(String(data.name ?? nomePulito));
+      setTestoRicercaSquadra(nomeSalvato);
+      if (allenatoreSalvato) {
+        setAllenatoreValore(allenatoreSalvato);
+      }
     }
   }
 
@@ -2255,7 +2290,7 @@ export default function App() {
     setCasaTrasferta(partita.casa);
     setPalestraIdSelezionata(matchPalestra?.id ?? '');
     setTestoRicercaPalestra(matchPalestra?.name ?? partita.palestra);
-    setAllenatoreValore(partita.allenatore);
+    setAllenatoreValore(partita.allenatore || squadraRisolta?.allenatore || '');
     setDirigenteValore(partita.dirigente);
     setRefertistaValore(partita.refertista);
     setDaeValore(partita.dae);
@@ -2309,7 +2344,11 @@ export default function App() {
     const eventoPulito = eventoSelezionato.trim();
     const avversarioPulito = avversarioSelezionato.trim();
     const giornoCalcolato = calcolaGiornoSettimana(dataPulita) || giornoPartita.trim();
-    const allenatorePulito = allenatoreValore.trim();
+    const allenatoreEffettivo = (
+      allenatoreValore.trim() ||
+      squadraScelta.allenatore?.trim() ||
+      ''
+    ).trim();
     const dirigentePulito = dirigenteValore.trim();
     const refertistaPulito = refertistaValore.trim();
     const daePulito = daeValore.trim();
@@ -2356,7 +2395,7 @@ export default function App() {
 
     const segnalazioniStaff = trovaConflittiStaffGiorno(
       {
-        allenatore: allenatorePulito,
+        allenatore: allenatoreEffettivo,
         dirigente: dirigentePulito,
         refertista: refertistaPulito,
         dae: daePulito,
@@ -2383,7 +2422,7 @@ export default function App() {
         casa: casaTrasferta,
         palestraId: palestraScelta.id,
         palestra: palestraScelta.name,
-        allenatore: allenatorePulito !== '' ? allenatorePulito : null,
+        allenatore: allenatoreEffettivo !== '' ? allenatoreEffettivo : null,
         dirigente: dirigentePulito !== '' ? dirigentePulito : null,
         refertista: refertistaPulito !== '' ? refertistaPulito : null,
         dae: daePulito !== '' ? daePulito : null,
@@ -2980,10 +3019,12 @@ export default function App() {
                             normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
                         );
                         setTeamIdSelezionato(corrispondenzaEsatta?.id ?? '');
+                        if (corrispondenzaEsatta?.allenatore) {
+                          setAllenatoreValore(corrispondenzaEsatta.allenatore);
+                        }
                       }}
                       onSelezionaOpzione={(opzione) => {
-                        setTeamIdSelezionato(opzione.id);
-                        setTestoRicercaSquadra(opzione.name);
+                        applicaSquadraSelezionata(opzione);
                       }}
                     />
                   </div>
@@ -3640,7 +3681,6 @@ export default function App() {
             </>
           ) : allenamentiAttivo ? (
             <div className="space-y-4">
-              {/* Barra filtri e legenda colori per squadra */}
               <section className="rounded border border-slate-300 bg-white p-4 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
                   <div>
@@ -3700,7 +3740,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Legenda squadre */}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Squadre:
@@ -3727,7 +3766,6 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Tabella: Colonne = Palestre (divise in due se doppio campo), Righe = Giorni della settimana, Celle = Ore assegnate colorate per squadra */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
                   <span>
@@ -3751,7 +3789,6 @@ export default function App() {
                   ) : (
                     <table className="w-full border-collapse text-left text-xs">
                       <thead>
-                        {/* Riga 1 intestazione: Nome Palestra (colSpan=2 se doppio campo) */}
                         <tr className="bg-slate-800 text-[11px] font-bold text-white">
                           <th
                             rowSpan={2}
@@ -3770,7 +3807,6 @@ export default function App() {
                           ))}
                         </tr>
 
-                        {/* Riga 2 intestazione: se doppio campo, divide la colonna in Campo 1 e Campo 2 */}
                         <tr className="bg-slate-200 text-[10px] font-semibold text-slate-800">
                           {sottocolonneCampiGriglia.map((col, idxCol) => {
                             const fineGruppo =
@@ -3928,7 +3964,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* Popup 1: Gestione Palestre_bollate (palestre, giorni, orari e flag doppio campo) */}
+      {/* Popup 1: Gestione Palestre_bollate */}
       {popupSpaziPalestreAperto && (
         <div
           role="dialog"
@@ -4173,7 +4209,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup 2: Associazione Squadra alla singola ORA + Campo + Scelta colore in fase di inserimento */}
+      {/* Popup 2: Associazione Squadra alla singola ORA */}
       {popupAssociaTeamAperto && (
         <div
           role="dialog"
@@ -4328,7 +4364,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Scelta libera del colore in fase di inserimento dati */}
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-slate-700">
                   Colore per la squadra selezionata
@@ -4536,6 +4571,21 @@ export default function App() {
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
+
+                <div>
+                  <CampoRicercabile
+                    idInput="selectNuovaSquadraAllenatore"
+                    etichetta="Allenatore (da staff.nome)"
+                    placeholder="Seleziona allenatore..."
+                    testoRicerca={nuovaSquadraAllenatore}
+                    opzioni={opzioniStaffRicerca}
+                    onCambioTesto={(nuovoTesto) => setNuovaSquadraAllenatore(nuovoTesto)}
+                    onSelezionaOpzione={(opzione) =>
+                      setNuovaSquadraAllenatore(opzione.name)
+                    }
+                  />
+                </div>
+
                 <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
                   <button
                     type="button"
