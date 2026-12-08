@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient';
 
 type TipoCampoGara = 'Casa' | 'Trasferta' | 'N/A';
 type ModalitaFiltroPeriodo = 'mese' | 'settimana' | 'giorno';
+type SezionePrincipale = 'calendario' | 'allenamenti';
 type TipoAggiuntaEntita =
   | 'squadra'
   | 'evento'
@@ -601,7 +602,7 @@ function apriStampaSettimanale(
   <div class="barraAzioni">
     <button type="button" onclick="window.print()">Stampa ora</button>
   </div>
-  <h1>Calendario Bollate — Partite Settimana</h1>
+  <h1>Gestione Sportiva Bollate Volley Academy 2026/27 — Partite Settimana</h1>
   <p>${sottotitoloSettimana} · Totale gare: ${righePartite.length}</p>
   <table>
     <thead>
@@ -731,6 +732,8 @@ function CampoRicercabile({
 }
 
 export default function App() {
+  const [sezioneAttiva, setSezioneAttiva] = useState<SezionePrincipale>('calendario');
+
   const [listaEventi, setListaEventi] = useState<string[]>([]);
   const [colonnaEventoDb, setColonnaEventoDb] = useState<string>('nome');
   const [listaAvversari, setListaAvversari] = useState<string[]>([]);
@@ -1426,6 +1429,7 @@ export default function App() {
   }
 
   function avviaModificaPartita(partita: PartitaRecord) {
+    setSezioneAttiva('calendario');
     setErroreMessaggio('');
     setAvvisoSuccesso('');
     setBozzaValidazione(null);
@@ -1836,42 +1840,51 @@ export default function App() {
     filtroCampo !== 'tutti' ||
     mostraSoloConflitti;
 
+  const calendarioAttivo = sezioneAttiva === 'calendario';
+  const allenamentiAttivo = sezioneAttiva === 'allenamenti';
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4">
+      <div className="mx-auto max-w-[1440px] px-4 pt-6 pb-8 sm:px-6">
+        <header className="flex flex-wrap items-end justify-between gap-4 pb-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Calendario Bollate 2026/27 — Foglio Partite
+              Gestione Sportiva Bollate Volley Academy 2026/27
             </h1>
             <p className="mt-0.5 text-xs text-slate-600">
-              {mostraPartiteDisputate
-                ? 'Visualizzazione intero calendario (incluse partite disputate)'
-                : 'Visualizzazione gare a venire (da oggi in poi)'}
+              {calendarioAttivo
+                ? mostraPartiteDisputate
+                  ? 'Calendario partite — intero calendario (incluse partite disputate)'
+                  : 'Calendario partite — gare a venire (da oggi in poi)'
+                : 'Sezione allenamenti — pianificazione sedute e palestre'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMostraPartiteDisputate((prev) => !prev)}
-              className={`rounded border px-4 py-2 text-xs font-semibold shadow-xs ${
-                mostraPartiteDisputate
-                  ? 'border-blue-700 bg-blue-600 text-white hover:bg-blue-700'
-                  : 'border-slate-400 bg-white text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              {mostraPartiteDisputate ? 'Solo partite a venire' : 'Partite disputate'}
-            </button>
+            {calendarioAttivo && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMostraPartiteDisputate((prev) => !prev)}
+                  className={`rounded border px-4 py-2 text-xs font-semibold shadow-xs ${
+                    mostraPartiteDisputate
+                      ? 'border-blue-700 bg-blue-600 text-white hover:bg-blue-700'
+                      : 'border-slate-400 bg-white text-slate-800 hover:bg-slate-100'
+                  }`}
+                >
+                  {mostraPartiteDisputate ? 'Solo partite a venire' : 'Partite disputate'}
+                </button>
 
-            <button
-              type="button"
-              onClick={eseguiControlloCalendario}
-              disabled={caricamento || partite.length === 0}
-              className="rounded border border-amber-700 bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 disabled:opacity-50"
-            >
-              Controlla calendario
-            </button>
+                <button
+                  type="button"
+                  onClick={eseguiControlloCalendario}
+                  disabled={caricamento || partite.length === 0}
+                  className="rounded border border-amber-700 bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 disabled:opacity-50"
+                >
+                  Controlla calendario
+                </button>
+              </>
+            )}
 
             <div ref={contenitoreMenuAggiunteRef} className="relative">
               <button
@@ -1910,800 +1923,907 @@ export default function App() {
           </div>
         </header>
 
-        {erroreMessaggio && (
-          <div className="mb-5 rounded border border-red-400 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-900">
-            {erroreMessaggio}
-          </div>
-        )}
+        {/* Barra schede in stile tab browser (Google Chrome) tra header e inizio pagina */}
+        <nav
+          aria-label="Sezioni principali"
+          role="tablist"
+          className="relative flex items-end gap-1.5 overflow-x-auto rounded-t-lg border-b border-slate-400 bg-slate-200/90 px-3 pt-2.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tabCalendario"
+            aria-selected={calendarioAttivo}
+            onClick={() => setSezioneAttiva('calendario')}
+            className={`group relative flex items-center gap-2 rounded-t-lg border-t border-l border-r px-5 py-2 text-xs transition-colors ${
+              calendarioAttivo
+                ? 'z-10 -mb-px border-slate-400 bg-white font-bold text-slate-900 shadow-[0_-2px_6px_rgba(15,23,42,0.06)]'
+                : 'border-slate-300/90 bg-slate-100/80 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                calendarioAttivo ? 'bg-blue-600' : 'bg-slate-400'
+              }`}
+            />
+            <span>Calendario</span>
+          </button>
 
-        {avvisoSuccesso && (
-          <div className="mb-5 rounded border border-emerald-400 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
-            {avvisoSuccesso}
-          </div>
-        )}
+          <button
+            type="button"
+            role="tab"
+            id="tabAllenamenti"
+            aria-selected={allenamentiAttivo}
+            onClick={() => setSezioneAttiva('allenamenti')}
+            className={`group relative flex items-center gap-2 rounded-t-lg border-t border-l border-r px-5 py-2 text-xs transition-colors ${
+              allenamentiAttivo
+                ? 'z-10 -mb-px border-slate-400 bg-white font-bold text-slate-900 shadow-[0_-2px_6px_rgba(15,23,42,0.06)]'
+                : 'border-slate-300/90 bg-slate-100/80 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                allenamentiAttivo ? 'bg-emerald-600' : 'bg-slate-400'
+              }`}
+            />
+            <span>Allenamenti</span>
+          </button>
+        </nav>
 
-        {esitoControllo && (
-          <section className="mb-5 rounded border border-slate-300 bg-white p-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2.5">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Esito Controllo Calendario ({esitoControllo.eseguitoIl})
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-600">
-                  Analizzate <strong>{esitoControllo.totalePartiteAnalizzate}</strong>{' '}
-                  partite · Partite con segnalazioni:{' '}
-                  <strong>{esitoControllo.partiteCoinvolteIds.size}</strong>
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {esitoControllo.partiteCoinvolteIds.size > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setMostraSoloConflitti((prev) => !prev)}
-                    className={`rounded border px-3 py-1 text-xs font-semibold ${
-                      mostraSoloConflitti
-                        ? 'border-amber-700 bg-amber-100 text-amber-950'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    {mostraSoloConflitti
-                      ? 'Mostra tutte le partite'
-                      : 'Filtra solo partite in conflitto'}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEsitoControllo(null);
-                    setMostraSoloConflitti(false);
-                  }}
-                  className="rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
-                >
-                  Chiudi report
-                </button>
-              </div>
+        {/* Contenitore agganciato alla scheda attiva in stile pagina browser */}
+        <div className="rounded-b-lg border-b border-l border-r border-slate-400 bg-slate-100/70 p-4 sm:p-5">
+          {erroreMessaggio && (
+            <div className="mb-5 rounded border border-red-400 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-900">
+              {erroreMessaggio}
             </div>
+          )}
 
-            {righeRiepilogoAudit.length === 0 ? (
-              <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                Nessuna concomitanza di squadra nello stesso giorno, sovrapposizione di
-                palestra nello stesso orario o doppio impegno dello staff nello stesso giorno
-                rilevata nel calendario.
-              </div>
-            ) : (
-              <div className="mt-3 space-y-2">
-                {righeRiepilogoAudit.map((gara) => {
-                  const elencoSegnalazioni =
-                    esitoControllo.dettaglioPerPartita.get(gara.id) ?? [];
-                  return (
-                    <div
-                      key={gara.id}
-                      className="rounded border border-amber-300 bg-amber-50/90 p-2.5 text-xs text-amber-950"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-bold">
-                          {gara.numero ? `[N° ${gara.numero}] ` : ''}
-                          {gara.evento ? `[${gara.evento}] ` : ''}
-                          {gara.giorno ? `${gara.giorno} ` : ''}
-                          {gara.data} · {formattaOrario(gara.orario)} — {gara.squadra}
-                          {gara.avversario ? ` vs ${gara.avversario}` : ''} ({gara.palestra})
-                        </p>
+          {avvisoSuccesso && (
+            <div className="mb-5 rounded border border-emerald-400 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+              {avvisoSuccesso}
+            </div>
+          )}
+
+          {calendarioAttivo ? (
+            <>
+              {esitoControllo && (
+                <section className="mb-5 rounded border border-slate-300 bg-white p-4 shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2.5">
+                    <div>
+                      <h2 className="text-sm font-bold text-slate-900">
+                        Esito Controllo Calendario ({esitoControllo.eseguitoIl})
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Analizzate{' '}
+                        <strong>{esitoControllo.totalePartiteAnalizzate}</strong> partite
+                        · Partite con segnalazioni:{' '}
+                        <strong>{esitoControllo.partiteCoinvolteIds.size}</strong>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {esitoControllo.partiteCoinvolteIds.size > 0 && (
                         <button
                           type="button"
-                          onClick={() => avviaModificaPartita(gara)}
-                          className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
+                          onClick={() => setMostraSoloConflitti((prev) => !prev)}
+                          className={`rounded border px-3 py-1 text-xs font-semibold ${
+                            mostraSoloConflitti
+                              ? 'border-amber-700 bg-amber-100 text-amber-950'
+                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                          }`}
                         >
-                          Modifica gara
+                          {mostraSoloConflitti
+                            ? 'Mostra tutte le partite'
+                            : 'Filtra solo partite in conflitto'}
                         </button>
-                      </div>
-                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-amber-900">
-                        {elencoSegnalazioni.map((seg, idx) => (
-                          <li key={`${gara.id}-${idx}`}>
-                            <strong>{seg.titolo}:</strong> {seg.dettaglio}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
-
-        <section className="mb-5 rounded border border-slate-300 bg-white p-5 shadow-xs">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
-              {idInModifica ? '+ Modifica Partita' : '+ Nuova Partita'}
-            </h2>
-            {idInModifica && (
-              <button
-                type="button"
-                onClick={reimpostaForm}
-                className="rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-              >
-                Annulla modifica
-              </button>
-            )}
-          </div>
-
-          <form
-            onSubmit={preparaPopupValidazione}
-            className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end"
-          >
-            <div className="md:col-span-1">
-              <label
-                htmlFor="inputNumeroPartita"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                N°
-              </label>
-              <input
-                id="inputNumeroPartita"
-                type="text"
-                placeholder="101"
-                value={numeroPartita}
-                onChange={(evento) => setNumeroPartita(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectEvento"
-                etichetta="Evento"
-                placeholder="Cerca evento..."
-                testoRicerca={eventoSelezionato}
-                opzioni={opzioniEventiRicerca}
-                onCambioTesto={(nuovoTesto) => setEventoSelezionato(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setEventoSelezionato(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectSquadra"
-                etichetta="Squadra *"
-                placeholder="Cerca squadra..."
-                obbligatorio
-                testoRicerca={testoRicercaSquadra}
-                opzioni={listaSquadre}
-                onCambioTesto={(nuovoTesto) => {
-                  setTestoRicercaSquadra(nuovoTesto);
-                  const corrispondenzaEsatta = listaSquadre.find(
-                    (item) => normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
-                  );
-                  setTeamIdSelezionato(corrispondenzaEsatta?.id ?? '');
-                }}
-                onSelezionaOpzione={(opzione) => {
-                  setTeamIdSelezionato(opzione.id);
-                  setTestoRicercaSquadra(opzione.name);
-                }}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectAvversario"
-                etichetta="Avversario"
-                placeholder="Cerca avversario..."
-                testoRicerca={avversarioSelezionato}
-                opzioni={opzioniAvversariRicerca}
-                onCambioTesto={(nuovoTesto) => setAvversarioSelezionato(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setAvversarioSelezionato(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label
-                htmlFor="inputData"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Data (gg/mm/aaaa) *
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  id="inputData"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={10}
-                  required
-                  placeholder="gg/mm/aaaa"
-                  value={dataPartita}
-                  onChange={(evento) => gestisciCambioDataPartita(evento.target.value)}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 pr-8 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  aria-label="Apri calendario per selezionare la data"
-                  onClick={apriSelettoreCalendario}
-                  className="absolute right-1.5 inline-flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </button>
-                <input
-                  ref={inputCalendarioNascostoRef}
-                  type="date"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  value={dataGgMmAaaaInIso(dataPartita)}
-                  onChange={(evento) => gestisciSelezioneDaCalendario(evento.target.value)}
-                  className="pointer-events-none absolute bottom-0 right-0 h-0 w-0 opacity-0"
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-1">
-              <label
-                htmlFor="inputGiorno"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Giorno
-              </label>
-              <input
-                id="inputGiorno"
-                type="text"
-                readOnly
-                placeholder="—"
-                value={giornoPartita}
-                className="w-full rounded border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-medium capitalize text-slate-700 focus:outline-none"
-              />
-            </div>
-
-            <div className="md:col-span-1">
-              <label
-                htmlFor="inputOrario"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Ora (hh:mm) *
-              </label>
-              <input
-                id="inputOrario"
-                type="text"
-                inputMode="numeric"
-                maxLength={5}
-                required
-                placeholder="hh:mm"
-                value={orarioPartita}
-                onChange={(evento) => gestisciCambioOrarioPartita(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="md:col-span-1">
-              <label
-                htmlFor="selectCasaTrasferta"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Campo *
-              </label>
-              <select
-                id="selectCasaTrasferta"
-                value={casaTrasferta}
-                onChange={(evento) =>
-                  setCasaTrasferta(normalizzaCampoGara(evento.target.value))
-                }
-                className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="N/A">N/A</option>
-                <option value="Casa">Casa</option>
-                <option value="Trasferta">Trasferta</option>
-              </select>
-            </div>
-
-            <div className="md:col-span-4">
-              <CampoRicercabile
-                idInput="selectPalestra"
-                etichetta="Palestra *"
-                placeholder="Cerca palestra..."
-                obbligatorio
-                testoRicerca={testoRicercaPalestra}
-                opzioni={opzioniPalestreRicerca}
-                onCambioTesto={(nuovoTesto) => {
-                  setTestoRicercaPalestra(nuovoTesto);
-                  const corrispondenzaEsatta = listaPalestre.find(
-                    (item) => normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
-                  );
-                  setPalestraIdSelezionata(corrispondenzaEsatta?.id ?? '');
-                }}
-                onSelezionaOpzione={(opzione) => {
-                  setPalestraIdSelezionata(opzione.id);
-                  setTestoRicercaPalestra(opzione.name);
-                }}
-              />
-            </div>
-
-            <div className="md:col-span-8">
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700">
-                {palestraCorrente ? (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <span>
-                      <strong>Indirizzo:</strong> {palestraCorrente.indirizzo || '—'}
-                    </span>
-                    <span>
-                      <strong>Comune:</strong> {palestraCorrente.comune || '—'}
-                    </span>
-                    <span>
-                      <strong>Provincia:</strong> {palestraCorrente.provincia || '—'}
-                    </span>
-                  </div>
-                ) : (
-                  <span className="text-slate-500">
-                    Digita e seleziona una palestra per visualizzare indirizzo, comune e
-                    provincia.
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectAllenatore"
-                etichetta="Allenatore"
-                placeholder="Cerca staff..."
-                testoRicerca={allenatoreValore}
-                opzioni={opzioniStaffRicerca}
-                onCambioTesto={(nuovoTesto) => setAllenatoreValore(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setAllenatoreValore(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectDirigente"
-                etichetta="Dirigente"
-                placeholder="Cerca staff..."
-                testoRicerca={dirigenteValore}
-                opzioni={opzioniStaffRicerca}
-                onCambioTesto={(nuovoTesto) => setDirigenteValore(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setDirigenteValore(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectRefertista"
-                etichetta="Refertista"
-                placeholder="Cerca staff..."
-                testoRicerca={refertistaValore}
-                opzioni={opzioniStaffRicerca}
-                onCambioTesto={(nuovoTesto) => setRefertistaValore(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setRefertistaValore(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectDae"
-                etichetta="DAE"
-                placeholder="Cerca staff..."
-                testoRicerca={daeValore}
-                opzioni={opzioniStaffRicerca}
-                onCambioTesto={(nuovoTesto) => setDaeValore(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setDaeValore(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectAddettoArbitro"
-                etichetta="Addetto Arbitro"
-                placeholder="Cerca staff..."
-                testoRicerca={addettoArbitroValore}
-                opzioni={opzioniStaffRicerca}
-                onCambioTesto={(nuovoTesto) => setAddettoArbitroValore(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setAddettoArbitroValore(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <CampoRicercabile
-                idInput="selectArbitro"
-                etichetta="Arbitro"
-                placeholder="Cerca staff..."
-                testoRicerca={arbitroValore}
-                opzioni={opzioniStaffRicerca}
-                onCambioTesto={(nuovoTesto) => setArbitroValore(nuovoTesto)}
-                onSelezionaOpzione={(opzione) => setArbitroValore(opzione.name)}
-              />
-            </div>
-
-            <div className="md:col-span-12">
-              <label
-                htmlFor="inputNotePartita"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Note
-              </label>
-              <input
-                id="inputNotePartita"
-                type="text"
-                placeholder="Annotazioni gara, ritardi, comunicazioni..."
-                value={noteValore}
-                onChange={(evento) => setNoteValore(evento.target.value)}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="md:col-span-12">
-              <button
-                type="submit"
-                disabled={salvataggioInCorso}
-                className="w-full rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
-              >
-                {salvataggioInCorso
-                  ? 'Salvataggio...'
-                  : idInModifica
-                  ? 'Verifica e Aggiorna'
-                  : 'Verifica e Salva'}
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <section className="mb-5 flex flex-wrap items-center gap-2.5 rounded border border-slate-300 bg-white px-4 py-3 shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            Filtra vista:
-          </span>
-
-          <input
-            type="text"
-            aria-label="Filtra per numero partita"
-            placeholder="N° partita..."
-            value={filtroNumero}
-            onChange={(evento) => setFiltroNumero(evento.target.value)}
-            className="w-28 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          />
-
-          <div className="inline-flex flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1">
-            <select
-              aria-label="Tipo filtro periodo"
-              value={modalitaPeriodo}
-              onChange={(evento) => {
-                const nuovaModalita = evento.target.value as ModalitaFiltroPeriodo;
-                setModalitaPeriodo(nuovaModalita);
-                setFiltroMese('');
-                setFiltroSettimana('');
-                setFiltroDataGiorno('');
-              }}
-              className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none"
-            >
-              <option value="mese">Per mese</option>
-              <option value="settimana">Per settimana (lun–dom)</option>
-              <option value="giorno">Per giorno</option>
-            </select>
-
-            {modalitaPeriodo === 'mese' && (
-              <input
-                type="month"
-                aria-label="Filtra per mese"
-                value={filtroMese}
-                onChange={(evento) => setFiltroMese(evento.target.value)}
-                className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            )}
-
-            {modalitaPeriodo === 'settimana' && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <input
-                  type="week"
-                  aria-label="Filtra per settimana da lunedì a domenica"
-                  value={filtroSettimana}
-                  onChange={(evento) => setFiltroSettimana(evento.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-                {intervalloSettimanaCorrente && (
-                  <span className="whitespace-nowrap text-[11px] font-medium text-slate-600">
-                    ({intervalloSettimanaCorrente.etichetta})
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    apriStampaSettimanale(
-                      partiteFiltrate,
-                      intervalloSettimanaCorrente?.etichetta ?? filtroSettimana
-                    )
-                  }
-                  className="rounded border border-indigo-700 bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-indigo-700"
-                >
-                  Stampa
-                </button>
-              </div>
-            )}
-
-            {modalitaPeriodo === 'giorno' && (
-              <input
-                type="date"
-                aria-label="Filtra per data specifica"
-                value={filtroDataGiorno}
-                onChange={(evento) => setFiltroDataGiorno(evento.target.value)}
-                className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
-            )}
-          </div>
-
-          <select
-            aria-label="Filtra per giorno della settimana"
-            value={filtroGiorno}
-            onChange={(evento) => setFiltroGiorno(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          >
-            <option value="tutti">Tutti i giorni</option>
-            <option value="lunedi">lunedi</option>
-            <option value="martedi">martedi</option>
-            <option value="mercoledi">mercoledi</option>
-            <option value="giovedi">giovedi</option>
-            <option value="venerdi">venerdi</option>
-            <option value="sabato">sabato</option>
-            <option value="domenica">domenica</option>
-          </select>
-
-          <select
-            aria-label="Filtra per evento"
-            value={filtroEvento}
-            onChange={(evento) => setFiltroEvento(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          >
-            <option value="tutti">Tutti gli eventi</option>
-            {opzioniEventiFiltro.map((eventoItem) => (
-              <option key={eventoItem} value={eventoItem}>
-                {eventoItem}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filtra per avversario"
-            value={filtroAvversario}
-            onChange={(evento) => setFiltroAvversario(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          >
-            <option value="tutti">Tutti gli avversari</option>
-            {opzioniAvversariFiltro.map((avversarioItem) => (
-              <option key={avversarioItem} value={avversarioItem}>
-                {avversarioItem}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filtra per palestra"
-            value={filtroPalestra}
-            onChange={(evento) => setFiltroPalestra(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          >
-            <option value="tutte">Tutte le palestre</option>
-            {opzioniPalestreFiltro.map((palestraItem) => (
-              <option key={palestraItem} value={palestraItem}>
-                {palestraItem}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filtra per squadra"
-            value={filtroSquadra}
-            onChange={(evento) => setFiltroSquadra(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          >
-            <option value="tutte">Tutte le squadre</option>
-            {listaSquadre.map((squadraItem) => (
-              <option key={squadraItem.id} value={squadraItem.id}>
-                {squadraItem.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filtra per campo"
-            value={filtroCampo}
-            onChange={(evento) => setFiltroCampo(evento.target.value)}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-          >
-            <option value="tutti">Tutti i campi (Casa/Trasferta/N/A)</option>
-            <option value="N/A">N/A</option>
-            <option value="Casa">Casa</option>
-            <option value="Trasferta">Trasferta</option>
-          </select>
-
-          {haFiltriAttivi && (
-            <button
-              type="button"
-              onClick={() => {
-                setFiltroNumero('');
-                setFiltroMese('');
-                setFiltroSettimana('');
-                setFiltroDataGiorno('');
-                setFiltroGiorno('tutti');
-                setFiltroEvento('tutti');
-                setFiltroAvversario('tutti');
-                setFiltroPalestra('tutte');
-                setFiltroSquadra('tutte');
-                setFiltroCampo('tutti');
-                setMostraSoloConflitti(false);
-              }}
-              className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Azzera filtri
-            </button>
-          )}
-        </section>
-
-        <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
-            <span>
-              Foglio 1 · Partite ({partiteFiltrate.length} righe
-              {mostraPartiteDisputate ? ' · intero calendario' : ' · solo a venire'})
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse border border-slate-300 text-left text-xs">
-              <thead>
-                <tr className="bg-slate-100 text-[11px] font-semibold text-slate-700">
-                  <th className="w-8 border border-slate-300 bg-slate-200/70 px-1 py-1 text-center font-mono">
-                    #
-                  </th>
-                  <th className="border border-slate-300 px-2 py-1 text-center">N°</th>
-                  <th className="border border-slate-300 px-2 py-1">Evento</th>
-                  <th className="border border-slate-300 px-2 py-1 text-center">Data</th>
-                  <th className="border border-slate-300 px-2 py-1">Giorno</th>
-                  <th className="border border-slate-300 px-2 py-1 text-center">Ora</th>
-                  <th className="border border-slate-300 px-2 py-1">Squadra</th>
-                  <th className="border border-slate-300 px-2 py-1">Avversario</th>
-                  <th className="border border-slate-300 px-2 py-1 text-center">Campo</th>
-                  <th className="border border-slate-300 px-2 py-1">Palestra</th>
-                  <th className="sticky right-0 z-10 border border-slate-300 bg-slate-100 px-2 py-1 text-center">
-                    Azioni
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {caricamento ? (
-                  <tr>
-                    <td
-                      colSpan={11}
-                      className="border border-slate-300 px-4 py-8 text-center text-slate-500"
-                    >
-                      Caricamento partite in corso...
-                    </td>
-                  </tr>
-                ) : partiteFiltrate.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={11}
-                      className="border border-slate-300 px-4 py-8 text-center text-slate-500"
-                    >
-                      Nessuna partita trovata per i filtri selezionati.
-                    </td>
-                  </tr>
-                ) : (
-                  partiteFiltrate.map((partita, indiceRiga) => {
-                    const conflittiRiga =
-                      esitoControllo?.dettaglioPerPartita.get(partita.id) ?? [];
-                    const haEvidenzaAudit = conflittiRiga.length > 0;
-                    const sfondoRiga = haEvidenzaAudit
-                      ? 'bg-amber-100'
-                      : indiceRiga % 2 === 1
-                      ? 'bg-slate-50'
-                      : 'bg-white';
-
-                    return (
-                      <tr
-                        key={partita.id}
-                        className={`align-middle ${sfondoRiga} hover:bg-sky-50/60`}
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEsitoControllo(null);
+                          setMostraSoloConflitti(false);
+                        }}
+                        className="rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
                       >
-                        <td className="border border-slate-300 bg-slate-100/80 px-1 py-1.5 text-center font-mono text-[11px] font-semibold text-slate-500">
-                          {indiceRiga + 1}
-                        </td>
-                        <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono font-bold text-slate-900">
-                          {partita.numero || ''}
-                        </td>
-                        <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-slate-800">
-                          {partita.evento || ''}
-                        </td>
-                        <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono text-slate-900">
-                          {normalizzaDataGgMmAaaa(partita.data)}
-                        </td>
-                        <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 capitalize text-slate-800">
-                          {partita.giorno}
-                        </td>
-                        <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono tabular-nums text-slate-900">
-                          {formattaOrario(partita.orario)}
-                        </td>
-                        <td className="border border-slate-300 px-2 py-1.5 font-semibold text-slate-900">
-                          <div>{partita.squadra}</div>
-                          {haEvidenzaAudit && (
-                            <div className="mt-1 space-y-0.5">
-                              {conflittiRiga.map((segItem, idx) => (
-                                <p
-                                  key={`${partita.id}-${idx}`}
-                                  className="text-[11px] font-normal text-amber-950"
-                                >
-                                  <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
-                                </p>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                        <td className="border border-slate-300 px-2 py-1.5 text-slate-800">
-                          {partita.avversario}
-                        </td>
-                        <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center">
-                          <span
-                            className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${badgeCampoClasse(
-                              partita.casa
-                            )}`}
+                        Chiudi report
+                      </button>
+                    </div>
+                  </div>
+
+                  {righeRiepilogoAudit.length === 0 ? (
+                    <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                      Nessuna concomitanza di squadra nello stesso giorno, sovrapposizione
+                      di palestra nello stesso orario o doppio impegno dello staff nello
+                      stesso giorno rilevata nel calendario.
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      {righeRiepilogoAudit.map((gara) => {
+                        const elencoSegnalazioni =
+                          esitoControllo.dettaglioPerPartita.get(gara.id) ?? [];
+                        return (
+                          <div
+                            key={gara.id}
+                            className="rounded border border-amber-300 bg-amber-50/90 p-2.5 text-xs text-amber-950"
                           >
-                            {partita.casa}
-                          </span>
-                        </td>
-                        <td className="border border-slate-300 px-2 py-1.5 font-medium text-slate-900">
-                          {partita.palestra}
-                        </td>
-                        <td
-                          className={`sticky right-0 z-10 whitespace-nowrap border border-slate-300 px-1.5 py-1 text-center ${sfondoRiga}`}
-                        >
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => apriPopupIndirizzoPalestra(partita)}
-                              className="rounded border border-sky-400 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold text-sky-900 hover:bg-sky-100"
-                            >
-                              Indirizzo
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => apriPopupStaff(partita)}
-                              className="rounded border border-indigo-300 bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100"
-                            >
-                              Staff
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => apriPopupNote(partita)}
-                              className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-200"
-                            >
-                              Note
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => avviaModificaPartita(partita)}
-                              className="rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
-                            >
-                              Modifica
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void gestisciEliminazionePartita(partita.id)}
-                              className="rounded border border-red-300 bg-white px-1.5 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
-                            >
-                              Elimina
-                            </button>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="font-bold">
+                                {gara.numero ? `[N° ${gara.numero}] ` : ''}
+                                {gara.evento ? `[${gara.evento}] ` : ''}
+                                {gara.giorno ? `${gara.giorno} ` : ''}
+                                {gara.data} · {formattaOrario(gara.orario)} —{' '}
+                                {gara.squadra}
+                                {gara.avversario ? ` vs ${gara.avversario}` : ''} (
+                                {gara.palestra})
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => avviaModificaPartita(gara)}
+                                className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
+                              >
+                                Modifica gara
+                              </button>
+                            </div>
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-amber-900">
+                              {elencoSegnalazioni.map((seg, idx) => (
+                                <li key={`${gara.id}-${idx}`}>
+                                  <strong>{seg.titolo}:</strong> {seg.dettaglio}
+                                </li>
+                              ))}
+                            </ul>
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              <section className="mb-5 rounded border border-slate-300 bg-white p-5 shadow-xs">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
+                    {idInModifica ? '+ Modifica Partita' : '+ Nuova Partita'}
+                  </h2>
+                  {idInModifica && (
+                    <button
+                      type="button"
+                      onClick={reimpostaForm}
+                      className="rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      Annulla modifica
+                    </button>
+                  )}
+                </div>
+
+                <form
+                  onSubmit={preparaPopupValidazione}
+                  className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end"
+                >
+                  <div className="md:col-span-1">
+                    <label
+                      htmlFor="inputNumeroPartita"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      N°
+                    </label>
+                    <input
+                      id="inputNumeroPartita"
+                      type="text"
+                      placeholder="101"
+                      value={numeroPartita}
+                      onChange={(evento) => setNumeroPartita(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectEvento"
+                      etichetta="Evento"
+                      placeholder="Cerca evento..."
+                      testoRicerca={eventoSelezionato}
+                      opzioni={opzioniEventiRicerca}
+                      onCambioTesto={(nuovoTesto) => setEventoSelezionato(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) => setEventoSelezionato(opzione.name)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectSquadra"
+                      etichetta="Squadra *"
+                      placeholder="Cerca squadra..."
+                      obbligatorio
+                      testoRicerca={testoRicercaSquadra}
+                      opzioni={listaSquadre}
+                      onCambioTesto={(nuovoTesto) => {
+                        setTestoRicercaSquadra(nuovoTesto);
+                        const corrispondenzaEsatta = listaSquadre.find(
+                          (item) =>
+                            normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
+                        );
+                        setTeamIdSelezionato(corrispondenzaEsatta?.id ?? '');
+                      }}
+                      onSelezionaOpzione={(opzione) => {
+                        setTeamIdSelezionato(opzione.id);
+                        setTestoRicercaSquadra(opzione.name);
+                      }}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectAvversario"
+                      etichetta="Avversario"
+                      placeholder="Cerca avversario..."
+                      testoRicerca={avversarioSelezionato}
+                      opzioni={opzioniAvversariRicerca}
+                      onCambioTesto={(nuovoTesto) => setAvversarioSelezionato(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) =>
+                        setAvversarioSelezionato(opzione.name)
+                      }
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label
+                      htmlFor="inputData"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Data (gg/mm/aaaa) *
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        id="inputData"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        required
+                        placeholder="gg/mm/aaaa"
+                        value={dataPartita}
+                        onChange={(evento) =>
+                          gestisciCambioDataPartita(evento.target.value)
+                        }
+                        className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 pr-8 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Apri calendario per selezionare la data"
+                        onClick={apriSelettoreCalendario}
+                        className="absolute right-1.5 inline-flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </button>
+                      <input
+                        ref={inputCalendarioNascostoRef}
+                        type="date"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        value={dataGgMmAaaaInIso(dataPartita)}
+                        onChange={(evento) =>
+                          gestisciSelezioneDaCalendario(evento.target.value)
+                        }
+                        className="pointer-events-none absolute bottom-0 right-0 h-0 w-0 opacity-0"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-1">
+                    <label
+                      htmlFor="inputGiorno"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Giorno
+                    </label>
+                    <input
+                      id="inputGiorno"
+                      type="text"
+                      readOnly
+                      placeholder="—"
+                      value={giornoPartita}
+                      className="w-full rounded border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-medium capitalize text-slate-700 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-1">
+                    <label
+                      htmlFor="inputOrario"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Ora (hh:mm) *
+                    </label>
+                    <input
+                      id="inputOrario"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={5}
+                      required
+                      placeholder="hh:mm"
+                      value={orarioPartita}
+                      onChange={(evento) =>
+                        gestisciCambioOrarioPartita(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-1">
+                    <label
+                      htmlFor="selectCasaTrasferta"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Campo *
+                    </label>
+                    <select
+                      id="selectCasaTrasferta"
+                      value={casaTrasferta}
+                      onChange={(evento) =>
+                        setCasaTrasferta(normalizzaCampoGara(evento.target.value))
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="N/A">N/A</option>
+                      <option value="Casa">Casa</option>
+                      <option value="Trasferta">Trasferta</option>
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <CampoRicercabile
+                      idInput="selectPalestra"
+                      etichetta="Palestra *"
+                      placeholder="Cerca palestra..."
+                      obbligatorio
+                      testoRicerca={testoRicercaPalestra}
+                      opzioni={opzioniPalestreRicerca}
+                      onCambioTesto={(nuovoTesto) => {
+                        setTestoRicercaPalestra(nuovoTesto);
+                        const corrispondenzaEsatta = listaPalestre.find(
+                          (item) =>
+                            normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
+                        );
+                        setPalestraIdSelezionata(corrispondenzaEsatta?.id ?? '');
+                      }}
+                      onSelezionaOpzione={(opzione) => {
+                        setPalestraIdSelezionata(opzione.id);
+                        setTestoRicercaPalestra(opzione.name);
+                      }}
+                    />
+                  </div>
+
+                  <div className="md:col-span-8">
+                    <div className="rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700">
+                      {palestraCorrente ? (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                          <span>
+                            <strong>Indirizzo:</strong>{' '}
+                            {palestraCorrente.indirizzo || '—'}
+                          </span>
+                          <span>
+                            <strong>Comune:</strong> {palestraCorrente.comune || '—'}
+                          </span>
+                          <span>
+                            <strong>Provincia:</strong>{' '}
+                            {palestraCorrente.provincia || '—'}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-slate-500">
+                          Digita e seleziona una palestra per visualizzare indirizzo, comune
+                          e provincia.
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectAllenatore"
+                      etichetta="Allenatore"
+                      placeholder="Cerca staff..."
+                      testoRicerca={allenatoreValore}
+                      opzioni={opzioniStaffRicerca}
+                      onCambioTesto={(nuovoTesto) => setAllenatoreValore(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) => setAllenatoreValore(opzione.name)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectDirigente"
+                      etichetta="Dirigente"
+                      placeholder="Cerca staff..."
+                      testoRicerca={dirigenteValore}
+                      opzioni={opzioniStaffRicerca}
+                      onCambioTesto={(nuovoTesto) => setDirigenteValore(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) => setDirigenteValore(opzione.name)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectRefertista"
+                      etichetta="Refertista"
+                      placeholder="Cerca staff..."
+                      testoRicerca={refertistaValore}
+                      opzioni={opzioniStaffRicerca}
+                      onCambioTesto={(nuovoTesto) => setRefertistaValore(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) => setRefertistaValore(opzione.name)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectDae"
+                      etichetta="DAE"
+                      placeholder="Cerca staff..."
+                      testoRicerca={daeValore}
+                      opzioni={opzioniStaffRicerca}
+                      onCambioTesto={(nuovoTesto) => setDaeValore(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) => setDaeValore(opzione.name)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectAddettoArbitro"
+                      etichetta="Addetto Arbitro"
+                      placeholder="Cerca staff..."
+                      testoRicerca={addettoArbitroValore}
+                      opzioni={opzioniStaffRicerca}
+                      onCambioTesto={(nuovoTesto) => setAddettoArbitroValore(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) =>
+                        setAddettoArbitroValore(opzione.name)
+                      }
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <CampoRicercabile
+                      idInput="selectArbitro"
+                      etichetta="Arbitro"
+                      placeholder="Cerca staff..."
+                      testoRicerca={arbitroValore}
+                      opzioni={opzioniStaffRicerca}
+                      onCambioTesto={(nuovoTesto) => setArbitroValore(nuovoTesto)}
+                      onSelezionaOpzione={(opzione) => setArbitroValore(opzione.name)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-12">
+                    <label
+                      htmlFor="inputNotePartita"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Note
+                    </label>
+                    <input
+                      id="inputNotePartita"
+                      type="text"
+                      placeholder="Annotazioni gara, ritardi, comunicazioni..."
+                      value={noteValore}
+                      onChange={(evento) => setNoteValore(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-12">
+                    <button
+                      type="submit"
+                      disabled={salvataggioInCorso}
+                      className="w-full rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
+                    >
+                      {salvataggioInCorso
+                        ? 'Salvataggio...'
+                        : idInModifica
+                        ? 'Verifica e Aggiorna'
+                        : 'Verifica e Salva'}
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              <section className="mb-5 flex flex-wrap items-center gap-2.5 rounded border border-slate-300 bg-white px-4 py-3 shadow-xs">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Filtra vista:
+                </span>
+
+                <input
+                  type="text"
+                  aria-label="Filtra per numero partita"
+                  placeholder="N° partita..."
+                  value={filtroNumero}
+                  onChange={(evento) => setFiltroNumero(evento.target.value)}
+                  className="w-28 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+
+                <div className="inline-flex flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1">
+                  <select
+                    aria-label="Tipo filtro periodo"
+                    value={modalitaPeriodo}
+                    onChange={(evento) => {
+                      const nuovaModalita = evento.target
+                        .value as ModalitaFiltroPeriodo;
+                      setModalitaPeriodo(nuovaModalita);
+                      setFiltroMese('');
+                      setFiltroSettimana('');
+                      setFiltroDataGiorno('');
+                    }}
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none"
+                  >
+                    <option value="mese">Per mese</option>
+                    <option value="settimana">Per settimana (lun–dom)</option>
+                    <option value="giorno">Per giorno</option>
+                  </select>
+
+                  {modalitaPeriodo === 'mese' && (
+                    <input
+                      type="month"
+                      aria-label="Filtra per mese"
+                      value={filtroMese}
+                      onChange={(evento) => setFiltroMese(evento.target.value)}
+                      className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  )}
+
+                  {modalitaPeriodo === 'settimana' && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <input
+                        type="week"
+                        aria-label="Filtra per settimana da lunedì a domenica"
+                        value={filtroSettimana}
+                        onChange={(evento) => setFiltroSettimana(evento.target.value)}
+                        className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                      />
+                      {intervalloSettimanaCorrente && (
+                        <span className="whitespace-nowrap text-[11px] font-medium text-slate-600">
+                          ({intervalloSettimanaCorrente.etichetta})
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          apriStampaSettimanale(
+                            partiteFiltrate,
+                            intervalloSettimanaCorrente?.etichetta ?? filtroSettimana
+                          )
+                        }
+                        className="rounded border border-indigo-700 bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                      >
+                        Stampa
+                      </button>
+                    </div>
+                  )}
+
+                  {modalitaPeriodo === 'giorno' && (
+                    <input
+                      type="date"
+                      aria-label="Filtra per data specifica"
+                      value={filtroDataGiorno}
+                      onChange={(evento) => setFiltroDataGiorno(evento.target.value)}
+                      className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  )}
+                </div>
+
+                <select
+                  aria-label="Filtra per giorno della settimana"
+                  value={filtroGiorno}
+                  onChange={(evento) => setFiltroGiorno(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  <option value="tutti">Tutti i giorni</option>
+                  <option value="lunedi">lunedi</option>
+                  <option value="martedi">martedi</option>
+                  <option value="mercoledi">mercoledi</option>
+                  <option value="giovedi">giovedi</option>
+                  <option value="venerdi">venerdi</option>
+                  <option value="sabato">sabato</option>
+                  <option value="domenica">domenica</option>
+                </select>
+
+                <select
+                  aria-label="Filtra per evento"
+                  value={filtroEvento}
+                  onChange={(evento) => setFiltroEvento(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  <option value="tutti">Tutti gli eventi</option>
+                  {opzioniEventiFiltro.map((eventoItem) => (
+                    <option key={eventoItem} value={eventoItem}>
+                      {eventoItem}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filtra per avversario"
+                  value={filtroAvversario}
+                  onChange={(evento) => setFiltroAvversario(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  <option value="tutti">Tutti gli avversari</option>
+                  {opzioniAvversariFiltro.map((avversarioItem) => (
+                    <option key={avversarioItem} value={avversarioItem}>
+                      {avversarioItem}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filtra per palestra"
+                  value={filtroPalestra}
+                  onChange={(evento) => setFiltroPalestra(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  <option value="tutte">Tutte le palestre</option>
+                  {opzioniPalestreFiltro.map((palestraItem) => (
+                    <option key={palestraItem} value={palestraItem}>
+                      {palestraItem}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filtra per squadra"
+                  value={filtroSquadra}
+                  onChange={(evento) => setFiltroSquadra(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  <option value="tutte">Tutte le squadre</option>
+                  {listaSquadre.map((squadraItem) => (
+                    <option key={squadraItem.id} value={squadraItem.id}>
+                      {squadraItem.name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filtra per campo"
+                  value={filtroCampo}
+                  onChange={(evento) => setFiltroCampo(evento.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  <option value="tutti">Tutti i campi (Casa/Trasferta/N/A)</option>
+                  <option value="N/A">N/A</option>
+                  <option value="Casa">Casa</option>
+                  <option value="Trasferta">Trasferta</option>
+                </select>
+
+                {haFiltriAttivi && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFiltroNumero('');
+                      setFiltroMese('');
+                      setFiltroSettimana('');
+                      setFiltroDataGiorno('');
+                      setFiltroGiorno('tutti');
+                      setFiltroEvento('tutti');
+                      setFiltroAvversario('tutti');
+                      setFiltroPalestra('tutte');
+                      setFiltroSquadra('tutte');
+                      setFiltroCampo('tutti');
+                      setMostraSoloConflitti(false);
+                    }}
+                    className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Azzera filtri
+                  </button>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </section>
+
+              <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
+                <div className="flex items-center justify-between border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
+                  <span>
+                    Foglio 1 · Partite ({partiteFiltrate.length} righe
+                    {mostraPartiteDisputate
+                      ? ' · intero calendario'
+                      : ' · solo a venire'}
+                    )
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse border border-slate-300 text-left text-xs">
+                    <thead>
+                      <tr className="bg-slate-100 text-[11px] font-semibold text-slate-700">
+                        <th className="w-8 border border-slate-300 bg-slate-200/70 px-1 py-1 text-center font-mono">
+                          #
+                        </th>
+                        <th className="border border-slate-300 px-2 py-1 text-center">
+                          N°
+                        </th>
+                        <th className="border border-slate-300 px-2 py-1">Evento</th>
+                        <th className="border border-slate-300 px-2 py-1 text-center">
+                          Data
+                        </th>
+                        <th className="border border-slate-300 px-2 py-1">Giorno</th>
+                        <th className="border border-slate-300 px-2 py-1 text-center">
+                          Ora
+                        </th>
+                        <th className="border border-slate-300 px-2 py-1">Squadra</th>
+                        <th className="border border-slate-300 px-2 py-1">Avversario</th>
+                        <th className="border border-slate-300 px-2 py-1 text-center">
+                          Campo
+                        </th>
+                        <th className="border border-slate-300 px-2 py-1">Palestra</th>
+                        <th className="sticky right-0 z-10 border border-slate-300 bg-slate-100 px-2 py-1 text-center">
+                          Azioni
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {caricamento ? (
+                        <tr>
+                          <td
+                            colSpan={11}
+                            className="border border-slate-300 px-4 py-8 text-center text-slate-500"
+                          >
+                            Caricamento partite in corso...
+                          </td>
+                        </tr>
+                      ) : partiteFiltrate.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={11}
+                            className="border border-slate-300 px-4 py-8 text-center text-slate-500"
+                          >
+                            Nessuna partita trovata per i filtri selezionati.
+                          </td>
+                        </tr>
+                      ) : (
+                        partiteFiltrate.map((partita, indiceRiga) => {
+                          const conflittiRiga =
+                            esitoControllo?.dettaglioPerPartita.get(partita.id) ?? [];
+                          const haEvidenzaAudit = conflittiRiga.length > 0;
+                          const sfondoRiga = haEvidenzaAudit
+                            ? 'bg-amber-100'
+                            : indiceRiga % 2 === 1
+                            ? 'bg-slate-50'
+                            : 'bg-white';
+
+                          return (
+                            <tr
+                              key={partita.id}
+                              className={`align-middle ${sfondoRiga} hover:bg-sky-50/60`}
+                            >
+                              <td className="border border-slate-300 bg-slate-100/80 px-1 py-1.5 text-center font-mono text-[11px] font-semibold text-slate-500">
+                                {indiceRiga + 1}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono font-bold text-slate-900">
+                                {partita.numero || ''}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-slate-800">
+                                {partita.evento || ''}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono text-slate-900">
+                                {normalizzaDataGgMmAaaa(partita.data)}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 capitalize text-slate-800">
+                                {partita.giorno}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono tabular-nums text-slate-900">
+                                {formattaOrario(partita.orario)}
+                              </td>
+                              <td className="border border-slate-300 px-2 py-1.5 font-semibold text-slate-900">
+                                <div>{partita.squadra}</div>
+                                {haEvidenzaAudit && (
+                                  <div className="mt-1 space-y-0.5">
+                                    {conflittiRiga.map((segItem, idx) => (
+                                      <p
+                                        key={`${partita.id}-${idx}`}
+                                        className="text-[11px] font-normal text-amber-950"
+                                      >
+                                        <strong>{segItem.titolo}:</strong>{' '}
+                                        {segItem.dettaglio}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="border border-slate-300 px-2 py-1.5 text-slate-800">
+                                {partita.avversario}
+                              </td>
+                              <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center">
+                                <span
+                                  className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${badgeCampoClasse(
+                                    partita.casa
+                                  )}`}
+                                >
+                                  {partita.casa}
+                                </span>
+                              </td>
+                              <td className="border border-slate-300 px-2 py-1.5 font-medium text-slate-900">
+                                {partita.palestra}
+                              </td>
+                              <td
+                                className={`sticky right-0 z-10 whitespace-nowrap border border-slate-300 px-1.5 py-1 text-center ${sfondoRiga}`}
+                              >
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => apriPopupIndirizzoPalestra(partita)}
+                                    className="rounded border border-sky-400 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold text-sky-900 hover:bg-sky-100"
+                                  >
+                                    Indirizzo
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => apriPopupStaff(partita)}
+                                    className="rounded border border-indigo-300 bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100"
+                                  >
+                                    Staff
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => apriPopupNote(partita)}
+                                    className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-200"
+                                  >
+                                    Note
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => avviaModificaPartita(partita)}
+                                    className="rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
+                                  >
+                                    Modifica
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void gestisciEliminazionePartita(partita.id)
+                                    }
+                                    className="rounded border border-red-300 bg-white px-1.5 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                                  >
+                                    Elimina
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          ) : (
+            <section className="rounded border border-slate-300 bg-white p-6 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Allenamenti</h2>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Spazio dedicato alla gestione degli allenamenti di Bollate Volley
+                    Academy.
+                  </p>
+                </div>
+                <span className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-900">
+                  Scheda Allenamenti attiva
+                </span>
+              </div>
+              <div className="mt-4 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-xs text-slate-500">
+                Sezione Allenamenti pronta: indica qui campi, tabelle o funzionalità che
+                vuoi aggiungere.
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
       {/* Modale Aggiunte */}
