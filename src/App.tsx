@@ -1169,6 +1169,9 @@ export default function App() {
       }
     }
   );
+  const [dataMovimentoForm, setDataMovimentoForm] = useState<string>(() =>
+    ottieniDataOggiGgMmAaaa()
+  );
   const [tipoMovimentoForm, setTipoMovimentoForm] =
     useState<TipoMovimentoMagazzino>('carico');
   const [articoloForm, setArticoloForm] =
@@ -1183,6 +1186,8 @@ export default function App() {
     useState<string>('tutti');
   const [filtroTagliaMagazzino, setFiltroTagliaMagazzino] = useState<string>('tutte');
   const [filtroTipoMovimento, setFiltroTipoMovimento] = useState<string>('tutti');
+
+  const inputCalendarioMagazzinoRef = useRef<HTMLInputElement | null>(null);
 
   const [assegnazioniPalestre, setAssegnazioniPalestre] = useState<
     AssegnazioneSpazioPalestra[]
@@ -1353,7 +1358,6 @@ export default function App() {
     }
   }, [movimentiMagazzino]);
 
-  // Calcolo giacenze per articolo e taglia (S - XXL + Unica; Borse e Zaini senza taglia)
   const matriceGiacenze = useMemo(() => {
     const mappa = new Map<string, number>();
     ARTICOLI_MAGAZZINO.forEach((art) => {
@@ -1413,12 +1417,32 @@ export default function App() {
     filtroTipoMovimento,
   ]);
 
+  function apriSelettoreCalendarioMagazzino() {
+    const elementoInput = inputCalendarioMagazzinoRef.current;
+    if (!elementoInput) return;
+    const inputConPicker = elementoInput as HTMLInputElement & {
+      showPicker?: () => void;
+    };
+    if (typeof inputConPicker.showPicker === 'function') {
+      inputConPicker.showPicker();
+    } else {
+      elementoInput.focus();
+      elementoInput.click();
+    }
+  }
+
   function gestisciRegistraMovimentoMagazzino(
     eventoForm: React.FormEvent<HTMLFormElement>
   ) {
     eventoForm.preventDefault();
     setErroreMagazzino('');
     setAvvisoSuccesso('');
+
+    const dataPulita = normalizzaDataGgMmAaaa(dataMovimentoForm);
+    if (!dataGgMmAaaaValida(dataPulita)) {
+      setErroreMagazzino('Inserisci una data valida nel formato gg/mm/aaaa.');
+      return;
+    }
 
     const qtaNumerica = Number(quantitaForm);
     if (!Number.isInteger(qtaNumerica) || qtaNumerica <= 0) {
@@ -1448,7 +1472,7 @@ export default function App() {
 
     const nuovoMovimento: MovimentoMagazzino = {
       id: `mov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      dataMovimento: ottieniDataOggiGgMmAaaa(),
+      dataMovimento: dataPulita,
       tipo: tipoMovimentoForm,
       articolo: articoloForm,
       taglia: tagliaEffettiva,
@@ -1469,8 +1493,8 @@ export default function App() {
 
     setAvvisoSuccesso(
       tipoMovimentoForm === 'carico'
-        ? `Caricati ${qtaNumerica} pz di ${etichettaArticolo}.`
-        : `Distribuiti ${qtaNumerica} pz di ${etichettaArticolo} a ${tesseratoPulito}.`
+        ? `Caricati ${qtaNumerica} pz di ${etichettaArticolo} in data ${dataPulita}.`
+        : `Distribuiti ${qtaNumerica} pz di ${etichettaArticolo} a ${tesseratoPulito} in data ${dataPulita}.`
     );
   }
 
@@ -4616,7 +4640,66 @@ export default function App() {
                   onSubmit={gestisciRegistraMovimentoMagazzino}
                   className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end"
                 >
-                  <div className="md:col-span-3">
+                  <div className="md:col-span-2">
+                    <label
+                      htmlFor="inputDataMovimentoMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Data *
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        id="inputDataMovimentoMagazzino"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        required
+                        placeholder="gg/mm/aaaa"
+                        value={dataMovimentoForm}
+                        onChange={(evento) =>
+                          setDataMovimentoForm(formattaMascheraData(evento.target.value))
+                        }
+                        className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 pr-8 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Apri calendario per selezionare la data del movimento"
+                        onClick={apriSelettoreCalendarioMagazzino}
+                        className="absolute right-1.5 inline-flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </button>
+                      <input
+                        ref={inputCalendarioMagazzinoRef}
+                        type="date"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        value={dataGgMmAaaaInIso(dataMovimentoForm)}
+                        onChange={(evento) => {
+                          if (evento.target.value) {
+                            setDataMovimentoForm(
+                              normalizzaDataGgMmAaaa(evento.target.value)
+                            );
+                          }
+                        }}
+                        className="pointer-events-none absolute bottom-0 right-0 h-0 w-0 opacity-0"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2">
                     <label
                       htmlFor="selectArticoloMagazzino"
                       className="mb-1 block text-xs font-semibold text-slate-700"
@@ -4707,7 +4790,7 @@ export default function App() {
                     />
                   </div>
 
-                  <div className="md:col-span-3">
+                  <div className="md:col-span-2">
                     <label
                       htmlFor="selectSquadraMagazzino"
                       className="mb-1 block text-xs font-semibold text-slate-700"
@@ -4763,7 +4846,7 @@ export default function App() {
                 </form>
               </section>
 
-              {/* Matrice Giacenze per Articolo e Taglia (S - XXL, Unica; Borse e Zaini senza taglia) */}
+              {/* Matrice Giacenze per Articolo e Taglia */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
                   <span>
@@ -4859,7 +4942,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Storico Movimenti (Carichi e Distribuzioni) */}
+              {/* Storico Movimenti */}
               <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-2 text-xs">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
@@ -5899,7 +5982,7 @@ export default function App() {
                 >
                   {popupPalestra.nomePalestra}
                 </h3>
-                <p className="text-xs text-slate-500">Dettaglio indirizzo palestra</p>
+                <p className="text-xs text-slate-500">Dettaglio impianto sportivo</p>
               </div>
               <button
                 type="button"
@@ -5911,40 +5994,48 @@ export default function App() {
             </div>
 
             {popupPalestra.dettaglio ? (
-              <div className="space-y-2 text-xs text-slate-800">
-                <div>
-                  <span className="font-semibold text-slate-600">Indirizzo: </span>
-                  <span>{popupPalestra.dettaglio.indirizzo || '—'}</span>
+              <dl className="space-y-2 text-xs text-slate-800">
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                  <dt className="font-semibold text-slate-500">Indirizzo</dt>
+                  <dd className="mt-0.5 font-medium text-slate-900">
+                    {popupPalestra.dettaglio.indirizzo || 'Non indicato'}
+                  </dd>
                 </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Comune: </span>
-                  <span>{popupPalestra.dettaglio.comune || '—'}</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                    <dt className="font-semibold text-slate-500">Comune</dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {popupPalestra.dettaglio.comune || 'Non indicato'}
+                    </dd>
+                  </div>
+                  <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                    <dt className="font-semibold text-slate-500">Provincia</dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {popupPalestra.dettaglio.provincia || 'Non indicata'}
+                    </dd>
+                  </div>
                 </div>
-                <div>
-                  <span className="font-semibold text-slate-600">Provincia: </span>
-                  <span>{popupPalestra.dettaglio.provincia || '—'}</span>
-                </div>
-              </div>
+              </dl>
             ) : (
-              <p className="text-xs text-slate-600">
-                Nessun dettaglio di indirizzo trovato per questa palestra.
+              <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+                Nessun dettaglio aggiuntivo registrato in anagrafica per questa palestra.
               </p>
             )}
 
-            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+            <div className="mt-4 flex justify-end border-t border-slate-200 pt-3">
               <button
                 type="button"
                 onClick={() => setPopupPalestra(null)}
-                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
               >
-                OK
+                Chiudi
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Popup Staff */}
+      {/* Popup Staff gara */}
       {popupStaff && (
         <div
           role="dialog"
@@ -5959,7 +6050,7 @@ export default function App() {
                   id="titoloPopupStaff"
                   className="text-base font-bold text-slate-900"
                 >
-                  Staff partita
+                  Staff &amp; Ufficiali di Gara
                 </h3>
                 <p className="text-xs text-slate-500">{popupStaff.intestazioneGara}</p>
               </div>
@@ -5972,59 +6063,59 @@ export default function App() {
               </button>
             </div>
 
-            <div className="space-y-2 text-xs text-slate-800">
-              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
-                <span className="font-semibold text-slate-600">Allenatore:</span>
-                <span className="text-right font-medium text-slate-900">
+            <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                <dt className="font-semibold text-slate-500">Allenatore</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.allenatore || '—'}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
-                <span className="font-semibold text-slate-600">Dirigente:</span>
-                <span className="text-right font-medium text-slate-900">
+              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                <dt className="font-semibold text-slate-500">Dirigente</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.dirigente || '—'}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
-                <span className="font-semibold text-slate-600">Refertista:</span>
-                <span className="text-right font-medium text-slate-900">
+              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                <dt className="font-semibold text-slate-500">Refertista</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.refertista || '—'}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
-                <span className="font-semibold text-slate-600">DAE:</span>
-                <span className="text-right font-medium text-slate-900">
+              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                <dt className="font-semibold text-slate-500">DAE</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.dae || '—'}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
-                <span className="font-semibold text-slate-600">Addetto Arbitro:</span>
-                <span className="text-right font-medium text-slate-900">
+              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                <dt className="font-semibold text-slate-500">Addetto Arbitro</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.addettoArbitro || '—'}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <span className="font-semibold text-slate-600">Arbitro:</span>
-                <span className="text-right font-medium text-slate-900">
+              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                <dt className="font-semibold text-slate-500">Arbitro</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.arbitro || '—'}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+            <div className="mt-4 flex justify-end border-t border-slate-200 pt-3">
               <button
                 type="button"
                 onClick={() => setPopupStaff(null)}
-                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
               >
-                OK
+                Chiudi
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Popup Note */}
+      {/* Popup Note gara */}
       {popupNote && (
         <div
           role="dialog"
@@ -6039,7 +6130,7 @@ export default function App() {
                   id="titoloPopupNote"
                   className="text-base font-bold text-slate-900"
                 >
-                  Note partita
+                  Note Partita
                 </h3>
                 <p className="text-xs text-slate-500">{popupNote.intestazioneGara}</p>
               </div>
@@ -6052,17 +6143,21 @@ export default function App() {
               </button>
             </div>
 
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs whitespace-pre-wrap text-slate-800">
-              {popupNote.note || 'Nessuna nota inserita per questa partita.'}
+            <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-800">
+              {popupNote.note ? (
+                <p className="whitespace-pre-wrap">{popupNote.note}</p>
+              ) : (
+                <p className="text-slate-500">Nessuna nota inserita per questa gara.</p>
+              )}
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-slate-200 pt-3">
+            <div className="mt-4 flex justify-end border-t border-slate-200 pt-3">
               <button
                 type="button"
                 onClick={() => setPopupNote(null)}
-                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
               >
-                OK
+                Chiudi
               </button>
             </div>
           </div>
@@ -6077,175 +6172,183 @@ export default function App() {
           aria-labelledby="titoloPopupValidazione"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
               <div>
                 <h3
                   id="titoloPopupValidazione"
                   className="text-base font-bold text-slate-900"
                 >
-                  Verifica Partita Prima del Salvataggio
+                  Riepilogo e Controllo Conflitti Prima del Salvataggio
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Controlla i dati della gara, le partite del giorno e le eventuali
-                  segnalazioni
+                  Verifica i dati della gara e le eventuali sovrapposizioni nella
+                  giornata
                 </p>
               </div>
               <button
                 type="button"
-                disabled={salvataggioInCorso}
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 Chiudi
               </button>
             </div>
 
-            <div className="space-y-4 text-xs">
-              {bozzaValidazione.segnalazioni.length > 0 ? (
-                <div className="rounded border border-amber-400 bg-amber-50 p-3 text-amber-950">
-                  <div className="font-bold">
-                    Attenzione: rilevate {bozzaValidazione.segnalazioni.length}{' '}
-                    segnalazioni
-                  </div>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-amber-900">
-                    {bozzaValidazione.segnalazioni.map((segItem, idx) => (
-                      <li key={idx}>
-                        <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <div className="rounded border border-emerald-300 bg-emerald-50 p-3 font-medium text-emerald-900">
-                  Nessun conflitto o sovrapposizione rilevato per questa gara.
-                </div>
-              )}
+            {bozzaValidazione.segnalazioni.length > 0 ? (
+              <div className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
+                <p className="font-bold">
+                  Attenzione: rilevate {bozzaValidazione.segnalazioni.length}{' '}
+                  segnalazioni
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  {bozzaValidazione.segnalazioni.map((segItem, idx) => (
+                    <li key={idx}>
+                      <strong>{segItem.titolo}:</strong> {segItem.dettaglio}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                Nessuna sovrapposizione di squadra, palestra, staff o allenamento
+                rilevata per questa gara.
+              </div>
+            )}
 
-              <div className="rounded border border-slate-200 bg-slate-50 p-3">
-                <div className="mb-1.5 font-bold text-slate-800">
-                  Riepilogo gara da salvare
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div>
+                  <span className="font-semibold text-slate-500">N° Partita:</span>{' '}
+                  <strong className="text-slate-900">
+                    {bozzaValidazione.payload.numero || '—'}
+                  </strong>
                 </div>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  <div>
-                    <span className="font-semibold text-slate-600">N°: </span>
-                    <span>{bozzaValidazione.payload.numero || '—'}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Evento: </span>
-                    <span>{bozzaValidazione.payload.evento || '—'}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Data: </span>
-                    <span>
-                      {bozzaValidazione.payload.data}
-                      {bozzaValidazione.payload.giorno
-                        ? ` (${bozzaValidazione.payload.giorno})`
-                        : ''}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Ora: </span>
-                    <span>{bozzaValidazione.payload.orario}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Squadra: </span>
-                    <span className="font-semibold">
-                      {bozzaValidazione.payload.squadra}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Avversario: </span>
-                    <span>{bozzaValidazione.payload.avversario || '—'}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Campo: </span>
-                    <span>{bozzaValidazione.payload.casa}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-600">Palestra: </span>
-                    <span className="font-semibold">
-                      {bozzaValidazione.payload.palestra}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="font-semibold text-slate-600">Indirizzo: </span>
-                    <span>
-                      {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) ||
-                        '—'}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="font-semibold text-slate-600">Staff: </span>
-                    <span>
-                      {[
-                        bozzaValidazione.payload.allenatore
-                          ? `All. ${bozzaValidazione.payload.allenatore}`
-                          : '',
-                        bozzaValidazione.payload.dirigente
-                          ? `Dir. ${bozzaValidazione.payload.dirigente}`
-                          : '',
-                        bozzaValidazione.payload.refertista
-                          ? `Ref. ${bozzaValidazione.payload.refertista}`
-                          : '',
-                        bozzaValidazione.payload.dae
-                          ? `DAE ${bozzaValidazione.payload.dae}`
-                          : '',
-                        bozzaValidazione.payload.addettoArbitro
-                          ? `Add. Arb. ${bozzaValidazione.payload.addettoArbitro}`
-                          : '',
-                        bozzaValidazione.payload.arbitro
-                          ? `Arb. ${bozzaValidazione.payload.arbitro}`
-                          : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ') || '—'}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="font-semibold text-slate-600">Note: </span>
-                    <span>{bozzaValidazione.payload.note || '—'}</span>
-                  </div>
+                <div>
+                  <span className="font-semibold text-slate-500">Evento:</span>{' '}
+                  <strong className="text-slate-900">
+                    {bozzaValidazione.payload.evento || '—'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-500">Campo:</span>{' '}
+                  <strong className="text-slate-900">
+                    {bozzaValidazione.payload.casa}
+                  </strong>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-500">Squadra:</span>{' '}
+                  <strong className="text-slate-900">
+                    {bozzaValidazione.payload.squadra}
+                  </strong>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-500">Avversario:</span>{' '}
+                  <strong className="text-slate-900">
+                    {bozzaValidazione.payload.avversario || '—'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-500">Data / Ora:</span>{' '}
+                  <strong className="text-slate-900">
+                    {bozzaValidazione.payload.data} · {bozzaValidazione.payload.orario}
+                  </strong>
                 </div>
               </div>
 
-              <div>
-                <div className="mb-1.5 font-bold text-slate-800">
-                  Altre partite già programmate il {bozzaValidazione.payload.data} (
-                  {bozzaValidazione.partiteDelGiorno.length})
-                </div>
-                {bozzaValidazione.partiteDelGiorno.length === 0 ? (
-                  <p className="rounded border border-slate-200 bg-white p-2.5 text-slate-500">
-                    Nessun’altra partita registrata per questa data.
-                  </p>
-                ) : (
-                  <ul className="max-h-40 space-y-1.5 overflow-y-auto rounded border border-slate-200 bg-white p-2.5">
-                    {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
-                      <li
-                        key={garaGiorno.id}
-                        className="border-b border-slate-100 pb-1 last:border-b-0 last:pb-0"
-                      >
-                        <span className="font-mono font-semibold">
-                          {formattaOrario(garaGiorno.orario)}
-                        </span>{' '}
-                        — <strong>{garaGiorno.squadra}</strong>
-                        {garaGiorno.avversario ? ` vs ${garaGiorno.avversario}` : ''} presso{' '}
-                        <strong>{garaGiorno.palestra}</strong>
-                      </li>
-                    ))}
-                  </ul>
+              <div className="mt-2 border-t border-slate-200 pt-2">
+                <span className="font-semibold text-slate-500">Palestra:</span>{' '}
+                <strong className="text-slate-900">
+                  {bozzaValidazione.payload.palestra}
+                </strong>
+                {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) && (
+                  <span className="ml-1 text-slate-600">
+                    (
+                    {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata)}
+                    )
+                  </span>
                 )}
               </div>
+
+              <div className="mt-2 grid grid-cols-1 gap-1 border-t border-slate-200 pt-2 text-[11px] text-slate-700 sm:grid-cols-2">
+                <div>
+                  <strong>Allenatore:</strong> {bozzaValidazione.payload.allenatore || '—'}
+                </div>
+                <div>
+                  <strong>Dirigente:</strong> {bozzaValidazione.payload.dirigente || '—'}
+                </div>
+                <div>
+                  <strong>Refertista:</strong> {bozzaValidazione.payload.refertista || '—'}
+                </div>
+                <div>
+                  <strong>DAE:</strong> {bozzaValidazione.payload.dae || '—'}
+                </div>
+                <div>
+                  <strong>Addetto Arbitro:</strong>{' '}
+                  {bozzaValidazione.payload.addettoArbitro || '—'}
+                </div>
+                <div>
+                  <strong>Arbitro:</strong> {bozzaValidazione.payload.arbitro || '—'}
+                </div>
+              </div>
+
+              {bozzaValidazione.payload.note && (
+                <div className="mt-2 border-t border-slate-200 pt-2 text-[11px] text-slate-700">
+                  <strong>Note:</strong> {bozzaValidazione.payload.note}
+                </div>
+              )}
             </div>
 
-            <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-3">
+            <div className="mt-4">
+              <h4 className="mb-1.5 text-xs font-bold text-slate-700">
+                Altre partite già programmate il {bozzaValidazione.payload.data} (
+                {bozzaValidazione.partiteDelGiorno.length})
+              </h4>
+              {bozzaValidazione.partiteDelGiorno.length === 0 ? (
+                <p className="rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+                  Nessun’altra partita presente in questa data.
+                </p>
+              ) : (
+                <div className="max-h-40 overflow-y-auto rounded border border-slate-300">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="bg-slate-100 font-semibold text-slate-700">
+                      <tr>
+                        <th className="border border-slate-300 px-2 py-1">Ora</th>
+                        <th className="border border-slate-300 px-2 py-1">Squadra</th>
+                        <th className="border border-slate-300 px-2 py-1">Avversario</th>
+                        <th className="border border-slate-300 px-2 py-1">Palestra</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white">
+                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
+                        <tr key={garaGiorno.id}>
+                          <td className="whitespace-nowrap border border-slate-300 px-2 py-1 font-mono">
+                            {formattaOrario(garaGiorno.orario)}
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1 font-semibold">
+                            {garaGiorno.squadra}
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1">
+                            {garaGiorno.avversario || '—'}
+                          </td>
+                          <td className="border border-slate-300 px-2 py-1">
+                            {garaGiorno.palestra}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 flex justify-end gap-2 border-t border-slate-200 pt-3">
               <button
                 type="button"
-                disabled={salvataggioInCorso}
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
               >
-                Annulla
+                Torna alla modifica
               </button>
               <button
                 type="button"
@@ -6253,7 +6356,11 @@ export default function App() {
                 onClick={() => void confermaESalvaPartita()}
                 className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
-                {salvataggioInCorso ? 'Salvataggio...' : 'Conferma e Salva'}
+                {salvataggioInCorso
+                  ? 'Salvataggio...'
+                  : bozzaValidazione.segnalazioni.length > 0
+                  ? 'Salva comunque'
+                  : 'Conferma e Salva'}
               </button>
             </div>
           </div>
