@@ -190,6 +190,8 @@ const PALETTE_COLORI_SQUADRE: { nomeColore: string; hex: string; bordo: string }
   { nomeColore: 'Pistacchio', hex: '#bbf7d0', bordo: '#15803d' },
   { nomeColore: 'Orchidea', hex: '#e9d5ff', bordo: '#6d28d9' },
   { nomeColore: 'Sabbia', hex: '#fde68a', bordo: '#b45309' },
+  { nomeColore: 'Corallo chiaro', hex: '#fca5a5', bordo: '#991b1b' },
+  { nomeColore: 'Menta chiara', hex: '#6ee7b7', bordo: '#047857' },
 ];
 
 const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
@@ -200,7 +202,7 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
   { tipo: 'palestra', etichetta: 'Nuova Palestra' },
 ];
 
-const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsNuovaPalette2026';
+const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsUnici2026V2';
 const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
 
 function normalizzaColorePalette(hexValore: string): string | null {
@@ -926,7 +928,7 @@ export default function App() {
     AssegnazioneSpazioPalestra[]
   >([]);
   const [caricamentoAllenamenti, setCaricamentoAllenamenti] = useState<boolean>(false);
-  const [coloriTeams, setColoriTeams] = useState<Record<string, string>>(() => {
+  const [coloriTeamsRaw, setColoriTeamsRaw] = useState<Record<string, string>>(() => {
     try {
       const salvati = window.localStorage.getItem(CHIAVE_STORAGE_COLORI);
       return salvati ? (JSON.parse(salvati) as Record<string, string>) : {};
@@ -944,6 +946,11 @@ export default function App() {
       return [];
     }
   });
+
+  const coloriTeams = useMemo(
+    () => costruisciMappaColoriUnivoci(listaSquadre, coloriTeamsRaw),
+    [listaSquadre, coloriTeamsRaw]
+  );
 
   const [popupSpaziPalestreAperto, setPopupSpaziPalestreAperto] =
     useState<boolean>(false);
@@ -1077,8 +1084,7 @@ export default function App() {
 
   function ottieniColoreTeam(teamId: string, indiceFallback = 0): string {
     if (teamId && coloriTeams[teamId]) {
-      const valido = normalizzaColorePalette(coloriTeams[teamId]);
-      if (valido) return valido;
+      return coloriTeams[teamId];
     }
     return PALETTE_COLORI_SQUADRE[indiceFallback % PALETTE_COLORI_SQUADRE.length].hex;
   }
@@ -1087,55 +1093,52 @@ export default function App() {
     setColoreScelto(nuovoColoreHex);
     if (!teamId) return;
 
-    setColoriTeams((precedenti) => {
-      const aggiornati: Record<string, string> = { ...precedenti };
-      const colorePrecedenteDellaSquadra = aggiornati[teamId];
+    const aggiornati: Record<string, string> = { ...coloriTeamsRaw };
+    const colorePrecedenteDellaSquadra = coloriTeams[teamId];
 
-      const altraSquadraId = Object.keys(aggiornati).find(
-        (altroId) =>
-          altroId !== teamId &&
-          aggiornati[altroId]?.toLowerCase() === nuovoColoreHex.toLowerCase()
-      );
+    const altraSquadraId = Object.keys(coloriTeams).find(
+      (altroId) =>
+        altroId !== teamId &&
+        coloriTeams[altroId]?.toLowerCase() === nuovoColoreHex.toLowerCase()
+    );
 
-      aggiornati[teamId] = nuovoColoreHex;
+    aggiornati[teamId] = nuovoColoreHex;
 
-      if (altraSquadraId) {
-        if (
-          colorePrecedenteDellaSquadra &&
-          colorePrecedenteDellaSquadra.toLowerCase() !== nuovoColoreHex.toLowerCase()
-        ) {
-          aggiornati[altraSquadraId] = colorePrecedenteDellaSquadra;
-        } else {
-          const usati = new Set(
-            Object.entries(aggiornati)
-              .filter(([id]) => id !== altraSquadraId)
-              .map(([, hex]) => hex.toLowerCase())
-          );
-          const libero = PALETTE_COLORI_SQUADRE.find(
-            (c) => !usati.has(c.hex.toLowerCase())
-          );
-          if (libero) {
-            aggiornati[altraSquadraId] = libero.hex;
-          }
+    if (altraSquadraId) {
+      if (
+        colorePrecedenteDellaSquadra &&
+        colorePrecedenteDellaSquadra.toLowerCase() !== nuovoColoreHex.toLowerCase()
+      ) {
+        aggiornati[altraSquadraId] = colorePrecedenteDellaSquadra;
+      } else {
+        const usati = new Set(
+          Object.entries(aggiornati)
+            .filter(([id]) => id !== altraSquadraId)
+            .map(([, hex]) => hex.toLowerCase())
+        );
+        const libero = PALETTE_COLORI_SQUADRE.find(
+          (c) => !usati.has(c.hex.toLowerCase())
+        );
+        if (libero) {
+          aggiornati[altraSquadraId] = libero.hex;
         }
       }
+    }
 
-      const univoci = costruisciMappaColoriUnivoci(listaSquadre, aggiornati);
+    const univoci = costruisciMappaColoriUnivoci(listaSquadre, aggiornati);
+    setColoriTeamsRaw(univoci);
 
-      setAssociazioniAllenamenti((prevAssoc) =>
-        prevAssoc.map((item) => ({
-          ...item,
-          coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
-        }))
-      );
-
-      return univoci;
-    });
+    setAssociazioniAllenamenti((prevAssoc) =>
+      prevAssoc.map((item) => ({
+        ...item,
+        coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
+      }))
+    );
   }
 
   function riassegnaTuttiColoriUnivoci() {
     const puliti = costruisciMappaColoriUnivoci(listaSquadre, {});
-    setColoriTeams(puliti);
+    setColoriTeamsRaw(puliti);
     setAssociazioniAllenamenti((prevAssoc) =>
       prevAssoc.map((item) => ({
         ...item,
@@ -1257,16 +1260,14 @@ export default function App() {
 
     setListaSquadre(squadreCaricate);
 
-    setColoriTeams((precedenti) => {
-      const univoci = costruisciMappaColoriUnivoci(squadreCaricate, precedenti);
-      setAssociazioniAllenamenti((prevAssoc) =>
-        prevAssoc.map((item) => ({
-          ...item,
-          coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
-        }))
-      );
-      return univoci;
-    });
+    const univoci = costruisciMappaColoriUnivoci(squadreCaricate, coloriTeamsRaw);
+    setColoriTeamsRaw(univoci);
+    setAssociazioniAllenamenti((prevAssoc) =>
+      prevAssoc.map((item) => ({
+        ...item,
+        coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
+      }))
+    );
   }
 
   async function caricaPalestre() {
@@ -1700,11 +1701,10 @@ export default function App() {
             item.teamId === squadraScelta.id
           )
       );
-      const aggiornateConColore = senzaDuplicato.map((item) =>
-        item.teamId === squadraScelta.id
-          ? { ...item, coloreTeam: coloreEffettivo }
-          : item
-      );
+      const aggiornateConColore = senzaDuplicato.map((item) => ({
+        ...item,
+        coloreTeam: coloriTeams[item.teamId] ?? item.coloreTeam,
+      }));
       return [...aggiornateConColore, nuovaAssociazione];
     });
 
