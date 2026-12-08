@@ -11,6 +11,30 @@ type TipoAggiuntaEntita =
   | 'staff'
   | 'palestra';
 
+type ArticoloMagazzino =
+  | 'Felpe'
+  | 'Borse'
+  | 'Magliette da gara'
+  | 'Magliette pregara'
+  | 'T-shirt'
+  | 'Calzoncini';
+
+type TagliaMagazzino = 'S' | 'M' | 'L' | 'XL' | 'XXL';
+
+type TipoMovimentoMagazzino = 'carico' | 'distribuzione';
+
+interface MovimentoMagazzino {
+  id: string;
+  dataMovimento: string;
+  tipo: TipoMovimentoMagazzino;
+  articolo: ArticoloMagazzino;
+  taglia: TagliaMagazzino;
+  quantita: number;
+  tesserato: string;
+  squadra: string;
+  note: string;
+}
+
 interface OpzioneEntita {
   id: string;
   name: string;
@@ -185,6 +209,17 @@ const GIORNI_ALLENAMENTO_ORDINATI = [
   'domenica',
 ];
 
+const ARTICOLI_MAGAZZINO: ArticoloMagazzino[] = [
+  'Felpe',
+  'Borse',
+  'Magliette da gara',
+  'Magliette pregara',
+  'T-shirt',
+  'Calzoncini',
+];
+
+const TAGLIE_MAGAZZINO: TagliaMagazzino[] = ['S', 'M', 'L', 'XL', 'XXL'];
+
 const PALETTE_COLORI_SQUADRE: { nomeColore: string; hex: string; bordo: string }[] = [
   { nomeColore: 'Terracotta', hex: '#f4a261', bordo: '#c2591b' },
   { nomeColore: 'Turchese', hex: '#5eead4', bordo: '#0f766e' },
@@ -214,6 +249,7 @@ const VOCI_AGGIUNTE: { tipo: TipoAggiuntaEntita; etichetta: string }[] = [
 
 const CHIAVE_STORAGE_COLORI = 'bvaColoriTeamsUnici2026V2';
 const CHIAVE_STORAGE_ASSOCIAZIONI = 'bvaAssociazioniAllenamentiOre';
+const CHIAVE_STORAGE_MAGAZZINO = 'bvaMovimentiMagazzino2026V1';
 
 function normalizzaColorePalette(hexValore: string): string | null {
   const pulito = hexValore.trim().toLowerCase();
@@ -351,6 +387,10 @@ function ottieniDataOggiIso(): string {
   const mese = String(oggi.getMonth() + 1).padStart(2, '0');
   const giorno = String(oggi.getDate()).padStart(2, '0');
   return `${anno}-${mese}-${giorno}`;
+}
+
+function ottieniDataOggiGgMmAaaa(): string {
+  return normalizzaDataGgMmAaaa(ottieniDataOggiIso());
 }
 
 function formattaDataLocaleIso(dataObj: Date): string {
@@ -1080,6 +1120,32 @@ export default function App() {
   const [erroreMessaggio, setErroreMessaggio] = useState<string>('');
   const [avvisoSuccesso, setAvvisoSuccesso] = useState<string>('');
 
+  // Stato sezione Magazzino
+  const [movimentiMagazzino, setMovimentiMagazzino] = useState<MovimentoMagazzino[]>(
+    () => {
+      try {
+        const salvati = window.localStorage.getItem(CHIAVE_STORAGE_MAGAZZINO);
+        return salvati ? (JSON.parse(salvati) as MovimentoMagazzino[]) : [];
+      } catch {
+        return [];
+      }
+    }
+  );
+  const [tipoMovimentoForm, setTipoMovimentoForm] =
+    useState<TipoMovimentoMagazzino>('carico');
+  const [articoloForm, setArticoloForm] =
+    useState<ArticoloMagazzino>('Magliette da gara');
+  const [tagliaForm, setTagliaForm] = useState<TagliaMagazzino>('M');
+  const [quantitaForm, setQuantitaForm] = useState<string>('1');
+  const [tesseratoForm, setTesseratoForm] = useState<string>('');
+  const [squadraMovimentoForm, setSquadraMovimentoForm] = useState<string>('');
+  const [noteMovimentoForm, setNoteMovimentoForm] = useState<string>('');
+  const [erroreMagazzino, setErroreMagazzino] = useState<string>('');
+  const [filtroArticoloMagazzino, setFiltroArticoloMagazzino] =
+    useState<string>('tutti');
+  const [filtroTagliaMagazzino, setFiltroTagliaMagazzino] = useState<string>('tutte');
+  const [filtroTipoMovimento, setFiltroTipoMovimento] = useState<string>('tutti');
+
   const [assegnazioniPalestre, setAssegnazioniPalestre] = useState<
     AssegnazioneSpazioPalestra[]
   >([]);
@@ -1237,6 +1303,129 @@ export default function App() {
       // ignora errori storage
     }
   }, [associazioniAllenamenti]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CHIAVE_STORAGE_MAGAZZINO,
+        JSON.stringify(movimentiMagazzino)
+      );
+    } catch {
+      // ignora errori storage
+    }
+  }, [movimentiMagazzino]);
+
+  // Calcolo giacenze per articolo e taglia (S - XXL)
+  const matriceGiacenze = useMemo(() => {
+    const mappa = new Map<string, number>();
+    ARTICOLI_MAGAZZINO.forEach((art) => {
+      TAGLIE_MAGAZZINO.forEach((tg) => {
+        mappa.set(`${art}|${tg}`, 0);
+      });
+    });
+
+    movimentiMagazzino.forEach((mov) => {
+      const chiave = `${mov.articolo}|${mov.taglia}`;
+      const attuale = mappa.get(chiave) ?? 0;
+      const delta = mov.tipo === 'carico' ? mov.quantita : -mov.quantita;
+      mappa.set(chiave, attuale + delta);
+    });
+
+    return mappa;
+  }, [movimentiMagazzino]);
+
+  const totalePezziMagazzino = useMemo(() => {
+    let somma = 0;
+    matriceGiacenze.forEach((valore) => {
+      somma += valore;
+    });
+    return somma;
+  }, [matriceGiacenze]);
+
+  const totaleDistribuiti = useMemo(() => {
+    return movimentiMagazzino
+      .filter((m) => m.tipo === 'distribuzione')
+      .reduce((acc, m) => acc + m.quantita, 0);
+  }, [movimentiMagazzino]);
+
+  const movimentiFiltrati = useMemo(() => {
+    return movimentiMagazzino.filter((mov) => {
+      if (filtroArticoloMagazzino !== 'tutti' && mov.articolo !== filtroArticoloMagazzino) {
+        return false;
+      }
+      if (filtroTagliaMagazzino !== 'tutte' && mov.taglia !== filtroTagliaMagazzino) {
+        return false;
+      }
+      if (filtroTipoMovimento !== 'tutti' && mov.tipo !== filtroTipoMovimento) {
+        return false;
+      }
+      return true;
+    });
+  }, [
+    movimentiMagazzino,
+    filtroArticoloMagazzino,
+    filtroTagliaMagazzino,
+    filtroTipoMovimento,
+  ]);
+
+  function gestisciRegistraMovimentoMagazzino(
+    eventoForm: React.FormEvent<HTMLFormElement>
+  ) {
+    eventoForm.preventDefault();
+    setErroreMagazzino('');
+    setAvvisoSuccesso('');
+
+    const qtaNumerica = Number(quantitaForm);
+    if (!Number.isInteger(qtaNumerica) || qtaNumerica <= 0) {
+      setErroreMagazzino('Inserisci una quantità intera maggiore di zero.');
+      return;
+    }
+
+    const chiaveArticoloTaglia = `${articoloForm}|${tagliaForm}`;
+    const giacenzaAttuale = matriceGiacenze.get(chiaveArticoloTaglia) ?? 0;
+
+    if (tipoMovimentoForm === 'distribuzione' && qtaNumerica > giacenzaAttuale) {
+      setErroreMagazzino(
+        `Disponibilità insufficiente per ${articoloForm} taglia ${tagliaForm} (giacenza attuale: ${giacenzaAttuale}).`
+      );
+      return;
+    }
+
+    const tesseratoPulito = tesseratoForm.trim();
+    if (tipoMovimentoForm === 'distribuzione' && !tesseratoPulito) {
+      setErroreMagazzino('Indica il nominativo del tesserato per la distribuzione.');
+      return;
+    }
+
+    const nuovoMovimento: MovimentoMagazzino = {
+      id: `mov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      dataMovimento: ottieniDataOggiGgMmAaaa(),
+      tipo: tipoMovimentoForm,
+      articolo: articoloForm,
+      taglia: tagliaForm,
+      quantita: qtaNumerica,
+      tesserato: tesseratoPulito,
+      squadra: squadraMovimentoForm.trim(),
+      note: noteMovimentoForm.trim(),
+    };
+
+    setMovimentiMagazzino((precedenti) => [nuovoMovimento, ...precedenti]);
+    setQuantitaForm('1');
+    setTesseratoForm('');
+    setNoteMovimentoForm('');
+    setAvvisoSuccesso(
+      tipoMovimentoForm === 'carico'
+        ? `Caricati ${qtaNumerica} pz di ${articoloForm} (taglia ${tagliaForm}).`
+        : `Distribuiti ${qtaNumerica} pz di ${articoloForm} (taglia ${tagliaForm}) a ${tesseratoPulito}.`
+    );
+  }
+
+  function gestisciEliminaMovimentoMagazzino(idMovimento: string) {
+    setErroreMagazzino('');
+    setMovimentiMagazzino((precedenti) =>
+      precedenti.filter((item) => item.id !== idMovimento)
+    );
+  }
 
   function ottieniColoreTeam(teamId: string, indiceFallback = 0): string {
     if (teamId && coloriTeams[teamId]) {
@@ -4252,24 +4441,439 @@ export default function App() {
               </section>
             </div>
           ) : (
-            <section className="rounded border border-slate-300 bg-white p-6 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">Magazzino</h2>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    Spazio dedicato alla gestione del materiale sportivo, divise e
-                    attrezzature di Bollate Volley Academy.
-                  </p>
+            <div className="space-y-5">
+              {/* Riepilogo KPI Magazzino */}
+              <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded border border-slate-300 bg-white p-4 shadow-xs">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Giacenza totale a magazzino
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-slate-900">
+                    {totalePezziMagazzino} <span className="text-xs font-medium text-slate-500">pz</span>
+                  </div>
                 </div>
-                <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
-                  Scheda Magazzino attiva
-                </span>
-              </div>
-              <div className="mt-4 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-xs text-slate-500">
-                Sezione Magazzino pronta: indica qui articoli, giacenze, movimenti o
-                funzionalità che vuoi aggiungere.
-              </div>
-            </section>
+
+                <div className="rounded border border-slate-300 bg-white p-4 shadow-xs">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Pezzi distribuiti ai tesserati
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-emerald-700">
+                    {totaleDistribuiti} <span className="text-xs font-medium text-slate-500">pz</span>
+                  </div>
+                </div>
+
+                <div className="rounded border border-slate-300 bg-white p-4 shadow-xs">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Movimenti registrati
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-blue-700">
+                    {movimentiMagazzino.length}
+                  </div>
+                </div>
+              </section>
+
+              {/* Form Carico / Distribuzione ai tesserati */}
+              <section className="rounded border border-slate-300 bg-white p-5 shadow-xs">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
+                    + Carico o Distribuzione Materiale Sportivo
+                  </h2>
+                  <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTipoMovimentoForm('carico');
+                        setErroreMagazzino('');
+                      }}
+                      className={`rounded px-3 py-1 font-semibold ${
+                        tipoMovimentoForm === 'carico'
+                          ? 'bg-emerald-600 text-white'
+                          : 'text-slate-700 hover:bg-white'
+                      }`}
+                    >
+                      Carico (Acquisto)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTipoMovimentoForm('distribuzione');
+                        setErroreMagazzino('');
+                      }}
+                      className={`rounded px-3 py-1 font-semibold ${
+                        tipoMovimentoForm === 'distribuzione'
+                          ? 'bg-blue-600 text-white'
+                          : 'text-slate-700 hover:bg-white'
+                      }`}
+                    >
+                      Distribuzione a Tesserato
+                    </button>
+                  </div>
+                </div>
+
+                {erroreMagazzino && (
+                  <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                    {erroreMagazzino}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={gestisciRegistraMovimentoMagazzino}
+                  className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end"
+                >
+                  <div className="md:col-span-3">
+                    <label
+                      htmlFor="selectArticoloMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Articolo *
+                    </label>
+                    <select
+                      id="selectArticoloMagazzino"
+                      value={articoloForm}
+                      onChange={(evento) =>
+                        setArticoloForm(evento.target.value as ArticoloMagazzino)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      {ARTICOLI_MAGAZZINO.map((art) => (
+                        <option key={art} value={art}>
+                          {art}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label
+                      htmlFor="selectTagliaMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Taglia *
+                    </label>
+                    <select
+                      id="selectTagliaMagazzino"
+                      value={tagliaForm}
+                      onChange={(evento) =>
+                        setTagliaForm(evento.target.value as TagliaMagazzino)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      {TAGLIE_MAGAZZINO.map((tg) => (
+                        <option key={tg} value={tg}>
+                          {tg}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-1">
+                    <label
+                      htmlFor="inputQuantitaMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Qtà *
+                    </label>
+                    <input
+                      id="inputQuantitaMagazzino"
+                      type="number"
+                      min={1}
+                      step={1}
+                      required
+                      value={quantitaForm}
+                      onChange={(evento) => setQuantitaForm(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-3">
+                    <label
+                      htmlFor="inputTesseratoMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Tesserato {tipoMovimentoForm === 'distribuzione' ? '*' : '(opzionale)'}
+                    </label>
+                    <input
+                      id="inputTesseratoMagazzino"
+                      type="text"
+                      placeholder="Nome e cognome tesserato..."
+                      value={tesseratoForm}
+                      onChange={(evento) => setTesseratoForm(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-3">
+                    <label
+                      htmlFor="selectSquadraMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Squadra
+                    </label>
+                    <select
+                      id="selectSquadraMagazzino"
+                      value={squadraMovimentoForm}
+                      onChange={(evento) => setSquadraMovimentoForm(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="">Nessuna / Generale</option>
+                      {listaSquadre.map((sq) => (
+                        <option key={sq.id} value={sq.name}>
+                          {sq.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-9">
+                    <label
+                      htmlFor="inputNoteMagazzino"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Note
+                    </label>
+                    <input
+                      id="inputNoteMagazzino"
+                      type="text"
+                      placeholder="es. Numero maglia, fornitore, kit completo..."
+                      value={noteMovimentoForm}
+                      onChange={(evento) => setNoteMovimentoForm(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="md:col-span-3">
+                    <button
+                      type="submit"
+                      className={`w-full rounded border px-4 py-1.5 text-xs font-semibold text-white ${
+                        tipoMovimentoForm === 'carico'
+                          ? 'border-emerald-700 bg-emerald-600 hover:bg-emerald-700'
+                          : 'border-blue-700 bg-blue-600 hover:bg-blue-700'
+                      }`}
+                    >
+                      {tipoMovimentoForm === 'carico'
+                        ? 'Registra Carico'
+                        : 'Registra Distribuzione'}
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              {/* Matrice Giacenze per Articolo e Taglia (S - XXL) */}
+              <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
+                  <span>
+                    Giacenze Materiale Sportivo per Taglia (S – XXL) · Clicca una cella
+                    per selezionare articolo e taglia
+                  </span>
+                  <span>
+                    Disponibilità corrente per taglia
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="bg-slate-800 text-[11px] font-bold text-white">
+                        <th className="border border-slate-700 px-3 py-2">Articolo</th>
+                        {TAGLIE_MAGAZZINO.map((tagliaItem) => (
+                          <th
+                            key={tagliaItem}
+                            className="w-24 border border-slate-700 px-2 py-2 text-center"
+                          >
+                            {tagliaItem}
+                          </th>
+                        ))}
+                        <th className="w-28 border border-slate-700 bg-slate-900 px-2 py-2 text-center">
+                          Totale Articolo
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ARTICOLI_MAGAZZINO.map((articoloItem, idxArt) => {
+                        let totaleArticolo = 0;
+                        TAGLIE_MAGAZZINO.forEach((tg) => {
+                          totaleArticolo +=
+                            matriceGiacenze.get(`${articoloItem}|${tg}`) ?? 0;
+                        });
+
+                        return (
+                          <tr
+                            key={articoloItem}
+                            className={idxArt % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}
+                          >
+                            <td className="border border-slate-300 px-3 py-2 font-bold text-slate-900">
+                              {articoloItem}
+                            </td>
+                            {TAGLIE_MAGAZZINO.map((tagliaItem) => {
+                              const qtaCella =
+                                matriceGiacenze.get(`${articoloItem}|${tagliaItem}`) ?? 0;
+                              const classeCella =
+                                qtaCella <= 0
+                                  ? 'bg-red-50 text-red-700 font-semibold'
+                                  : qtaCella <= 3
+                                  ? 'bg-amber-50 text-amber-900 font-bold'
+                                  : 'bg-emerald-50/60 text-emerald-950 font-bold';
+
+                              return (
+                                <td
+                                  key={`${articoloItem}-${tagliaItem}`}
+                                  onClick={() => {
+                                    setArticoloForm(articoloItem);
+                                    setTagliaForm(tagliaItem);
+                                    setErroreMagazzino('');
+                                  }}
+                                  className={`cursor-pointer border border-slate-300 px-2 py-2 text-center font-mono ${classeCella} hover:brightness-95`}
+                                >
+                                  {qtaCella}
+                                </td>
+                              );
+                            })}
+                            <td className="border border-slate-300 bg-slate-100 px-2 py-2 text-center font-mono font-bold text-slate-900">
+                              {totaleArticolo}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Storico Movimenti (Carichi e Distribuzioni) */}
+              <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-2 text-xs">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    Registro Movimenti ({movimentiFiltrati.length})
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Filtra movimenti per tipo"
+                      value={filtroTipoMovimento}
+                      onChange={(evento) => setFiltroTipoMovimento(evento.target.value)}
+                      className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="tutti">Tutti i movimenti</option>
+                      <option value="carico">Solo carichi</option>
+                      <option value="distribuzione">Solo distribuzioni</option>
+                    </select>
+
+                    <select
+                      aria-label="Filtra movimenti per articolo"
+                      value={filtroArticoloMagazzino}
+                      onChange={(evento) =>
+                        setFiltroArticoloMagazzino(evento.target.value)
+                      }
+                      className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="tutti">Tutti gli articoli</option>
+                      {ARTICOLI_MAGAZZINO.map((art) => (
+                        <option key={art} value={art}>
+                          {art}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Filtra movimenti per taglia"
+                      value={filtroTagliaMagazzino}
+                      onChange={(evento) => setFiltroTagliaMagazzino(evento.target.value)}
+                      className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="tutte">Tutte le taglie</option>
+                      {TAGLIE_MAGAZZINO.map((tg) => (
+                        <option key={tg} value={tg}>
+                          {tg}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="bg-slate-100 text-[11px] font-semibold text-slate-700">
+                        <th className="border border-slate-300 px-2.5 py-1.5">Data</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Tipo</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Articolo</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                          Taglia
+                        </th>
+                        <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                          Qtà
+                        </th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Tesserato</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Squadra</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5">Note</th>
+                        <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                          Azioni
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white">
+                      {movimentiFiltrati.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={9}
+                            className="border border-slate-300 px-4 py-8 text-center text-slate-500"
+                          >
+                            Nessun movimento registrato in magazzino. Usa il modulo qui
+                            sopra per caricare materiale o distribuirlo ai tesserati.
+                          </td>
+                        </tr>
+                      ) : (
+                        movimentiFiltrati.map((mov) => (
+                          <tr key={mov.id} className="hover:bg-slate-50">
+                            <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5 font-mono text-slate-800">
+                              {mov.dataMovimento}
+                            </td>
+                            <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5">
+                              {mov.tipo === 'carico' ? (
+                                <span className="inline-flex rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
+                                  Carico
+                                </span>
+                              ) : (
+                                <span className="inline-flex rounded border border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900">
+                                  Distribuzione
+                                </span>
+                              )}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
+                              {mov.articolo}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
+                              {mov.taglia}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono font-bold text-slate-900">
+                              {mov.tipo === 'carico' ? `+${mov.quantita}` : `-${mov.quantita}`}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                              {mov.tesserato || '—'}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                              {mov.squadra || '—'}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-700">
+                              {mov.note || '—'}
+                            </td>
+                            <td className="border border-slate-300 px-2 py-1 text-center">
+                              <button
+                                type="button"
+                                onClick={() => gestisciEliminaMovimentoMagazzino(mov.id)}
+                                className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                              >
+                                Elimina
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
         </div>
       </div>
@@ -5345,7 +5949,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Popup di verifica pre-validazione */}
+      {/* Popup di validazione salvataggio */}
       {bozzaValidazione && (
         <div
           role="dialog"
@@ -5353,211 +5957,194 @@ export default function App() {
           aria-labelledby="titoloPopupValidazione"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
               <div>
                 <h3
                   id="titoloPopupValidazione"
                   className="text-base font-bold text-slate-900"
                 >
-                  Verifica giornata del{' '}
-                  {bozzaValidazione.payload.giorno
-                    ? `${bozzaValidazione.payload.giorno} `
-                    : ''}
-                  {bozzaValidazione.payload.data}
+                  {idInModifica
+                    ? 'Verifica aggiornamento partita'
+                    : 'Verifica salvataggio nuova partita'}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-600">
-                  Gara in {idInModifica ? 'modifica' : 'creazione'}:{' '}
-                  {bozzaValidazione.payload.numero && (
-                    <span className="mr-1.5 inline-flex items-center rounded bg-blue-100 px-1.5 py-0.5 text-[11px] font-bold text-blue-900">
-                      #{bozzaValidazione.payload.numero}
-                    </span>
-                  )}
-                  {bozzaValidazione.payload.evento && (
-                    <span className="mr-1.5 inline-flex items-center rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-900">
-                      {bozzaValidazione.payload.evento}
-                    </span>
-                  )}
-                  <strong>{bozzaValidazione.payload.squadra}</strong>
-                  {bozzaValidazione.payload.avversario
-                    ? ` vs ${bozzaValidazione.payload.avversario}`
-                    : ''}{' '}
-                  · <strong>{bozzaValidazione.payload.orario}</strong> ·{' '}
-                  <strong>{bozzaValidazione.payload.palestra}</strong> (
-                  {bozzaValidazione.payload.casa})
+                <p className="text-xs text-slate-500">
+                  Controlla i dati della gara, le partite del giorno e le eventuali
+                  segnalazioni
                 </p>
-                {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Ubicazione palestra:{' '}
-                    {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata)}
-                  </p>
-                )}
               </div>
               <button
                 type="button"
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 Chiudi
               </button>
             </div>
 
             {bozzaValidazione.segnalazioni.length > 0 ? (
-              <div className="mb-5 space-y-2 rounded border border-amber-300 bg-amber-50 p-4">
-                <p className="text-xs font-semibold text-amber-950">
-                  Attenzione: rilevate {bozzaValidazione.segnalazioni.length} segnalazioni su
-                  questa gara:
-                </p>
-                {bozzaValidazione.segnalazioni.map((segItem, indice) => (
-                  <div
-                    key={`${segItem.tipo}-${indice}`}
-                    className="rounded border border-amber-200 bg-white/90 px-3 py-2 text-xs text-amber-950"
-                  >
-                    <p className="font-semibold">{segItem.titolo}</p>
-                    <p className="mt-0.5 text-amber-900">{segItem.dettaglio}</p>
-                  </div>
-                ))}
+              <div className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
+                <p className="font-bold">Attenzione: rilevati possibili conflitti</p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  {bozzaValidazione.segnalazioni.map((seg, indice) => (
+                    <li key={indice}>
+                      <strong>{seg.titolo}:</strong> {seg.dettaglio}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : (
-              <div className="mb-5 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
-                Nessuna sovrapposizione di palestra, concomitanza di squadra, doppio
-                impegno dello staff o coincidenza con allenamenti rilevata in questa
-                giornata.
+              <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                Nessun conflitto o sovrapposizione rilevato per questa gara.
               </div>
             )}
 
-            <div className="mb-6">
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Partite già presenti il {bozzaValidazione.payload.data} (
-                {bozzaValidazione.partiteDelGiorno.length})
-              </h4>
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+              <div className="mb-1.5 font-bold text-slate-900">
+                Riepilogo gara da salvare
+              </div>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <div>
+                  <span className="font-semibold text-slate-600">N°: </span>
+                  <span>{bozzaValidazione.payload.numero || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Evento: </span>
+                  <span>{bozzaValidazione.payload.evento || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Squadra: </span>
+                  <span>{bozzaValidazione.payload.squadra}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Avversario: </span>
+                  <span>{bozzaValidazione.payload.avversario || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Data e giorno: </span>
+                  <span className="capitalize">
+                    {bozzaValidazione.payload.data}
+                    {bozzaValidazione.payload.giorno
+                      ? ` (${bozzaValidazione.payload.giorno})`
+                      : ''}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Orario: </span>
+                  <span>{bozzaValidazione.payload.orario}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Campo: </span>
+                  <span>{bozzaValidazione.payload.casa}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Palestra: </span>
+                  <span>{bozzaValidazione.payload.palestra}</span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="font-semibold text-slate-600">Indirizzo: </span>
+                  <span>
+                    {formattaIndirizzoPalestra(bozzaValidazione.palestraSelezionata) ||
+                      '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Allenatore: </span>
+                  <span>{bozzaValidazione.payload.allenatore || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Dirigente: </span>
+                  <span>{bozzaValidazione.payload.dirigente || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Refertista: </span>
+                  <span>{bozzaValidazione.payload.refertista || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">DAE: </span>
+                  <span>{bozzaValidazione.payload.dae || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Addetto Arbitro: </span>
+                  <span>{bozzaValidazione.payload.addettoArbitro || '—'}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-slate-600">Arbitro: </span>
+                  <span>{bozzaValidazione.payload.arbitro || '—'}</span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="font-semibold text-slate-600">Note: </span>
+                  <span>{bozzaValidazione.payload.note || '—'}</span>
+                </div>
+              </div>
+            </div>
 
+            <div className="mt-4">
+              <div className="mb-1.5 text-xs font-bold text-slate-800">
+                Altre partite in programma il {bozzaValidazione.payload.data} (
+                {bozzaValidazione.partiteDelGiorno.length})
+              </div>
               {bozzaValidazione.partiteDelGiorno.length === 0 ? (
-                <p className="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-                  Non ci sono altre partite registrate in questa data.
+                <p className="rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+                  Nessun’altra partita registrata per questa data.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded border border-slate-300">
-                  <table className="min-w-full border-collapse text-left text-xs">
-                    <thead className="bg-slate-100 font-semibold text-slate-600">
+                <div className="max-h-44 overflow-y-auto rounded border border-slate-200">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="bg-slate-100 text-[11px] font-semibold text-slate-700">
                       <tr>
-                        <th className="border border-slate-300 px-3 py-1.5">Numero</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Evento</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Giorno</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Orario</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Squadra</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Avversario</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Palestra</th>
-                        <th className="border border-slate-300 px-3 py-1.5">Campo</th>
+                        <th className="border-b border-slate-200 px-2.5 py-1.5">Ora</th>
+                        <th className="border-b border-slate-200 px-2.5 py-1.5">
+                          Squadra
+                        </th>
+                        <th className="border-b border-slate-200 px-2.5 py-1.5">
+                          Avversario
+                        </th>
+                        <th className="border-b border-slate-200 px-2.5 py-1.5">
+                          Palestra
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white">
-                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => {
-                        const evidenziaSquadra = stessaSquadraConfronto(
-                          {
-                            teamId: bozzaValidazione.payload.teamId,
-                            squadra: bozzaValidazione.payload.squadra,
-                          },
-                          garaGiorno
-                        );
-                        const evidenziaPalestraOrario =
-                          stessaPalestraConfronto(
-                            {
-                              palestraId: bozzaValidazione.payload.palestraId,
-                              palestra: bozzaValidazione.payload.palestra,
-                            },
-                            garaGiorno
-                          ) &&
-                          formattaOrario(garaGiorno.orario) ===
-                            bozzaValidazione.payload.orario;
-
-                        const haEvidenza = evidenziaSquadra || evidenziaPalestraOrario;
-                        const dettaglioGaraPalestra = trovaDettaglioPalestra(
-                          garaGiorno.palestraId,
-                          garaGiorno.palestra
-                        );
-                        const luogoGaraPalestra =
-                          formattaIndirizzoPalestra(dettaglioGaraPalestra);
-
-                        return (
-                          <tr
-                            key={garaGiorno.id}
-                            className={haEvidenza ? 'bg-amber-100/80 font-medium' : ''}
-                          >
-                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5 font-mono font-bold text-slate-900">
-                              {garaGiorno.numero ? `#${garaGiorno.numero}` : ''}
-                            </td>
-                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5 text-slate-800">
-                              {garaGiorno.evento || ''}
-                            </td>
-                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5">
-                              {garaGiorno.giorno || ''}
-                            </td>
-                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5 font-mono">
-                              {formattaOrario(garaGiorno.orario)}
-                            </td>
-                            <td className="border border-slate-300 px-3 py-1.5">
-                              {garaGiorno.squadra}
-                              {evidenziaSquadra && (
-                                <span className="ml-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950">
-                                  Stessa squadra
-                                </span>
-                              )}
-                            </td>
-                            <td className="border border-slate-300 px-3 py-1.5">
-                              {garaGiorno.avversario || ''}
-                            </td>
-                            <td className="border border-slate-300 px-3 py-1.5">
-                              <div>{garaGiorno.palestra}</div>
-                              {luogoGaraPalestra && (
-                                <div className="text-[11px] text-slate-500">
-                                  {luogoGaraPalestra}
-                                </div>
-                              )}
-                              {evidenziaPalestraOrario && (
-                                <span className="mt-0.5 inline-block rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950">
-                                  Stessa ora/palestra
-                                </span>
-                              )}
-                            </td>
-                            <td className="whitespace-nowrap border border-slate-300 px-3 py-1.5">
-                              {garaGiorno.casa}
-                            </td>
-                          </tr>
-                        );
-                      })}
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {bozzaValidazione.partiteDelGiorno.map((garaGiorno) => (
+                        <tr key={garaGiorno.id}>
+                          <td className="whitespace-nowrap px-2.5 py-1.5 font-mono">
+                            {formattaOrario(garaGiorno.orario)}
+                          </td>
+                          <td className="px-2.5 py-1.5 font-semibold">
+                            {garaGiorno.squadra}
+                          </td>
+                          <td className="px-2.5 py-1.5">
+                            {garaGiorno.avversario || '—'}
+                          </td>
+                          <td className="px-2.5 py-1.5">{garaGiorno.palestra}</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+            <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-3">
               <button
                 type="button"
-                disabled={salvataggioInCorso}
                 onClick={() => setBozzaValidazione(null)}
-                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
               >
-                Annulla / Modifica campi
+                Annulla
               </button>
               <button
                 type="button"
                 disabled={salvataggioInCorso}
                 onClick={() => void confermaESalvaPartita()}
-                className={`rounded px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60 ${
-                  bozzaValidazione.segnalazioni.length > 0
-                    ? 'bg-amber-600 hover:bg-amber-700'
-                    : 'bg-blue-600 hover:bg-blue-700'
-                }`}
+                className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 {salvataggioInCorso
-                  ? 'Salvataggio in corso...'
+                  ? 'Salvataggio...'
                   : bozzaValidazione.segnalazioni.length > 0
-                  ? 'Conferma e salva comunque'
-                  : idInModifica
-                  ? 'Conferma aggiornamento'
-                  : 'Conferma e salva partita'}
+                  ? 'Salva comunque'
+                  : 'Conferma e salva'}
               </button>
             </div>
           </div>
