@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from fipav_sync.models import LivelloFipav, RecordGara
+from fipav_sync.models import LivelloFipav, RecordGara, RigaClassifica
 
 
 class BaseFipavConnector(ABC):
@@ -20,3 +20,9 @@ class BaseFipavConnector(ABC):
         self, codiceGirone: str, url: str
     ) -> list[RecordGara]:
         """Recupera e valida le gare di un girone."""
+
+    @abstractmethod
+    async def fetchClassifica(
+        self, codiceGirone: str, url: str
+    ) -> list[RigaClassifica]:
+        """Recupera e valida la classifica di un girone."""
