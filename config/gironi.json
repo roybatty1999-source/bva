@@ -1,29 +1,17 @@
 {
-  "stagione": "2026-2027",
+  "stagione": "2026/2027",
+  "comitato": "MI",
   "gironi": [
     {
-      "codiceGirone": "NAZ_B_01",
-      "livello": "nazionale",
-      "codiceComitato": "FIPAV",
-      "urlCalendario": "https://example.invalid/nazionale/calendario",
-      "urlClassifica": "https://example.invalid/nazionale/classifica",
-      "attivo": false
-    },
-    {
-      "codiceGirone": "REG_C_A",
-      "livello": "regionale",
-      "codiceComitato": "CR_LOMB",
-      "urlCalendario": "https://example.invalid/regionale/calendario",
-      "urlClassifica": "https://example.invalid/regionale/classifica",
-      "attivo": false
-    },
-    {
-      "codiceGirone": "PROV_U16F_A",
-      "livello": "provinciale",
-      "codiceComitato": "CT_MI",
-      "urlCalendario": "https://example.invalid/provinciale/calendario",
-      "urlClassifica": "https://example.invalid/provinciale/classifica",
-      "attivo": false
+      "codice": "1001224-A",
+      "nome": "1^ Divisione Maschile - Girone A",
+      "livello": "TERRITORIALE",
+      "connettore": "sol_milano",
+      "url": "https://www.sol.milano.federvolley.it/calendarioris/1001224/2026",
+      "etichettaTabClassifica": "Classifica Gir. A",
+      "squadreMonitorate": [
+        "BOLLATE VOLLEY ACADEMY"
+      ]
     }
   ]
 }
