@@ -9,9 +9,37 @@
       "connettore": "sol_milano",
       "url": "https://www.sol.milano.federvolley.it/calendarioris/1001224/2026",
       "etichettaTabClassifica": "Classifica Gir. A",
+      "squadraFocus": "BOLLATE VOLLEY ACADEMY",
       "squadreMonitorate": [
         "BOLLATE VOLLEY ACADEMY"
       ]
+    },
+    {
+      "codice": "1001224-B",
+      "nome": "1^ Divisione Maschile - Girone B",
+      "livello": "TERRITORIALE",
+      "connettore": "sol_milano",
+      "url": "https://www.sol.milano.federvolley.it/calendarioris/1001224/2026",
+      "etichettaTabClassifica": "Classifica Gir. B",
+      "squadreMonitorate": []
+    },
+    {
+      "codice": "1001224-C",
+      "nome": "1^ Divisione Maschile - Girone C",
+      "livello": "TERRITORIALE",
+      "connettore": "sol_milano",
+      "url": "https://www.sol.milano.federvolley.it/calendarioris/1001224/2026",
+      "etichettaTabClassifica": "Classifica Gir. C",
+      "squadreMonitorate": []
+    },
+    {
+      "codice": "1001224-D",
+      "nome": "1^ Divisione Maschile - Girone D",
+      "livello": "TERRITORIALE",
+      "connettore": "sol_milano",
+      "url": "https://www.sol.milano.federvolley.it/calendarioris/1001224/2026",
+      "etichettaTabClassifica": "Classifica Gir. D",
+      "squadreMonitorate": []
     }
   ]
 }
