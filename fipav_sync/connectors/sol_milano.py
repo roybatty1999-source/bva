@@ -19,81 +19,75 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                     wait_until="domcontentloaded",
                     timeout=int(self.timeoutSecondi * 1000),
                 )
-                await pagina.wait_for_selector(
-                    "table.rz-grid-table, table", timeout=5000
-                )
+                try:
+                    await pagina.wait_for_selector("table tr", timeout=6000)
+                except Exception:
+                    pass
 
                 if etichettaTab:
                     tabLocator = pagina.get_by_role("tab", name=etichettaTab)
                     if await tabLocator.count() > 0:
-                        await tabLocator.first.click()
+                        await tabLocator.first.click(timeout=4000)
                         await pagina.wait_for_timeout(800)
                     else:
                         testoLocator = pagina.locator(
                             "button, a, div, span", has_text=etichettaTab
                         )
                         if await testoLocator.count() > 0:
-                            await testoLocator.first.click()
+                            await testoLocator.first.click(timeout=4000)
                             await pagina.wait_for_timeout(800)
 
                 erroreVisibile = await pagina.locator("#blazor-error-ui").is_visible()
                 if erroreVisibile:
                     raise RuntimeError(f"Errore applicativo Blazor rilevato su {url}")
-                    
-                # In caricaPaginaRenderizzata, dopo il click eventuale sulla tab:
-                print("DEBUG URL:", pagina.url, "| TITOLO:", await pagina.title())
-                print("DEBUG TR count:", await pagina.locator("table tr").count())
-                print("DEBUG RZ-DATA-ROW count:", await pagina.locator("table tr.rz-data-row").count())
 
-                html_corrente = await pagina.content()
-                sopa_debug = BeautifulSoup(html_corrente, "html.parser")
-                for idx, tr in enumerate(sopa_debug.select("table tr")[:8]):
-                    celle = tr.find_all(["td", "th"])
-                    testi = [c.get_text(" ", strip=True) for c in celle]
-                    print(
-                        f"ROW {idx} class={tr.get('class')} n_celle={len(celle)} testi={testi}",
-                        flush=True,
-                    )
-                for t_idx, tbl in enumerate(sopa_debug.select("table")):
-                    prime_righe = [
-                        [c.get_text(" ", strip=True) for c in r.find_all(["td", "th"])]
-                        for r in tbl.select("tr")[:3]
-                    ]
-                    print(f"TABLE {t_idx} class={tbl.get('class')} rows={len(tbl.select('tr'))} sample={prime_righe}", flush=True)    
                 return await pagina.content()
             finally:
                 await browser.close()
 
+    def _estraiDueRigheTesto(self, cella: object) -> list[str]:
+        blocchi = cella.select("div.rid-08")
+        if len(blocchi) >= 2:
+            return [b.get_text(" ", strip=True) for b in blocchi if b.get_text(strip=True)]
+        return [t.strip() for t in cella.stripped_strings if t.strip()]
+
     def estraiRisultatoDaCelle(
         self, celle: list[object]
     ) -> tuple[StatoGara, int | None, int | None]:
-        blocchiSet = celle[3].select("div.rid-08")
-        setNumerici: list[int] = [
-            int(b.get_text(strip=True))
-            for b in blocchiSet
-            if b.get_text(strip=True).isdigit()
-        ]
+        if len(celle) <= 3:
+            return StatoGara.PROGRAMMATA, None, None
+
+        valoriRis = self._estraiDueRigheTesto(celle[3])
+        setNumerici: list[int] = [int(v) for v in valoriRis if v.isdigit()]
 
         if len(setNumerici) < 2:
             return StatoGara.PROGRAMMATA, None, None
 
         setCasa: int = setNumerici[0]
         setOspiti: int = setNumerici[1]
-
         stato: StatoGara = StatoGara.DISPUTATA
+
         if len(celle) > 4:
-            bloccoParziali = celle[4].select_one("div.rid-08[title]")
+            bloccoParziali = celle[4].select_one("[title]")
             if bloccoParziali is not None:
-                titoloStato: str = str(bloccoParziali.get("title", "")).strip().lower()
+                titoloStato = str(bloccoParziali.get("title", "")).strip().lower()
                 if "omologata" in titoloStato:
                     stato = StatoGara.OMOLOGATA
 
         return stato, setCasa, setOspiti
 
+    def _tabGironeDaCodice(self, codiceGirone: str) -> str | None:
+        if "-" in codiceGirone:
+            suffisso = codiceGirone.rsplit("-", maxsplit=1)[-1].strip()
+            if suffisso:
+                return suffisso
+        return None
+
     async def fetchCalendarioERisultati(
         self, codiceGirone: str, url: str
     ) -> list[RecordGara]:
-        html: str = await self.caricaPaginaRenderizzata(url)
+        tabGirone = self._tabGironeDaCodice(codiceGirone)
+        html: str = await self.caricaPaginaRenderizzata(url, etichettaTab=tabGirone)
         sopa = BeautifulSoup(html, "html.parser")
         gare: list[RecordGara] = []
 
@@ -102,22 +96,17 @@ class SolMilanoFipavConnector(BaseFipavConnector):
             if len(celle) < 4:
                 continue
 
-            blocchiGara = celle[0].select("div.rid-08")
-            numeroGara: str = (
-                blocchiGara[0].get_text(strip=True)
-                if blocchiGara
-                else celle[0].get_text(strip=True)
-            )
+            vociGara = self._estraiDueRigheTesto(celle[0])
+            numeroGara: str = vociGara[0] if vociGara else ""
             if not numeroGara.isdigit():
                 continue
 
-            squadreBlocchi = celle[2].select("div.rid-08")
-            if len(squadreBlocchi) < 2:
+            squadre = self._estraiDueRigheTesto(celle[2])
+            if len(squadre) < 2:
                 continue
 
-            squadraCasa: str = squadreBlocchi[0].get_text(strip=True)
-            squadraOspiti: str = squadreBlocchi[1].get_text(strip=True)
-
+            squadraCasa: str = squadre[0]
+            squadraOspiti: str = squadre[1]
             stato, setCasa, setOspiti = self.estraiRisultatoDaCelle(celle)
 
             gare.append(
@@ -145,17 +134,13 @@ class SolMilanoFipavConnector(BaseFipavConnector):
         righe: list[RigaClassifica] = []
         posizioneCorrente: int = 0
 
-        for rigaHtml in sopa.select("table tr.rz-data-row"):
+        for rigaHtml in sopa.select("table tr"):
             celle = rigaHtml.find_all("td", recursive=False)
             if len(celle) < 7:
                 continue
 
-            bloccoSquadra = celle[0].select_one("div.rid-09")
-            nomeSquadra: str = (
-                bloccoSquadra.get_text(strip=True)
-                if bloccoSquadra is not None
-                else celle[0].get_text(strip=True)
-            )
+            vociSquadra = [t.strip() for t in celle[0].stripped_strings if t.strip()]
+            nomeSquadra: str = vociSquadra[0] if vociSquadra else ""
             if not nomeSquadra:
                 continue
 
