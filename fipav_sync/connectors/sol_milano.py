@@ -40,17 +40,22 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                     await pagina.wait_for_selector("table tr", timeout=6000)
                 except Exception:
                     pass
-                if etichettaTab and "Classifica" in etichettaTab:
-                    tabsCount = await pagina.get_by_role("tab").count()
-                    nomiTab = []
-                    for i in range(min(tabsCount, 12)):
-                        tLoc = pagina.get_by_role("tab").nth(i)
-                        nomiTab.append(
-                            f"{i}:{(await tLoc.inner_text(timeout=1500)).strip()!r}|sel={await tLoc.get_attribute('aria-selected')}"
+                if etichettaTab:
+                    tabLocator = pagina.get_by_role("tab", name=etichettaTab, exact=True)
+                    if await tabLocator.count() == 0 and "Classifica" in etichettaTab:
+                        tabLocator = pagina.get_by_role("tab").filter(
+                            has_text="Classifiche"
                         )
-                    print(f"DEBUG TABS_LIST: {nomiTab}", flush=True)
-                    intestazioni = await pagina.locator("table th").all_inner_texts()
-                    print(f"DEBUG TH: {[h.strip() for h in intestazioni]}", flush=True)
+                        if await tabLocator.count() == 0:
+                            tabLocator = pagina.get_by_role("tab").filter(
+                                has_text="Classifica"
+                            )
+
+                    if await tabLocator.count() > 0:
+                        targetTab = tabLocator.first
+                        await targetTab.scroll_into_view_if_needed(timeout=3000)
+                        await targetTab.click(timeout=3000)
+                        await pagina.wait_for_timeout(1500)
 
                 print(
                     f"DEBUG TAB={etichettaTab!r} | TR={await pagina.locator('table tr').count()} | "
