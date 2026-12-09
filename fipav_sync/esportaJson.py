@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 
@@ -31,6 +32,67 @@ def isSquadraFocus(nomeSquadra: Any, squadraFocus: str) -> bool:
     if not nomeSquadra or not squadraFocus:
         return False
     return squadraFocus.strip().lower() in str(nomeSquadra).strip().lower()
+
+
+def _normalizzaNomeConfronto(nome: str) -> str:
+    return re.sub(r"\s+", " ", nome.strip().upper())
+
+
+def _estraiSquadreDaGare(gareEstratte: list[Any]) -> list[str]:
+    squadre: list[str] = []
+    viste: set[str] = set()
+
+    for record in gareEstratte:
+        for campo in (
+            ("squadraCasaRaw", "squadraCasa", "casa"),
+            ("squadraOspitiRaw", "squadraOspiti", "ospiti"),
+        ):
+            nomeGrezz = ""
+            for nomeCampo in campo:
+                valore = leggiValore(record, nomeCampo)
+                if valore:
+                    nomeGrezz = str(valore).strip()
+                    break
+            if not nomeGrezz:
+                continue
+            chiave = _normalizzaNomeConfronto(nomeGrezz)
+            if chiave not in viste:
+                viste.add(chiave)
+                squadre.append(nomeGrezz)
+
+    return squadre
+
+
+def _squadraCorrispondeAGirone(nomeSquadra: str, squadreGirone: list[str]) -> bool:
+    if not squadreGirone:
+        return True
+
+    candidato = _normalizzaNomeConfronto(nomeSquadra)
+    if not candidato:
+        return False
+
+    if candidato in {_normalizzaNomeConfronto(s) for s in squadreGirone}:
+        return True
+
+    if "..." in candidato:
+        prefisso, suffisso = candidato.split("...", maxsplit=1)
+        prefisso = prefisso.strip()
+        suffisso = suffisso.strip()
+        for squadra in squadreGirone:
+            norm = _normalizzaNomeConfronto(squadra)
+            if norm.startswith(prefisso) and norm.endswith(suffisso):
+                return True
+
+    for squadra in squadreGirone:
+        norm = _normalizzaNomeConfronto(squadra)
+        if "..." in norm:
+            prefisso, suffisso = norm.split("...", maxsplit=1)
+            prefisso = prefisso.strip()
+            suffisso = suffisso.strip()
+            if candidato.startswith(prefisso) and candidato.endswith(suffisso):
+                return True
+
+    return False
 
 
 def formattaGare(gareEstratte: list[Any], squadraFocus: str) -> list[dict[str, Any]]:
@@ -77,9 +139,13 @@ def formattaGare(gareEstratte: list[Any], squadraFocus: str) -> list[dict[str, A
 
 
 def formattaClassifica(
-    righeEstratte: list[Any], squadraFocus: str
+    righeEstratte: list[Any],
+    squadraFocus: str,
+    squadreGirone: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     classificaFormattata: list[dict[str, Any]] = []
+    elencoSquadre = squadreGirone or []
+
     for indice, riga in enumerate(righeEstratte, start=1):
         nomeSquadra = str(
             leggiValore(riga, "nomeSquadraRaw")
@@ -88,7 +154,11 @@ def formattaClassifica(
             or leggiValore(riga, "team")
             or ""
         ).strip()
-        posizione = normalizzaIntero(leggiValore(riga, "posizione")) or indice
+
+        if not _squadraCorrispondeAGirone(nomeSquadra, elencoSquadre):
+            continue
+
+        posizioneOriginale = normalizzaIntero(leggiValore(riga, "posizione")) or indice
         punti = normalizzaIntero(leggiValore(riga, "punti")) or 0
         giocate = normalizzaIntero(leggiValore(riga, "giocate")) or 0
         vinte = normalizzaIntero(leggiValore(riga, "vinte")) or 0
@@ -98,7 +168,7 @@ def formattaClassifica(
 
         classificaFormattata.append(
             {
-                "posizione": posizione,
+                "posizione": posizioneOriginale,
                 "squadra": nomeSquadra,
                 "punti": punti,
                 "giocate": giocate,
@@ -111,6 +181,9 @@ def formattaClassifica(
         )
 
     classificaFormattata.sort(key=lambda item: item["posizione"])
+    for nuovaPosizione, item in enumerate(classificaFormattata, start=1):
+        item["posizione"] = nuovaPosizione
+
     return classificaFormattata
 
 
@@ -126,7 +199,12 @@ def esportaGironeJson(
     squadraFocus: str = "BOLLATE VOLLEY ACADEMY",
 ) -> Path:
     garePulite = formattaGare(gareEstratte, squadraFocus)
-    classificaPulita = formattaClassifica(righeClassifica, squadraFocus)
+    squadreDelGirone = _estraiSquadreDaGare(gareEstratte)
+    classificaPulita = formattaClassifica(
+        righeClassifica,
+        squadraFocus,
+        squadreGirone=squadreDelGirone,
+    )
 
     payload = {
         "aggiornatoIl": datetime.now(timezone.utc).isoformat(),
