@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 import httpx
 from fipav_sync.connectors.base import BaseFipavConnector
-from fipav_sync.models import RecordGara, StatoGara
+from fipav_sync.models import RecordGara, RigaClassifica, StatoGara
 
 
 class HtmlTabellaFipavConnector(BaseFipavConnector):
@@ -61,3 +61,34 @@ class HtmlTabellaFipavConnector(BaseFipavConnector):
             )
 
         return gare
+
+    async def fetchClassifica(
+        self, codiceGirone: str, url: str
+    ) -> list[RigaClassifica]:
+        html: str = await self.scaricaHtml(url)
+        sopa = BeautifulSoup(html, "html.parser")
+        righe: list[RigaClassifica] = []
+
+        for rigaHtml in sopa.select("table.classifica tbody tr"):
+            celle = [td.get_text(strip=True) for td in rigaHtml.find_all("td")]
+            if len(celle) < 8:
+                continue
+
+            righe.append(
+                RigaClassifica(
+                    codiceStagione=self.codiceStagione,
+                    livello=self.livello,
+                    codiceComitato=self.codiceComitato,
+                    codiceGirone=codiceGirone,
+                    posizione=int(celle[0]),
+                    nomeSquadraRaw=celle[1],
+                    punti=int(celle[2]),
+                    giocate=int(celle[3]),
+                    vinte=int(celle[4]),
+                    perse=int(celle[5]),
+                    setVinti=int(celle[6]),
+                    setPersi=int(celle[7]),
+                )
+            )
+
+        return righe
