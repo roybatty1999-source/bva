@@ -58,15 +58,13 @@ jobs:
       - name: Pubblica JSON aggiornato su fipav-ingestion
         id: pubblicaJson
         run: |
-          shopt -s nullglob
-          fileJson=("public/data/fipav_"*.json)
-          if [ "${#fileJson[@]}" -eq 0 ]; then
+          if ! ls public/data/fipav_*.json >/dev/null 2>&1; then
             echo "Nessun file public/data/fipav_*.json trovato"
             exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "public/data/fipav_"*.json
+          git add -f public/data/fipav_*.json
           if ! git diff --staged --quiet; then
             git commit -m "chore(fipav): aggiorna dati JSON gironi"
             git push origin HEAD:fipav-ingestion
@@ -75,18 +73,15 @@ jobs:
             echo "Nessuna modifica ai file JSON rispetto al commit precedente"
             echo "pubblicato=false" >> "$GITHUB_OUTPUT"
           fi
-          - name: Pubblica JSON aggiornato su fipav-ingestion
-            id: pubblicaJson
-            run: |
-              if ! ls public/data/fipav_*.json >/dev/null 2>&1; then
-                echo "Nessun file public/data/fipav_*.json trovato"
-                exit 1
-              fi
-              git config user.name "github-actions[bot]"
-              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              git add -f public/data/fipav_*.json
-              if ! git diff --staged --quiet; then
-                git commit -m "chore(fipav): aggiorna dati JSON gironi"
-                git push origin HEAD:fipav-ingestion
-                echo "pubblicato=true" >> "$GITHUB_OUTPUT"
-              fi
+
+      - name: Avvia deploy su Vercel (Deploy Hook opzionale)
+        if: steps.pubblicato.outputs.pubblicato == 'true'
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK non impostato, salto chiamata deploy hook"
+            exit 0
+          fi
+          curl -fsSL -X POST "$VERCEL_DEPLOY_HOOK"
+          echo ""
