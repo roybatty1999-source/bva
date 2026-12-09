@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-09T22:06:40.813683+00:00",
+  "aggiornatoIl": "2026-12-09T22:15:17.055592+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001224-B",
     "tabGirone": "B",
     "totaleGare": 182,
-    "totaleRigheClassifica": 42
+    "totaleRigheClassifica": 14
   },
   "squadraFocus": "",
   "gare": [
@@ -1653,160 +1653,6 @@
   "classifica": [
     {
       "posizione": 1,
-      "squadra": "A.S.D. VICUS VOLLEY TEAM",
-      "punti": 18,
-      "giocate": 6,
-      "vinte": 6,
-      "perse": 0,
-      "setVinti": 18,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "VOLLEY CORREZZANA",
-      "punti": 18,
-      "giocate": 6,
-      "vinte": 6,
-      "perse": 0,
-      "setVinti": 18,
-      "setPersi": 4,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "NUOVA UMPLA BRESSO",
-      "punti": 13,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 15,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "GEAS VOLLEY NERA",
-      "punti": 12,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 14,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "TIGERS VOLLEY BERNAREGGIO ASD",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "EXPERIENCE FITNESS CLUB",
-      "punti": 9,
-      "giocate": 5,
-      "vinte": 3,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "VOLLEY LUCERNATE BLU",
-      "punti": 9,
-      "giocate": 5,
-      "vinte": 3,
-      "perse": 2,
-      "setVinti": 9,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "BOLLATE VOLLEY ACADEMY",
-      "punti": 6,
-      "giocate": 5,
-      "vinte": 2,
-      "perse": 3,
-      "setVinti": 7,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 9,
-      "squadra": "PALLAVOLO GSA",
-      "punti": 6,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 8,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 10,
-      "squadra": "POLISPORTIVA BESANESE",
-      "punti": 5,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 7,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 11,
-      "squadra": "AD ASTRA - CENTAURUS",
-      "punti": 5,
-      "giocate": 5,
-      "vinte": 2,
-      "perse": 3,
-      "setVinti": 6,
-      "setPersi": 12,
-      "isFocus": false
-    },
-    {
-      "posizione": 12,
-      "squadra": "A.S.C. BALLABIO 89",
-      "punti": 4,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 16,
-      "isFocus": false
-    },
-    {
-      "posizione": 13,
-      "squadra": "TAI SOLUTION MERATE VOLLEY",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 6,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 14,
-      "squadra": "ZEROQUATTRO VOLLEY",
-      "punti": 1,
-      "giocate": 6,
-      "vinte": 0,
-      "perse": 6,
-      "setVinti": 4,
-      "setPersi": 18,
-      "isFocus": false
-    },
-    {
-      "posizione": 15,
       "squadra": "ASIPRE FORZA E CORAGGIO MILANO",
       "punti": 15,
       "giocate": 5,
@@ -1817,7 +1663,7 @@
       "isFocus": false
     },
     {
-      "posizione": 16,
+      "posizione": 2,
       "squadra": "ALLIANZ POWERVOLLEY",
       "punti": 15,
       "giocate": 6,
@@ -1828,7 +1674,7 @@
       "isFocus": false
     },
     {
-      "posizione": 17,
+      "posizione": 3,
       "squadra": "AD ASTRA - DRACO",
       "punti": 15,
       "giocate": 6,
@@ -1839,7 +1685,7 @@
       "isFocus": false
     },
     {
-      "posizione": 18,
+      "posizione": 4,
       "squadra": "A.S.D. VOLLEY TEAM PIOLTELLO",
       "punti": 14,
       "giocate": 6,
@@ -1850,7 +1696,7 @@
       "isFocus": false
     },
     {
-      "posizione": 19,
+      "posizione": 5,
       "squadra": "KIVIAL MI3 VOLLEY",
       "punti": 11,
       "giocate": 6,
@@ -1861,7 +1707,7 @@
       "isFocus": false
     },
     {
-      "posizione": 20,
+      "posizione": 6,
       "squadra": "POL. KOLBE VOLLEY MILANO",
       "punti": 10,
       "giocate": 5,
@@ -1872,7 +1718,7 @@
       "isFocus": false
     },
     {
-      "posizione": 21,
+      "posizione": 7,
       "squadra": "ASO CERNUSCO",
       "punti": 10,
       "giocate": 6,
@@ -1883,7 +1729,7 @@
       "isFocus": false
     },
     {
-      "posizione": 22,
+      "posizione": 8,
       "squadra": "NAVIGLI VOLLEY SSD",
       "punti": 8,
       "giocate": 6,
@@ -1894,7 +1740,7 @@
       "isFocus": false
     },
     {
-      "posizione": 23,
+      "posizione": 9,
       "squadra": "GEAS VOLLEY ROSSA",
       "punti": 8,
       "giocate": 6,
@@ -1905,7 +1751,7 @@
       "isFocus": false
     },
     {
-      "posizione": 24,
+      "posizione": 10,
       "squadra": "VOLLEY LUCERNATE BIANCA",
       "punti": 7,
       "giocate": 6,
@@ -1916,7 +1762,7 @@
       "isFocus": false
     },
     {
-      "posizione": 25,
+      "posizione": 11,
       "squadra": "PEGASUS - AG MILANO",
       "punti": 4,
       "giocate": 6,
@@ -1927,7 +1773,7 @@
       "isFocus": false
     },
     {
-      "posizione": 26,
+      "posizione": 12,
       "squadra": "A.S.D. AQUILA AZZURRA MELZO",
       "punti": 4,
       "giocate": 6,
@@ -1938,7 +1784,7 @@
       "isFocus": false
     },
     {
-      "posizione": 27,
+      "posizione": 13,
       "squadra": "ASD GATE VOLLEY MILANO",
       "punti": 2,
       "giocate": 6,
@@ -1949,167 +1795,13 @@
       "isFocus": false
     },
     {
-      "posizione": 28,
+      "posizione": 14,
       "squadra": "CRAZY VOLLEY ROZZANO YOUNG",
       "punti": 0,
       "giocate": 6,
       "vinte": 0,
       "perse": 6,
       "setVinti": 2,
-      "setPersi": 18,
-      "isFocus": false
-    },
-    {
-      "posizione": 29,
-      "squadra": "S.R.V. MILANO",
-      "punti": 20,
-      "giocate": 7,
-      "vinte": 7,
-      "perse": 0,
-      "setVinti": 21,
-      "setPersi": 3,
-      "isFocus": false
-    },
-    {
-      "posizione": 30,
-      "squadra": "G.S. VOLLEY MAGENTA",
-      "punti": 16,
-      "giocate": 6,
-      "vinte": 5,
-      "perse": 1,
-      "setVinti": 17,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 31,
-      "squadra": "POSC GIO...ISSA RHO",
-      "punti": 14,
-      "giocate": 6,
-      "vinte": 5,
-      "perse": 1,
-      "setVinti": 17,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 32,
-      "squadra": "CRAZY VOLLEY ROZZANO",
-      "punti": 12,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 14,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 33,
-      "squadra": "VOMIEN SS MARTIRI",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 34,
-      "squadra": "VOLLEY LUCERNATE GIALLA",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 15,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 35,
-      "squadra": "BILLA VOLLEY TEAM UNDER25",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 13,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 36,
-      "squadra": "PROGETTO VOLLEY LAINATE",
-      "punti": 10,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 13,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 37,
-      "squadra": "S.O.I. INVERUNO",
-      "punti": 9,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 9,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 38,
-      "squadra": "OLYMPIA BUCCINASCO",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 15,
-      "isFocus": false
-    },
-    {
-      "posizione": 39,
-      "squadra": "AD ASTRA - ALPHA",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 40,
-      "squadra": "ASD ASCOR BETTOLINO",
-      "punti": 3,
-      "giocate": 5,
-      "vinte": 1,
-      "perse": 4,
-      "setVinti": 3,
-      "setPersi": 13,
-      "isFocus": false
-    },
-    {
-      "posizione": 41,
-      "squadra": "PRO VOLLEY ABBIATEGRASSO",
-      "punti": 2,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 42,
-      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE",
-      "punti": 1,
-      "giocate": 6,
-      "vinte": 0,
-      "perse": 6,
-      "setVinti": 4,
       "setPersi": 18,
       "isFocus": false
     }
