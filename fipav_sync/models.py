@@ -1,5 +1,5 @@
 from enum import Enum
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 
 class LivelloFipav(str, Enum):
@@ -15,10 +15,48 @@ class StatoGara(str, Enum):
     RINVIATA = "rinviata"
 
 
+class ConfigurazioneGirone(BaseModel):
+    codiceGirone: str = Field(min_length=1)
+    livello: LivelloFipav
+    codiceComitato: str = Field(min_length=1)
+    urlCalendario: HttpUrl
+    urlClassifica: HttpUrl
+    attivo: bool = True
+
+
+class RigaClassifica(BaseModel):
+    codiceStagione: str = Field(min_length=4)
+    livello: LivelloFipav
+    codiceComitato: str = Field(min_length=1)
+    codiceGirone: str = Field(min_length=1)
+    posizione: int = Field(ge=1)
+    nomeSquadraRaw: str = Field(min_length=2)
+    punti: int = Field(ge=0)
+    giocate: int = Field(ge=0)
+    vinte: int = Field(ge=0)
+    perse: int = Field(ge=0)
+    setVinti: int = Field(ge=0)
+    setPersi: int = Field(ge=0)
+
+    @field_validator("nomeSquadraRaw")
+    @classmethod
+    def pulisciNomeSquadra(cls, valore: str) -> str:
+        pulito: str = " ".join(valore.split()).strip()
+        if not pulito:
+            raise ValueError("Nome squadra vuoto")
+        return pulito
+
+    @model_validator(mode="after")
+    def validaPartite(self) -> "RigaClassifica":
+        if self.vinte + self.perse > self.giocate:
+            raise ValueError("Somma vinte + perse superiore alle gare giocate")
+        return self
+
+
 class RecordGara(BaseModel):
     codiceStagione: str = Field(min_length=4)
     livello: LivelloFipav
-    codiceComitato: str = Field(min_length=2)
+    codiceComitato: str = Field(min_length=1)
     codiceGirone: str = Field(min_length=1)
     numeroGara: str = Field(min_length=1)
     squadraCasaRaw: str = Field(min_length=2)
