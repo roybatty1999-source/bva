@@ -7,7 +7,9 @@ from fipav_sync.models import RecordGara, RigaClassifica, StatoGara
 class SolMilanoFipavConnector(BaseFipavConnector):
     """Connettore per il portale Blazor/Radzen sol.milano.federvolley.it."""
 
-    async def caricaPaginaRenderizzata(self, url: str) -> str:
+    async def caricaPaginaRenderizzata(
+        self, url: str, etichettaTab: str | None = None
+    ) -> str:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             pagina = await browser.new_page()
@@ -20,6 +22,19 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                 await pagina.wait_for_selector(
                     "table.rz-grid-table, table", timeout=10000
                 )
+
+                if etichettaTab:
+                    tabLocator = pagina.get_by_role("tab", name=etichettaTab)
+                    if await tabLocator.count() > 0:
+                        await tabLocator.first.click()
+                        await pagina.wait_for_timeout(800)
+                    else:
+                        testoLocator = pagina.locator(
+                            "button, a, div, span", has_text=etichettaTab
+                        )
+                        if await testoLocator.count() > 0:
+                            await testoLocator.first.click()
+                            await pagina.wait_for_timeout(800)
 
                 erroreVisibile = await pagina.locator("#blazor-error-ui").is_visible()
                 if erroreVisibile:
@@ -103,10 +118,60 @@ class SolMilanoFipavConnector(BaseFipavConnector):
         return gare
 
     async def fetchClassifica(
-        self, codiceGirone: str, url: str
+        self, codiceGirone: str, url: str, etichettaTab: str | None = "Classifica"
     ) -> list[RigaClassifica]:
-        html: str = await self.caricaPaginaRenderizzata(url)
+        html: str = await self.caricaPaginaRenderizzata(url, etichettaTab=etichettaTab)
         sopa = BeautifulSoup(html, "html.parser")
         righe: list[RigaClassifica] = []
-        _ = sopa
+        posizioneCorrente: int = 0
+
+        for rigaHtml in sopa.select("table tr.rz-data-row"):
+            celle = rigaHtml.find_all("td", recursive=False)
+            if len(celle) < 7:
+                continue
+
+            bloccoSquadra = celle[0].select_one("div.rid-09")
+            nomeSquadra: str = (
+                bloccoSquadra.get_text(strip=True)
+                if bloccoSquadra is not None
+                else celle[0].get_text(strip=True)
+            )
+            if not nomeSquadra:
+                continue
+
+            puntiTesto: str = celle[1].get_text(strip=True)
+            giocateTesto: str = celle[2].get_text(strip=True)
+            vinteTesto: str = celle[3].get_text(strip=True)
+            perseTesto: str = celle[4].get_text(strip=True)
+            setVintiTesto: str = celle[5].get_text(strip=True)
+            setPersiTesto: str = celle[6].get_text(strip=True)
+
+            if not (
+                puntiTesto.isdigit()
+                and giocateTesto.isdigit()
+                and vinteTesto.isdigit()
+                and perseTesto.isdigit()
+                and setVintiTesto.isdigit()
+                and setPersiTesto.isdigit()
+            ):
+                continue
+
+            posizioneCorrente += 1
+            righe.append(
+                RigaClassifica(
+                    codiceStagione=self.codiceStagione,
+                    livello=self.livello,
+                    codiceComitato=self.codiceComitato,
+                    codiceGirone=codiceGirone,
+                    posizione=posizioneCorrente,
+                    nomeSquadraRaw=nomeSquadra,
+                    punti=int(puntiTesto),
+                    giocate=int(giocateTesto),
+                    vinte=int(vinteTesto),
+                    perse=int(perseTesto),
+                    setVinti=int(setVintiTesto),
+                    setPersi=int(setPersiTesto),
+                )
+            )
+
         return righe
