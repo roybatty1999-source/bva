@@ -1,0 +1,29 @@
+{
+  "stagione": "2026-2027",
+  "gironi": [
+    {
+      "codiceGirone": "NAZ_B_01",
+      "livello": "nazionale",
+      "codiceComitato": "FIPAV",
+      "urlCalendario": "https://example.invalid/nazionale/calendario",
+      "urlClassifica": "https://example.invalid/nazionale/classifica",
+      "attivo": false
+    },
+    {
+      "codiceGirone": "REG_C_A",
+      "livello": "regionale",
+      "codiceComitato": "CR_LOMB",
+      "urlCalendario": "https://example.invalid/regionale/calendario",
+      "urlClassifica": "https://example.invalid/regionale/classifica",
+      "attivo": false
+    },
+    {
+      "codiceGirone": "PROV_U16F_A",
+      "livello": "provinciale",
+      "codiceComitato": "CT_MI",
+      "urlCalendario": "https://example.invalid/provinciale/calendario",
+      "urlClassifica": "https://example.invalid/provinciale/classifica",
+      "attivo": false
+    }
+  ]
+}
