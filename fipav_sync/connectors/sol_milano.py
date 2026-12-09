@@ -175,3 +175,8 @@ class SolMilanoFipavConnector(BaseFipavConnector):
             )
 
         return righe
+        
+# In caricaPaginaRenderizzata, dopo il click eventuale sulla tab:
+print("DEBUG URL:", pagina.url, "| TITOLO:", await pagina.title())
+print("DEBUG TR count:", await pagina.locator("table tr").count())
+print("DEBUG RZ-DATA-ROW count:", await pagina.locator("table tr.rz-data-row").count())
