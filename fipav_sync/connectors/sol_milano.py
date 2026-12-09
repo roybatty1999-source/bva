@@ -44,7 +44,17 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                 print("DEBUG URL:", pagina.url, "| TITOLO:", await pagina.title())
                 print("DEBUG TR count:", await pagina.locator("table tr").count())
                 print("DEBUG RZ-DATA-ROW count:", await pagina.locator("table tr.rz-data-row").count())
-                
+
+                html_corrente = await pagina.content()
+                sopa_debug = BeautifulSoup(html_corrente, "html.parser")
+                for idx, tr in enumerate(sopa_debug.select("table tr")[:8]):
+                    celle = tr.find_all(["td", "th"])
+                    testi = [c.get_text(" ", strip=True) for c in celle]
+                    print(
+                        f"ROW {idx} class={tr.get('class')} n_celle={len(celle)} testi={testi}",
+                        flush=True,
+                    )
+                    
                 return await pagina.content()
             finally:
                 await browser.close()
