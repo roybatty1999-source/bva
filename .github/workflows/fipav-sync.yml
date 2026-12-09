@@ -20,5 +20,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+        - name: Installa dipendenze Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Installa browser Playwright
+        run: python -m playwright install chromium --with-deps
+
       - name: Run FIPAV sync script
         run: python -m fipav_sync.main
