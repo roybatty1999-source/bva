@@ -54,7 +54,12 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                         f"ROW {idx} class={tr.get('class')} n_celle={len(celle)} testi={testi}",
                         flush=True,
                     )
-                    
+                for t_idx, tbl in enumerate(sopa_debug.select("table")):
+                    prime_righe = [
+                        [c.get_text(" ", strip=True) for c in r.find_all(["td", "th"])]
+                        for r in tbl.select("tr")[:3]
+                    ]
+                    print(f"TABLE {t_idx} class={tbl.get('class')} rows={len(tbl.select('tr'))} sample={prime_righe}", flush=True)    
                 return await pagina.content()
             finally:
                 await browser.close()
