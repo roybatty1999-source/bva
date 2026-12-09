@@ -16,11 +16,11 @@ class SolMilanoFipavConnector(BaseFipavConnector):
             try:
                 await pagina.goto(
                     url,
-                    wait_until="networkidle",
+                    wait_until="domcontentloaded",
                     timeout=int(self.timeoutSecondi * 1000),
                 )
                 await pagina.wait_for_selector(
-                    "table.rz-grid-table, table", timeout=10000
+                    "table.rz-grid-table, table", timeout=5000
                 )
 
                 if etichettaTab:
