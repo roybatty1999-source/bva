@@ -1,6 +1,9 @@
 name: FIPAV Data Sync
 
 on:
+  push:
+    branches:
+      - fipav-ingestion
   workflow_dispatch: {}
   schedule:
     - cron: "0 8,18 * * *"
