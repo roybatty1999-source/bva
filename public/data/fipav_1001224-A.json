@@ -1,0 +1,2117 @@
+{
+  "aggiornatoIl": "2026-12-09T20:35:45.935767+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001224-A",
+    "tabGirone": "A",
+    "totaleGare": 182,
+    "totaleRigheClassifica": 42
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "1500",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1501",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1502",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1503",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1504",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1505",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1506",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1507",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1508",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1509",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1510",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1511",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1512",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1513",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1514",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1515",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1516",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1517",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1518",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1519",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1520",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1521",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1522",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1523",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1524",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1525",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1526",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1527",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1528",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1529",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1530",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1531",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1532",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1533",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1534",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1535",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1536",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1537",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1538",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1539",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1540",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1541",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1542",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1543",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1544",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1545",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1546",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1547",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1548",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1549",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1550",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1551",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1552",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1553",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1554",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1555",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1556",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1557",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1558",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1559",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1560",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1561",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1562",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1563",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1564",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1565",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1566",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1567",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1568",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1569",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1570",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1571",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1572",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1573",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1574",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1575",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1576",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1577",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1578",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1579",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1580",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1581",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1582",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1583",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1584",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1585",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1586",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1587",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1588",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1589",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1590",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1591",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1592",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1593",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1594",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1595",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1596",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1597",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1598",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1599",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1600",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1601",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1602",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1603",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1604",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1605",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1606",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1607",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1608",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1609",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1610",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1611",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1612",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1613",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1614",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1615",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1616",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1617",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1618",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1619",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1620",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1621",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1622",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1623",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1624",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1625",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1626",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1627",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1628",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1629",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1630",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1631",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1632",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1633",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1634",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1635",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1636",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1637",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1638",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1639",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1640",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1641",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1642",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1643",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1644",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1645",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1646",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1647",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1648",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1649",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1650",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1651",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1652",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1653",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1654",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1655",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1656",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1657",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1658",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1659",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1660",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1661",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "A.S.C. BALLABIO 89",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1662",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1663",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1664",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1665",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1666",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1667",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1668",
+      "squadraCasa": "AD ASTRA - CENTAURUS",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1669",
+      "squadraCasa": "NUOVA UMPLA BRESSO",
+      "squadraOspiti": "VOLLEY LUCERNATE BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1670",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1671",
+      "squadraCasa": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "squadraOspiti": "VOLLEY CORREZZANA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1672",
+      "squadraCasa": "TAI SOLUTION MERATE VOLLEY",
+      "squadraOspiti": "POLISPORTIVA BESANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1673",
+      "squadraCasa": "PALLAVOLO GSA",
+      "squadraOspiti": "ZEROQUATTRO VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1674",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "GEAS VOLLEY NERA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1675",
+      "squadraCasa": "A.S.C. BALLABIO 89",
+      "squadraOspiti": "PALLAVOLO GSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1676",
+      "squadraCasa": "ZEROQUATTRO VOLLEY",
+      "squadraOspiti": "TAI SOLUTION MERATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1677",
+      "squadraCasa": "POLISPORTIVA BESANESE",
+      "squadraOspiti": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1678",
+      "squadraCasa": "VOLLEY CORREZZANA",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1679",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "NUOVA UMPLA BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1680",
+      "squadraCasa": "VOLLEY LUCERNATE BLU",
+      "squadraOspiti": "AD ASTRA - CENTAURUS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1681",
+      "squadraCasa": "GEAS VOLLEY NERA",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "A.S.D. VICUS VOLLEY TEAM",
+      "punti": 18,
+      "giocate": 6,
+      "vinte": 6,
+      "perse": 0,
+      "setVinti": 18,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "VOLLEY CORREZZANA",
+      "punti": 18,
+      "giocate": 6,
+      "vinte": 6,
+      "perse": 0,
+      "setVinti": 18,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "NUOVA UMPLA BRESSO",
+      "punti": 13,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 15,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "GEAS VOLLEY NERA",
+      "punti": 12,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 14,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "TIGERS VOLLEY BERNAREGGIO ASD",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "EXPERIENCE FITNESS CLUB",
+      "punti": 9,
+      "giocate": 5,
+      "vinte": 3,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "VOLLEY LUCERNATE BLU",
+      "punti": 9,
+      "giocate": 5,
+      "vinte": 3,
+      "perse": 2,
+      "setVinti": 9,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 6,
+      "giocate": 5,
+      "vinte": 2,
+      "perse": 3,
+      "setVinti": 7,
+      "setPersi": 10,
+      "isFocus": true
+    },
+    {
+      "posizione": 9,
+      "squadra": "PALLAVOLO GSA",
+      "punti": 6,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 8,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 10,
+      "squadra": "POLISPORTIVA BESANESE",
+      "punti": 5,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 7,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 11,
+      "squadra": "AD ASTRA - CENTAURUS",
+      "punti": 5,
+      "giocate": 5,
+      "vinte": 2,
+      "perse": 3,
+      "setVinti": 6,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 12,
+      "squadra": "A.S.C. BALLABIO 89",
+      "punti": 4,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 13,
+      "squadra": "TAI SOLUTION MERATE VOLLEY",
+      "punti": 3,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 6,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 14,
+      "squadra": "ZEROQUATTRO VOLLEY",
+      "punti": 1,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 4,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 15,
+      "squadra": "ASIPRE FORZA E CORAGGIO MILANO",
+      "punti": 15,
+      "giocate": 5,
+      "vinte": 5,
+      "perse": 0,
+      "setVinti": 15,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 16,
+      "squadra": "ALLIANZ POWERVOLLEY",
+      "punti": 15,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 15,
+      "setPersi": 5,
+      "isFocus": false
+    },
+    {
+      "posizione": 17,
+      "squadra": "AD ASTRA - DRACO",
+      "punti": 15,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 15,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 18,
+      "squadra": "A.S.D. VOLLEY TEAM PIOLTELLO",
+      "punti": 14,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 15,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 19,
+      "squadra": "KIVIAL MI3 VOLLEY",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 15,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 20,
+      "squadra": "POL. KOLBE VOLLEY MILANO",
+      "punti": 10,
+      "giocate": 5,
+      "vinte": 3,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 21,
+      "squadra": "ASO CERNUSCO",
+      "punti": 10,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 11,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 22,
+      "squadra": "NAVIGLI VOLLEY SSD",
+      "punti": 8,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 12,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 23,
+      "squadra": "GEAS VOLLEY ROSSA",
+      "punti": 8,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 10,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 24,
+      "squadra": "VOLLEY LUCERNATE BIANCA",
+      "punti": 7,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 11,
+      "setPersi": 13,
+      "isFocus": false
+    },
+    {
+      "posizione": 25,
+      "squadra": "PEGASUS - AG MILANO",
+      "punti": 4,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 6,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 26,
+      "squadra": "A.S.D. AQUILA AZZURRA MELZO",
+      "punti": 4,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 8,
+      "setPersi": 15,
+      "isFocus": false
+    },
+    {
+      "posizione": 27,
+      "squadra": "ASD GATE VOLLEY MILANO",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 4,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 28,
+      "squadra": "CRAZY VOLLEY ROZZANO YOUNG",
+      "punti": 0,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 2,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 29,
+      "squadra": "S.R.V. MILANO",
+      "punti": 20,
+      "giocate": 7,
+      "vinte": 7,
+      "perse": 0,
+      "setVinti": 21,
+      "setPersi": 3,
+      "isFocus": false
+    },
+    {
+      "posizione": 30,
+      "squadra": "G.S. VOLLEY MAGENTA",
+      "punti": 16,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 17,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 31,
+      "squadra": "POSC GIO...ISSA RHO",
+      "punti": 14,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 17,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 32,
+      "squadra": "CRAZY VOLLEY ROZZANO",
+      "punti": 12,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 14,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 33,
+      "squadra": "VOMIEN SS MARTIRI",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 34,
+      "squadra": "VOLLEY LUCERNATE GIALLA",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 15,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 35,
+      "squadra": "BILLA VOLLEY TEAM UNDER25",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 13,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 36,
+      "squadra": "PROGETTO VOLLEY LAINATE",
+      "punti": 10,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 13,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 37,
+      "squadra": "S.O.I. INVERUNO",
+      "punti": 9,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 9,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 38,
+      "squadra": "OLYMPIA BUCCINASCO",
+      "punti": 3,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 15,
+      "isFocus": false
+    },
+    {
+      "posizione": 39,
+      "squadra": "AD ASTRA - ALPHA",
+      "punti": 3,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 40,
+      "squadra": "ASD ASCOR BETTOLINO",
+      "punti": 3,
+      "giocate": 5,
+      "vinte": 1,
+      "perse": 4,
+      "setVinti": 3,
+      "setPersi": 13,
+      "isFocus": false
+    },
+    {
+      "posizione": 41,
+      "squadra": "PRO VOLLEY ABBIATEGRASSO",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 42,
+      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "punti": 1,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 4,
+      "setPersi": 18,
+      "isFocus": false
+    }
+  ]
+}
