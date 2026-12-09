@@ -28,15 +28,24 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                     print(f"DEBUG CLICK TAB start: {etichettaTab!r}", flush=True)
                     tabLocator = pagina.get_by_role("tab", name=etichettaTab, exact=True)
                     if await tabLocator.count() > 0:
+                        await tabLocator.first.scroll_into_view_if_needed(timeout=3000)
                         await tabLocator.first.click(timeout=3000)
-                        await pagina.wait_for_timeout(800)
+                        await pagina.wait_for_timeout(1200)
                     else:
-                        candLocator = pagina.locator("button, a, [role='tab']").filter(
-                            has_text=etichettaTab
-                        )
-                        if await candLocator.count() > 0:
-                            await candLocator.first.click(timeout=3000)
-                            await pagina.wait_for_timeout(800)
+                        candLocator = pagina.locator(
+                            "button, a, [role='tab'], div, span"
+                        ).filter(has_text=etichettaTab)
+                        nCand = await candLocator.count()
+                        print(f"DEBUG CAND count for {etichettaTab!r}: {nCand}", flush=True)
+                        for idx in range(min(nCand, 10)):
+                            el = candLocator.nth(idx)
+                            if await el.is_visible():
+                                testoEl = (await el.inner_text(timeout=1500)).strip()
+                                if len(testoEl) <= 40:
+                                    await el.scroll_into_view_if_needed(timeout=2000)
+                                    await el.click(timeout=3000)
+                                    await pagina.wait_for_timeout(1200)
+                                    break
                     print(f"DEBUG CLICK TAB end: {etichettaTab!r}", flush=True)
 
                 print(
