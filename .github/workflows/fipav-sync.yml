@@ -89,7 +89,4 @@ jobs:
                 git commit -m "chore(fipav): aggiorna dati JSON gironi"
                 git push origin HEAD:fipav-ingestion
                 echo "pubblicato=true" >> "$GITHUB_OUTPUT"
-              else
-                echo "Nessuna modifica ai file JSON rispetto al commit precedente"
-                echo "pubblicato=false" >> "$GITHUB_OUTPUT"
               fi
