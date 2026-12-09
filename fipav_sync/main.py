@@ -1,8 +1,8 @@
-
 import asyncio
 import json
 from pathlib import Path
 from fipav_sync.connectors.sol_milano import SolMilanoFipavConnector
+from fipav_sync.esportaJson import esportaGironeJson
 from fipav_sync.idempotenza import calcolaHashClassifica, calcolaHashGara
 from fipav_sync.models import LivelloCompetizione
 
@@ -18,6 +18,32 @@ def costruisciConnettore(
         livello=livello,
         codiceComitato=comitato,
     )
+
+
+def estraiTabGirone(codiceGirone: str) -> str:
+    if "-" in codiceGirone:
+        suffisso: str = codiceGirone.rsplit("-", maxsplit=1)[-1].strip()
+        if suffisso:
+            return suffisso
+    return "A"
+
+
+def determinaSquadraFocus(
+    datiConfig: dict[str, object], girone: dict[str, object]
+) -> str:
+    squadraGirone: object = girone.get("squadraFocus")
+    if squadraGirone:
+        return str(squadraGirone).strip()
+
+    squadreMonitorate: list[object] = list(girone.get("squadreMonitorate", []))
+    if squadreMonitorate:
+        return str(squadreMonitorate[0]).strip()
+
+    squadraConfig: object = datiConfig.get("squadraFocus")
+    if squadraConfig:
+        return str(squadraConfig).strip()
+
+    return "BOLLATE VOLLEY ACADEMY"
 
 
 async def eseguiSincronizzazioneGirone(
@@ -65,6 +91,23 @@ async def eseguiSincronizzazioneGirone(
                 f"  [CLASSIFICA #{riga.posizione}] {riga.nomeSquadraRaw} "
                 f"| pt={riga.punti} g={riga.giocate} v={riga.vinte} p={riga.perse} | hash={hashRiga[:12]}"
             )
+
+    squadraFocus: str = determinaSquadraFocus(datiConfig, girone)
+    tabGirone: str = estraiTabGirone(codiceGirone)
+    percorsoJson: Path = Path(f"public/data/fipav_{codiceGirone}.json")
+
+    fileSalvato: Path = esportaGironeJson(
+        gareEstratte=gare,
+        righeClassifica=classifica,
+        percorsoOutput=percorsoJson,
+        codiceGirone=codiceGirone,
+        codiceStagione=str(connettore.codiceStagione),
+        livello=str(connettore.livello.value if hasattr(connettore.livello, "value") else connettore.livello),
+        codiceComitato=str(connettore.codiceComitato),
+        tabGirone=tabGirone,
+        squadraFocus=squadraFocus,
+    )
+    print(f"Esportato JSON girone {codiceGirone} in {fileSalvato}")
 
 
 async def main() -> None:
