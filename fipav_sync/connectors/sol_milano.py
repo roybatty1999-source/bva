@@ -27,10 +27,6 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                         break
                     except Exception as exc:
                         ultimoErrore = exc
-                        print(
-                            f"DEBUG GOTO retry {tentativo + 1}/3 su {url}: {exc}",
-                            flush=True,
-                        )
                         await pagina.wait_for_timeout(2500)
 
                 if ultimoErrore is not None:
@@ -40,6 +36,7 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                     await pagina.wait_for_selector("table tr", timeout=6000)
                 except Exception:
                     pass
+
                 if etichettaTab:
                     tabLocator = pagina.get_by_role("tab", name=etichettaTab, exact=True)
                     if await tabLocator.count() == 0 and "Classifica" in etichettaTab:
@@ -57,11 +54,9 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                         await targetTab.click(timeout=3000)
                         await pagina.wait_for_timeout(1500)
 
-                print(
-                    f"DEBUG TAB={etichettaTab!r} | TR={await pagina.locator('table tr').count()} | "
-                    f"PRIMA_RIGA={await pagina.locator('table tr').first.inner_text() if await pagina.locator('table tr').count() > 0 else 'NONE'}",
-                    flush=True,
-                )
+                erroreVisibile = await pagina.locator("#blazor-error-ui").is_visible()
+                if erroreVisibile:
+                    raise RuntimeError(f"Errore applicativo Blazor rilevato su {url}")
 
                 return await pagina.content()
             finally:
