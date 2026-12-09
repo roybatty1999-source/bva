@@ -83,3 +83,4 @@ class RecordGara(BaseModel):
             if self.setCasa == self.setOspiti:
                 raise ValueError("I set vinti non possono coincidere")
         return self
+LivelloCompetizione = LivelloFipav        
