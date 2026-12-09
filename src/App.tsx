@@ -79,6 +79,7 @@ interface PartitaRecord {
   addettoArbitro: string;
   arbitro: string;
   note: string;
+  variazione: boolean;
 }
 
 interface SegnalazioneGara {
@@ -117,6 +118,7 @@ interface PayloadPartitaDb {
   addettoArbitro: string | null;
   arbitro: string | null;
   note: string | null;
+  variazione: boolean;
 }
 
 interface BozzaValidazione {
@@ -2315,6 +2317,7 @@ export default function App() {
         addettoArbitro: estraiCampoTesto(riga, ['addetto_arbitro', 'addettoArbitro']),
         arbitro: estraiCampoTesto(riga, ['arbitro']),
         note: estraiCampoTesto(riga, ['note']),
+        variazione: estraiBooleano(riga.variazione),
       };
     });
 
@@ -3449,6 +3452,9 @@ export default function App() {
         addettoArbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
         arbitro: arbitroPulito !== '' ? arbitroPulito : null,
         note: notePulito !== '' ? notePulito : null,
+        variazione: idInModifica
+          ? (partite.find((item) => item.id === idInModifica)?.variazione ?? false)
+          : false,
       },
       palestraSelezionata: palestraScelta,
       partiteDelGiorno,
@@ -3483,6 +3489,7 @@ export default function App() {
       addetto_arbitro: payloadCorrente.addettoArbitro,
       arbitro: payloadCorrente.arbitro,
       note: payloadCorrente.note,
+      variazione: payloadCorrente.variazione,
     };
 
     if (idInModifica) {
@@ -3539,6 +3546,28 @@ export default function App() {
     setEsitoControllo(null);
   }
 
+  async function gestisciToggleVariazione(partita: PartitaRecord) {
+    setErroreMessaggio('');
+    setAvvisoSuccesso('');
+
+    const nuovoStato = !partita.variazione;
+
+    const { error } = await supabase
+      .from('partite')
+      .update({ variazione: nuovoStato })
+      .eq('id', partita.id);
+
+    if (error) {
+      setErroreMessaggio(`Errore aggiornamento variazione: ${error.message}`);
+      return;
+    }
+
+    setPartite((precedenti) =>
+      precedenti.map((item) =>
+        item.id === partita.id ? { ...item, variazione: nuovoStato } : item
+      )
+    );
+  }
   const intervalloSettimanaCorrente = useMemo(() => {
     if (!filtroSettimana) return null;
     return calcolaIntervalloSettimanaIso(filtroSettimana);
@@ -4572,8 +4601,8 @@ export default function App() {
                   <table className="w-full border-collapse border border-slate-300 text-left text-xs">
                     <thead>
                       <tr className="bg-slate-100 text-[11px] font-semibold text-slate-700">
-                        <th className="w-8 border border-slate-300 bg-slate-200/70 px-1 py-1 text-center font-mono">
-                          #
+                        <th className="w-16 border border-slate-300 bg-slate-200/70 px-1.5 py-1 text-center">
+                          Var
                         </th>
                         <th className="border border-slate-300 px-2 py-1 text-center">
                           N°
@@ -4621,7 +4650,9 @@ export default function App() {
                           const conflittiRiga =
                             esitoControllo?.dettaglioPerPartita.get(partita.id) ?? [];
                           const haEvidenzaAudit = conflittiRiga.length > 0;
-                          const sfondoRiga = haEvidenzaAudit
+                      const sfondoRiga = partita.variazione
+                            ? 'bg-rose-100'
+                            : haEvidenzaAudit
                             ? 'bg-amber-100'
                             : indiceRiga % 2 === 1
                             ? 'bg-slate-50'
@@ -4630,10 +4661,25 @@ export default function App() {
                           return (
                             <tr
                               key={partita.id}
-                              className={`align-middle ${sfondoRiga} hover:bg-sky-50/60`}
+                              className={`align-middle ${sfondoRiga} ${
+                                partita.variazione
+                                  ? 'hover:bg-rose-200/70'
+                                  : 'hover:bg-sky-50/60'
+                              }`}
                             >
-                              <td className="border border-slate-300 bg-slate-100/80 px-1 py-1.5 text-center font-mono text-[11px] font-semibold text-slate-500">
-                                {indiceRiga + 1}
+                              <td className="border border-slate-300 px-1.5 py-1 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => void gestisciToggleVariazione(partita)}
+                                  aria-pressed={partita.variazione}
+                                  className={`inline-flex min-w-[42px] items-center justify-center rounded border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                                    partita.variazione
+                                      ? 'border-red-700 bg-red-600 text-white hover:bg-red-700'
+                                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  {partita.variazione ? 'On' : 'Off'}
+                                </button>
                               </td>
                               <td className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-center font-mono font-bold text-slate-900">
                                 {partita.numero || ''}
