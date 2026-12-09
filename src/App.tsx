@@ -3477,6 +3477,7 @@ export default function App() {
       palestra_id: normalizzaUuidNullable(payloadCorrente.palestraId),
       palestra: payloadCorrente.palestra,
       allenatore: payloadCorrente.allenatore,
+      dirigente: payloadCorrente.dirigente,
       refertista: payloadCorrente.refertista,
       dae: payloadCorrente.dae,
       addetto_arbitro: payloadCorrente.addettoArbitro,
