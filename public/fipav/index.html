@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIPAV SOL Milano — Bollate Volley Academy</title>
+  <style>
+    :root {
+      --sfondo: #f4f6f9;
+      --superficie: #ffffff;
+      --testo: #0f172a;
+      --testoSecondario: #475569;
+      --bordo: #e2e8f0;
+      --accento: #0f172a;
+      --evidenzaSfondo: #eff6ff;
+      --evidenzaBordo: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--sfondo);
+      color: var(--testo);
+      line-height: 1.45;
+    }
+
+    .contenitore {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .intestazione {
+      background: var(--superficie);
+      border: 1px solid var(--bordo);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .intestazione h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .sottotitolo {
+      margin: 0;
+      color: var(--testoSecondario);
+      font-size: 0.92rem;
+    }
+
+    .statoConnessione {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--testo);
+    }
+
+    .puntoStato {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .riepilogoGriglia {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .schedaMetrica {
+      background: var(--superficie);
+      border: 1px solid var(--bordo);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .etichettaMetrica {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--testoSecondario);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .valoreMetrica {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .notaMetrica {
+      font-size: 0.84rem;
+      color: var(--testoSecondario);
+      margin-top: 4px;
+    }
+
+    .layoutPrincipale {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layoutPrincipale {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pannello {
+      background: var(--superficie);
+      border: 1px solid var(--bordo);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .intestazionePannello {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .intestazionePannello h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .barraFiltri {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      background: var(--superficie);
+      color: var(--testo);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    button.attivo {
+      background: var(--accento);
+      color: #ffffff;
+      border-color: var(--accento);
+    }
+
+    input[type="search"] {
+      min-width: 190px;
+      flex: 1 1 180px;
+    }
+
+    .tabellaWrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--bordo);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    td.incontroCella {
+      white-space: normal;
+      min-width: 210px;
+    }
+
+    th {
+      color: var(--testoSecondario);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #f8fafc;
+    }
+
+    tr.evidenza {
+      background: var(--evidenzaSfondo);
+    }
+
+    tr.evidenza td:first-child {
+      border-left: 3px solid var(--evidenzaBordo);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .stato-omologata {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .stato-disputata {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .stato-programmata {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .messaggioVuoto {
+      padding: 20px;
+      text-align: center;
+      color: var(--testoSecondario);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenitore">
+    <header class="intestazione">
+      <div>
+        <h1 id="titoloPagina">Servizio FIPAV — Bollate Volley Academy</h1>
+        <p id="sottotitoloPagina" class="sottotitolo">
+          Consultazione diretta calendari, risultati e classifiche senza reindirizzamento al portale FIPAV
+        </p>
+      </div>
+      <div class="statoConnessione">
+        <span id="puntoStato" class="puntoStato"></span>
+        <span id="testoStato">In attesa dei dati...</span>
+      </div>
+    </header>
+
+    <section class="riepilogoGriglia" aria-label="Riepilogo squadra">
+      <div class="schedaMetrica">
+        <div class="etichettaMetrica">Girone attivo</div>
+        <div id="valoreGirone" class="valoreMetrica">—</div>
+        <div id="notaGirone" class="notaMetrica">Stagione e comitato</div>
+      </div>
+      <div class="schedaMetrica">
+        <div class="etichettaMetrica">Posizione e Punti</div>
+        <div id="valorePosizione" class="valoreMetrica">—</div>
+        <div id="notaClassifica" class="notaMetrica">Bollate Volley Academy</div>
+      </div>
+      <div class="schedaMetrica">
+        <div class="etichettaMetrica">Set Vinti / Persi</div>
+        <div id="valoreSet" class="valoreMetrica">—</div>
+        <div id="notaSet" class="notaMetrica">Bilancio gare giocate</div>
+      </div>
+      <div class="schedaMetrica">
+        <div class="etichettaMetrica">Ultimo aggiornamento</div>
+        <div id="valoreAggiornamento" class="valoreMetrica">—</div>
+        <div id="notaConteggi" class="notaMetrica">Gare e righe classifica</div>
+      </div>
+    </section>
+
+    <main class="layoutPrincipale">
+      <section class="pannello" aria-label="Classifica girone">
+        <div class="intestazionePannello">
+          <h2>Classifica</h2>
+          <span id="conteggioClassifica" class="sottotitolo"></span>
+        </div>
+        <div class="tabellaWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Squadra</th>
+                <th>Pt</th>
+                <th>G</th>
+                <th>V</th>
+                <th>P</th>
+                <th>Set</th>
+              </tr>
+            </thead>
+            <tbody id="corpoClassifica">
+              <tr><td colspan="7" class="messaggioVuoto">Caricamento classifica...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pannello" aria-label="Calendario e risultati">
+        <div class="intestazionePannello">
+          <h2>Calendario e Risultati</h2>
+          <span id="conteggioGare" class="sottotitolo"></span>
+        </div>
+
+        <div class="barraFiltri">
+          <button id="btnTutte" class="attivo" type="button">Tutte le gare</button>
+          <button id="btnFocus" type="button">Solo Bollate Volley Academy</button>
+          <select id="filtroStato" aria-label="Filtra per stato gara">
+            <option value="tutte">Tutti gli stati</option>
+            <option value="programmata">Programmata</option>
+            <option value="disputata">Disputata</option>
+            <option value="omologata">Omologata</option>
+          </select>
+          <input
+            id="ricercaGara"
+            type="search"
+            placeholder="Cerca squadra o n° gara..."
+            aria-label="Cerca squadra o numero gara"
+          />
+        </div>
+
+        <div class="tabellaWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Incontro</th>
+                <th>Stato</th>
+                <th>Set</th>
+              </tr>
+            </thead>
+            <tbody id="corpoGare">
+              <tr><td colspan="4" class="messaggioVuoto">Caricamento gare...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const percorsoJson = "./data/fipav_1001224-A.json";
+    let datiCaricati = null;
+    let soloFocus = false;
+
+    function formattaData(isoString) {
+      if (!isoString) return "Non disponibile";
+      const dataObj = new Date(isoString);
+      if (Number.isNaN(dataObj.getTime())) return isoString;
+      return dataObj.toLocaleString("it-IT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function classeBadgeStato(stato) {
+      if (stato === "omologata") return "badge stato-omologata";
+      if (stato === "disputata") return "badge stato-disputata";
+      return "badge stato-programmata";
+    }
+
+    function aggiornaRiepilogo(dati) {
+      const girone = dati.girone || {};
+      const classifica = Array.isArray(dati.classifica) ? dati.classifica : [];
+      const gare = Array.isArray(dati.gare) ? dati.gare : [];
+      const rigaFocus = classifica.find((r) => Boolean(r.isFocus));
+
+      document.getElementById("titoloPagina").textContent =
+        `Servizio FIPAV — ${dati.squadraFocus || "Bollate Volley Academy"}`;
+      document.getElementById("valoreGirone").textContent =
+        girone.codiceGirone || "1001224-A";
+      document.getElementById("notaGirone").textContent =
+        `${girone.codiceStagione || ""} · ${girone.livello || "Territoriale"} (${girone.codiceComitato || "MI"})`;
+
+      if (rigaFocus) {
+        document.getElementById("valorePosizione").textContent =
+          `${rigaFocus.posizione}° · ${rigaFocus.punti} pt`;
+        document.getElementById("notaClassifica").textContent =
+          `${rigaFocus.giocate} giocate (${rigaFocus.vinte} V / ${rigaFocus.perse} P)`;
+        document.getElementById("valoreSet").textContent =
+          `${rigaFocus.setVinti} / ${rigaFocus.setPersi}`;
+        document.getElementById("notaSet").textContent =
+          `Quoziente set: ${rigaFocus.setPersi > 0 ? (rigaFocus.setVinti / rigaFocus.setPersi).toFixed(2) : "—"}`;
+      } else {
+        document.getElementById("valorePosizione").textContent = "—";
+        document.getElementById("notaClassifica").textContent =
+          dati.squadraFocus || "Squadra non in classifica";
+        document.getElementById("valoreSet").textContent = "—";
+      }
+
+      document.getElementById("valoreAggiornamento").textContent =
+        formattaData(dati.aggiornatoIl);
+      document.getElementById("notaConteggi").textContent =
+        `${gare.length} gare · ${classifica.length} righe classifica`;
+      document.getElementById("testoStato").textContent =
+        `Dati sincronizzati · Girone ${girone.codiceGirone || "1001224-A"}`;
+    }
+
+    function renderClassifica(righe) {
+      const corpo = document.getElementById("corpoClassifica");
+      document.getElementById("conteggioClassifica").textContent =
+        `${righe.length} squadre`;
+
+      if (!righe.length) {
+        corpo.innerHTML = `<tr><td colspan="7" class="messaggioVuoto">Nessuna riga classifica disponibile.</td></tr>`;
+        return;
+      }
+
+      corpo.innerHTML = "";
+      for (const riga of righe) {
+        const tr = document.createElement("tr");
+        if (riga.isFocus) tr.className = "evidenza";
+        tr.innerHTML = `
+          <td>${riga.posizione}</td>
+          <td>${riga.squadra}</td>
+          <td><strong>${riga.punti}</strong></td>
+          <td>${riga.giocate}</td>
+          <td>${riga.vinte}</td>
+          <td>${riga.perse}</td>
+          <td>${riga.setVinti} - ${riga.setPersi}</td>
+        `;
+        corpo.appendChild(tr);
+      }
+    }
+
+    function renderGare(gare) {
+      const corpo = document.getElementById("corpoGare");
+      const statoSelezionato = document.getElementById("filtroStato").value;
+      const termineRicerca = document
+        .getElementById("ricercaGara")
+        .value.trim()
+        .toLowerCase();
+
+      const filtrate = gare.filter((gara) => {
+        if (soloFocus && !gara.coinvolgeFocus) return false;
+        if (statoSelezionato !== "tutte" && gara.stato !== statoSelezionato) return false;
+        if (termineRicerca) {
+          const numero = String(gara.numeroGara || "").toLowerCase();
+          const casa = String(gara.squadraCasa || "").toLowerCase();
+          const ospiti = String(gara.squadraOspiti || "").toLowerCase();
+          const matcha =
+            numero.includes(termineRicerca) ||
+            casa.includes(termineRicerca) ||
+            ospiti.includes(termineRicerca);
+          if (!matcha) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("conteggioGare").textContent =
+        `${filtrate.length} su ${gare.length} gare`;
+
+      if (!filtrate.length) {
+        corpo.innerHTML = `<tr><td colspan="4" class="messaggioVuoto">Nessuna gara corrisponde ai filtri selezionati.</td></tr>`;
+        return;
+      }
+
+      corpo.innerHTML = "";
+      for (const gara of filtrate) {
+        const tr = document.createElement("tr");
+        if (gara.coinvolgeFocus) tr.className = "evidenza";
+        const haSet = gara.setCasa !== null && gara.setCasa !== undefined &&
+                      gara.setOspiti !== null && gara.setOspiti !== undefined;
+        const punteggio = haSet ? `${gara.setCasa} - ${gara.setOspiti}` : "—";
+        const statoTesto = gara.stato || "programmata";
+
+        tr.innerHTML = `
+          <td>${gara.numeroGara}</td>
+          <td class="incontroCella">${gara.squadraCasa} <strong>vs</strong> ${gara.squadraOspiti}</td>
+          <td><span class="${classeBadgeStato(statoTesto)}">${statoTesto}</span></td>
+          <td><strong>${punteggio}</strong></td>
+        `;
+        corpo.appendChild(tr);
+      }
+    }
+
+    async function inizializzaPagina() {
+      try {
+        const risposta = await fetch(percorsoJson, { cache: "no-store" });
+        if (!risposta.ok) {
+          throw new Error(`HTTP ${risposta.status}`);
+        }
+        datiCaricati = await risposta.json();
+        aggiornaRiepilogo(datiCaricati);
+        renderClassifica(datiCaricati.classifica || []);
+        renderGare(datiCaricati.gare || []);
+      } catch (errore) {
+        document.getElementById("puntoStato").style.background = "#dc2626";
+        document.getElementById("testoStato").textContent = "Dati non disponibili";
+        document.getElementById("corpoClassifica").innerHTML =
+          `<tr><td colspan="7" class="messaggioVuoto">Impossibile leggere ${percorsoJson} (${errore.message}).</td></tr>`;
+        document.getElementById("corpoGare").innerHTML =
+          `<tr><td colspan="4" class="messaggioVuoto">Verifica che il file JSON sia presente nel percorso previsto.</td></tr>`;
+      }
+    }
+
+    document.getElementById("btnTutte").addEventListener("click", () => {
+      soloFocus = false;
+      document.getElementById("btnTutte").classList.add("attivo");
+      document.getElementById("btnFocus").classList.remove("attivo");
+      if (datiCaricati) renderGare(datiCaricati.gare || []);
+    });
+
+    document.getElementById("btnFocus").addEventListener("click", () => {
+      soloFocus = true;
+      document.getElementById("btnFocus").classList.add("attivo");
+      document.getElementById("btnTutte").classList.remove("attivo");
+      if (datiCaricati) renderGare(datiCaricati.gare || []);
+    });
+
+    document.getElementById("filtroStato").addEventListener("change", () => {
+      if (datiCaricati) renderGare(datiCaricati.gare || []);
+    });
+
+    document.getElementById("ricercaGara").addEventListener("input", () => {
+      if (datiCaricati) renderGare(datiCaricati.gare || []);
+    });
+
+    inizializzaPagina();
+  </script>
+</body>
+</html>
