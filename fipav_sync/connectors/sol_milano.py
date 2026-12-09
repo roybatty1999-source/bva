@@ -32,21 +32,28 @@ class SolMilanoFipavConnector(BaseFipavConnector):
     def estraiRisultatoDaCelle(
         self, celle: list[object]
     ) -> tuple[StatoGara, int | None, int | None]:
-        valoriNumerici: list[int] = []
-        for cella in celle[3:5]:
-            for blocco in cella.select("div.rid-08"):
-                testo: str = blocco.get_text(strip=True)
-                if testo.isdigit():
-                    valoriNumerici.append(int(testo))
+        blocchiSet = celle[3].select("div.rid-08")
+        setNumerici: list[int] = [
+            int(b.get_text(strip=True))
+            for b in blocchiSet
+            if b.get_text(strip=True).isdigit()
+        ]
 
-        if len(valoriNumerici) >= 2:
-            setCasa: int = valoriNumerici[0]
-            setOspiti: int = valoriNumerici[1]
-            if max(setCasa, setOspiti) == 3 and setCasa != setOspiti:
-                return StatoGara.OMOLOGATA, setCasa, setOspiti
-            return StatoGara.DISPUTATA, setCasa, setOspiti
+        if len(setNumerici) < 2:
+            return StatoGara.PROGRAMMATA, None, None
 
-        return StatoGara.PROGRAMMATA, None, None
+        setCasa: int = setNumerici[0]
+        setOspiti: int = setNumerici[1]
+
+        stato: StatoGara = StatoGara.DISPUTATA
+        if len(celle) > 4:
+            bloccoParziali = celle[4].select_one("div.rid-08[title]")
+            if bloccoParziali is not None:
+                titoloStato: str = str(bloccoParziali.get("title", "")).strip().lower()
+                if "omologata" in titoloStato:
+                    stato = StatoGara.OMOLOGATA
+
+        return stato, setCasa, setOspiti
 
     async def fetchCalendarioERisultati(
         self, codiceGirone: str, url: str
