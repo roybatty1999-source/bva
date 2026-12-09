@@ -32,14 +32,5 @@
       "etichettaTabClassifica": "Classifica Gir. C",
       "squadreMonitorate": []
     },
-    {
-      "codice": "1001224-D",
-      "nome": "1^ Divisione Maschile - Girone D",
-      "livello": "TERRITORIALE",
-      "connettore": "sol_milano",
-      "url": "https://www.sol.milano.federvolley.it/calendarioris/1001224/2026",
-      "etichettaTabClassifica": "Classifica Gir. D",
-      "squadreMonitorate": []
-    }
   ]
 }
