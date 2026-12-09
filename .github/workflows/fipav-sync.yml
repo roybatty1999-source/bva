@@ -42,20 +42,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: playwright-shell-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
 
       - name: Installa browser Playwright
         run: |
           if [ "${{ steps.cachePlaywright.outputs.cache-hit }}" != "true" ]; then
-            python -m playwright install chromium --with-deps
-          else
-            python -m playwright install-deps chromium
+            python -m playwright install chromium --only-shell
           fi
 
       - name: Esegui sincronizzazione FIPAV
         run: python -m fipav_sync.main
 
       - name: Pubblica JSON aggiornato su fipav-ingestion
+        id: pubblicaJson
         run: |
           if [ ! -f "public/data/fipav_1001224-A.json" ]; then
             echo "File public/data/fipav_1001224-A.json non trovato"
@@ -67,4 +66,13 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "chore(fipav): aggiorna dati JSON girone"
             git push origin HEAD:fipav-ingestion
+            echo "aggiornato=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "aggiornato=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Avvia deploy preview su Vercel
+        if: steps.pubblicaJson.outputs.aggiornato == 'true' && env.VERCEL_DEPLOY_HOOK != ''
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -s -X POST "$VERCEL_DEPLOY_HOOK"
