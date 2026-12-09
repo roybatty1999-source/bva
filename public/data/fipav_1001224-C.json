@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-09T22:27:56.966961+00:00",
+  "aggiornatoIl": "2026-12-09T22:39:39.623353+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001224-C",
     "tabGirone": "C",
     "totaleGare": 182,
-    "totaleRigheClassifica": 14
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "",
   "gare": [
@@ -1650,160 +1650,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "S.R.V. MILANO",
-      "punti": 20,
-      "giocate": 7,
-      "vinte": 7,
-      "perse": 0,
-      "setVinti": 21,
-      "setPersi": 3,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "G.S. VOLLEY MAGENTA",
-      "punti": 16,
-      "giocate": 6,
-      "vinte": 5,
-      "perse": 1,
-      "setVinti": 17,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "POSC GIO...ISSA RHO",
-      "punti": 14,
-      "giocate": 6,
-      "vinte": 5,
-      "perse": 1,
-      "setVinti": 17,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "PROGETTO VOLLEY LAINATE",
-      "punti": 13,
-      "giocate": 7,
-      "vinte": 4,
-      "perse": 3,
-      "setVinti": 16,
-      "setPersi": 12,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "CRAZY VOLLEY ROZZANO",
-      "punti": 12,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 14,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "VOLLEY LUCERNATE GIALLA",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 15,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "VOMIEN SS MARTIRI",
-      "punti": 11,
-      "giocate": 7,
-      "vinte": 4,
-      "perse": 3,
-      "setVinti": 13,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "BILLA VOLLEY TEAM UNDER25",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 13,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 9,
-      "squadra": "S.O.I. INVERUNO",
-      "punti": 9,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 9,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 10,
-      "squadra": "OLYMPIA BUCCINASCO",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 15,
-      "isFocus": false
-    },
-    {
-      "posizione": 11,
-      "squadra": "AD ASTRA - ALPHA",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 12,
-      "squadra": "ASD ASCOR BETTOLINO",
-      "punti": 3,
-      "giocate": 5,
-      "vinte": 1,
-      "perse": 4,
-      "setVinti": 3,
-      "setPersi": 13,
-      "isFocus": false
-    },
-    {
-      "posizione": 13,
-      "squadra": "PRO VOLLEY ABBIATEGRASSO",
-      "punti": 2,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 14,
-      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE",
-      "punti": 1,
-      "giocate": 6,
-      "vinte": 0,
-      "perse": 6,
-      "setVinti": 4,
-      "setPersi": 18,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }
