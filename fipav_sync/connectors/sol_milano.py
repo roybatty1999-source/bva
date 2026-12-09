@@ -25,21 +25,19 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                     pass
 
                 if etichettaTab:
-                    tabLocator = pagina.get_by_role("tab", name=etichettaTab)
+                    print(f"DEBUG CLICK TAB start: {etichettaTab!r}", flush=True)
+                    tabLocator = pagina.get_by_role("tab", name=etichettaTab, exact=True)
                     if await tabLocator.count() > 0:
-                        await tabLocator.first.click(timeout=4000)
+                        await tabLocator.first.click(timeout=3000)
                         await pagina.wait_for_timeout(800)
                     else:
-                        testoLocator = pagina.locator(
-                            "button, a, div, span", has_text=etichettaTab
+                        candLocator = pagina.locator("button, a, [role='tab']").filter(
+                            has_text=etichettaTab
                         )
-                        if await testoLocator.count() > 0:
-                            await testoLocator.first.click(timeout=4000)
+                        if await candLocator.count() > 0:
+                            await candLocator.first.click(timeout=3000)
                             await pagina.wait_for_timeout(800)
-
-                erroreVisibile = await pagina.locator("#blazor-error-ui").is_visible()
-                if erroreVisibile:
-                    raise RuntimeError(f"Errore applicativo Blazor rilevato su {url}")
+                    print(f"DEBUG CLICK TAB end: {etichettaTab!r}", flush=True)
 
                 print(
                     f"DEBUG TAB={etichettaTab!r} | TR={await pagina.locator('table tr').count()} | "
