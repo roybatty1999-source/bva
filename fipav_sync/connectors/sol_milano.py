@@ -41,6 +41,12 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                 if erroreVisibile:
                     raise RuntimeError(f"Errore applicativo Blazor rilevato su {url}")
 
+                print(
+                    f"DEBUG TAB={etichettaTab!r} | TR={await pagina.locator('table tr').count()} | "
+                    f"PRIMA_RIGA={await pagina.locator('table tr').first.inner_text() if await pagina.locator('table tr').count() > 0 else 'NONE'}",
+                    flush=True,
+                )
+
                 return await pagina.content()
             finally:
                 await browser.close()
