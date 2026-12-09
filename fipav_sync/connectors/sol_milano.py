@@ -14,16 +14,32 @@ class SolMilanoFipavConnector(BaseFipavConnector):
             browser = await p.chromium.launch(headless=True)
             pagina = await browser.new_page()
             try:
-                await pagina.goto(
-                    url,
-                    wait_until="domcontentloaded",
-                    timeout=int(self.timeoutSecondi * 1000),
-                )
+                timeoutGoto = max(int(self.timeoutSecondi * 1000), 25000)
+                ultimoErrore = None
+                for tentativo in range(3):
+                    try:
+                        await pagina.goto(
+                            url,
+                            wait_until="domcontentloaded",
+                            timeout=timeoutGoto,
+                        )
+                        ultimoErrore = None
+                        break
+                    except Exception as exc:
+                        ultimoErrore = exc
+                        print(
+                            f"DEBUG GOTO retry {tentativo + 1}/3 su {url}: {exc}",
+                            flush=True,
+                        )
+                        await pagina.wait_for_timeout(2500)
+
+                if ultimoErrore is not None:
+                    raise ultimoErrore
+
                 try:
                     await pagina.wait_for_selector("table tr", timeout=6000)
                 except Exception:
                     pass
-
                 if etichettaTab and "Classifica" in etichettaTab:
                     tabsCount = await pagina.get_by_role("tab").count()
                     nomiTab = []
