@@ -57,9 +57,13 @@ jobs:
 
       - name: Pubblica JSON aggiornato su fipav-ingestion
         run: |
+          if [ ! -f "public/data/fipav_1001224-A.json" ]; then
+            echo "File public/data/fipav_1001224-A.json non trovato"
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/fipav_1001224-A.json
+          git add -f public/data/fipav_1001224-A.json
           if ! git diff --staged --quiet; then
             git commit -m "chore(fipav): aggiorna dati JSON girone"
             git push origin HEAD:fipav-ingestion
