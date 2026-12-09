@@ -75,9 +75,14 @@ jobs:
             echo "Nessuna modifica ai file JSON rispetto al commit precedente"
             echo "pubblicato=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Avvia deploy su Vercel (Deploy Hook opzionale)
-        if: steps.pubblicato.outputs.pubblicato == 'true' && secrets.VERCEL_DEPLOY_HOOK != ''
-        run: |
-          curl -fsSL -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
-          echo ""
+          - name: Avvia deploy su Vercel (Deploy Hook opzionale)
+            if: steps.pubblicato.outputs.pubblicato == 'true'
+            env:
+              VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+            run: |
+              if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+                echo "VERCEL_DEPLOY_HOOK non impostato, salto chiamata deploy hook"
+                exit 0
+              fi
+              curl -fsSL -X POST "$VERCEL_DEPLOY_HOOK"
+              echo ""
