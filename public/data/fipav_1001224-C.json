@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-09T22:15:30.922137+00:00",
+  "aggiornatoIl": "2026-12-09T22:27:56.966961+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -1686,6 +1686,17 @@
     },
     {
       "posizione": 4,
+      "squadra": "PROGETTO VOLLEY LAINATE",
+      "punti": 13,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 16,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
       "squadra": "CRAZY VOLLEY ROZZANO",
       "punti": 12,
       "giocate": 6,
@@ -1693,17 +1704,6 @@
       "perse": 2,
       "setVinti": 14,
       "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "VOMIEN SS MARTIRI",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
       "isFocus": false
     },
     {
@@ -1719,10 +1719,10 @@
     },
     {
       "posizione": 7,
-      "squadra": "BILLA VOLLEY TEAM UNDER25",
+      "squadra": "VOMIEN SS MARTIRI",
       "punti": 11,
-      "giocate": 6,
-      "vinte": 3,
+      "giocate": 7,
+      "vinte": 4,
       "perse": 3,
       "setVinti": 13,
       "setPersi": 11,
@@ -1730,8 +1730,8 @@
     },
     {
       "posizione": 8,
-      "squadra": "PROGETTO VOLLEY LAINATE",
-      "punti": 10,
+      "squadra": "BILLA VOLLEY TEAM UNDER25",
+      "punti": 11,
       "giocate": 6,
       "vinte": 3,
       "perse": 3,
