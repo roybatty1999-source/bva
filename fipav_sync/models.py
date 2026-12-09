@@ -6,6 +6,7 @@ class LivelloFipav(str, Enum):
     NAZIONALE = "nazionale"
     REGIONALE = "regionale"
     PROVINCIALE = "provinciale"
+    TERRITORIALE = "provinciale"
 
 
 class StatoGara(str, Enum):
