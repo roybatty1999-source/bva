@@ -8,6 +8,7 @@ from fipav_sync.models import LivelloCompetizione
 
 percorsoGironiScoperti = Path("config/gironiScoperti.json")
 percorsoConfigFallback = Path("config/gironi.json")
+percorsoIndiceGironi = Path("public/data/indiceGironi.json")
 
 
 def costruisciConnettore(
@@ -62,6 +63,7 @@ def espandiGironiDaScoperti(
     for voce in vociScoperte:
         campId = str(voce.get("campionatoId") or "").strip()
         urlCamp = str(voce.get("url") or "").strip()
+        nomeCampionato = str(voce.get("campionato") or "").strip()
         if not campId or not urlCamp:
             continue
 
@@ -105,7 +107,8 @@ def espandiGironiDaScoperti(
             gironiEspansi.append(
                 {
                     "codice": codiceGirone,
-                    "nome": f"{voce.get('campionato', codiceGirone)} - Girone {gir}",
+                    "campionato": nomeCampionato or codiceGirone,
+                    "nome": f"{nomeCampionato or codiceGirone} - Girone {gir}",
                     "livello": str(datiBase.get("livello") or "TERRITORIALE"),
                     "connettore": "sol_milano",
                     "url": urlCamp,
@@ -116,6 +119,37 @@ def espandiGironiDaScoperti(
             )
 
     return gironiEspansi
+
+
+def scriviIndiceGironi(
+    gironiSincronizzati: list[dict[str, object]],
+    percorsoIndice: Path = percorsoIndiceGironi,
+) -> None:
+    vociIndice: list[dict[str, object]] = []
+    for girone in gironiSincronizzati:
+        codiceGirone = str(girone.get("codice") or "").strip()
+        if not codiceGirone:
+            continue
+        fileRelativo = f"fipav_{codiceGirone}.json"
+        if not Path(f"public/data/{fileRelativo}").exists():
+            continue
+        vociIndice.append(
+            {
+                "codiceGirone": codiceGirone,
+                "campionato": str(girone.get("campionato") or girone.get("nome") or codiceGirone),
+                "nome": str(girone.get("nome") or codiceGirone),
+                "file": fileRelativo,
+                "squadraFocus": str(girone.get("squadraFocus") or ""),
+                "squadreMonitorate": list(girone.get("squadreMonitorate") or []),
+            }
+        )
+
+    percorsoIndice.parent.mkdir(parents=True, exist_ok=True)
+    percorsoIndice.write_text(
+        json.dumps(vociIndice, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    print(f"Aggiornato indice gironi in {percorsoIndice} ({len(vociIndice)} voci)")
 
 
 async def eseguiSincronizzazioneGirone(
@@ -201,8 +235,16 @@ async def main() -> None:
     else:
         gironi = list(datiBase.get("gironi", []))
 
+    gironiCompletati: list[dict[str, object]] = []
     for girone in gironi:
-        await eseguiSincronizzazioneGirone(datiBase, girone)
+        try:
+            await eseguiSincronizzazioneGirone(datiBase, girone)
+            gironiCompletati.append(girone)
+        except Exception as exc:
+            codice = str(girone.get("codice") or "SCONOSCIUTO")
+            print(f"Errore sincronizzazione girone {codice}: {exc}")
+
+    scriviIndiceGironi(gironiCompletati)
 
 
 if __name__ == "__main__":
