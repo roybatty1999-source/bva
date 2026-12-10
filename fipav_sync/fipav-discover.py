@@ -677,7 +677,7 @@ async def main() -> None:
                 }
             """)
 
-            for numPag in etichehettePagine:
+            for numPag in etichettePagine:
                 await vaiPaginaElenco(pagina, numPag, forzaRicarica=True)
                 righe = await leggiRigheElenco(pagina)
 
