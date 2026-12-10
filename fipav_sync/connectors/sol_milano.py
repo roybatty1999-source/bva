@@ -33,26 +33,36 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                     raise ultimoErrore
 
                 try:
-                    await pagina.wait_for_selector("table tr", timeout=6000)
+                    await pagina.wait_for_selector("table tr", timeout=7000)
                 except Exception:
                     pass
 
                 if etichettaTab:
                     tabLocator = pagina.get_by_role("tab", name=etichettaTab, exact=True)
                     if await tabLocator.count() == 0 and "Classifica" in etichettaTab:
-                        tabLocator = pagina.get_by_role("tab").filter(
+                        selettoriCandidati = (
+                            '[role="tab"], .rz-tabview-nav li, .rz-tabview-nav a, '
+                            '.rz-tabview-nav button, button, a'
+                        )
+                        tabLocator = pagina.locator(selettoriCandidati).filter(
                             has_text="Classifiche"
                         )
                         if await tabLocator.count() == 0:
-                            tabLocator = pagina.get_by_role("tab").filter(
+                            tabLocator = pagina.locator(selettoriCandidati).filter(
                                 has_text="Classifica"
                             )
 
                     if await tabLocator.count() > 0:
                         targetTab = tabLocator.first
-                        await targetTab.scroll_into_view_if_needed(timeout=3000)
-                        await targetTab.click(timeout=3000)
-                        await pagina.wait_for_timeout(1500)
+                        try:
+                            await targetTab.scroll_into_view_if_needed(timeout=3000)
+                            await targetTab.click(timeout=3000)
+                        except Exception:
+                            try:
+                                await targetTab.click(force=True, timeout=3000)
+                            except Exception:
+                                pass
+                        await pagina.wait_for_timeout(1800)
 
                 erroreVisibile = await pagina.locator("#blazor-error-ui").is_visible()
                 if erroreVisibile:
@@ -148,6 +158,10 @@ class SolMilanoFipavConnector(BaseFipavConnector):
 
         return gare
 
+    def _estraiIntero(self, testo: str) -> int | None:
+        pulito = "".join(ch for ch in (testo or "") if ch.isdigit())
+        return int(pulito) if pulito else None
+
     async def fetchClassifica(
         self, codiceGirone: str, url: str, etichettaTab: str | None = "Classifica"
     ) -> list[RigaClassifica]:
@@ -161,44 +175,61 @@ class SolMilanoFipavConnector(BaseFipavConnector):
             if len(celle) < 7:
                 continue
 
+            # Caso 1: formato classico con squadra in celle[0] e 6 colonne numeriche in celle[1..6]
             vociSquadra = [t.strip() for t in celle[0].stripped_strings if t.strip()]
             nomeSquadra: str = vociSquadra[0] if vociSquadra else ""
-            if not nomeSquadra:
-                continue
+            numeriClassici = [self._estraiIntero(celle[i].get_text(" ", strip=True)) for i in range(1, 7)]
 
-            puntiTesto: str = celle[1].get_text(strip=True)
-            giocateTesto: str = celle[2].get_text(strip=True)
-            vinteTesto: str = celle[3].get_text(strip=True)
-            perseTesto: str = celle[4].get_text(strip=True)
-            setVintiTesto: str = celle[5].get_text(strip=True)
-            setPersiTesto: str = celle[6].get_text(strip=True)
-
-            if not (
-                puntiTesto.isdigit()
-                and giocateTesto.isdigit()
-                and vinteTesto.isdigit()
-                and perseTesto.isdigit()
-                and setVintiTesto.isdigit()
-                and setPersiTesto.isdigit()
-            ):
-                continue
+            if nomeSquadra and not nomeSquadra.isdigit() and all(n is not None for n in numeriClassici):
+                puntiVal, giocateVal, vinteVal, perseVal, svVal, spVal = numeriClassici  # type: ignore[misc]
+            else:
+                # Caso 2: eventuale colonna iniziale numerica seguita dal nome squadra e da almeno 6 numeri
+                testi = [" ".join(c.get_text(" ", strip=True).split()) for c in celle]
+                idxSquadra = -1
+                for i, txt in enumerate(testi):
+                    if txt and not txt.replace(".", "").isdigit() and len(txt) >= 2:
+                        idxSquadra = i
+                        break
+                if idxSquadra == -1:
+                    continue
+                nomeSquadra = testi[idxSquadra]
+                valoriDopo = [
+                    n for n in (self._estraiIntero(t) for t in testi[idxSquadra + 1 :]) if n is not None
+                ]
+                if len(valoriDopo) < 6:
+                    continue
+                puntiVal, giocateVal, vinteVal, perseVal, svVal, spVal = valoriDopo[:6]
 
             posizioneCorrente += 1
-            righe.append(
-                RigaClassifica(
-                    codiceStagione=self.codiceStagione,
-                    livello=self.livello,
-                    codiceComitato=self.codiceComitato,
-                    codiceGirone=codiceGirone,
-                    posizione=posizioneCorrente,
-                    nomeSquadraRaw=nomeSquadra,
-                    punti=int(puntiTesto),
-                    giocate=int(giocateTesto),
-                    vinte=int(vinteTesto),
-                    perse=int(perseTesto),
-                    setVinti=int(setVintiTesto),
-                    setPersi=int(setPersiTesto),
+            try:
+                righe.append(
+                    RigaClassifica(
+                        codiceStagione=self.codiceStagione,
+                        livello=self.livello,
+                        codiceComitato=self.codiceComitato,
+                        codiceGirone=codiceGirone,
+                        posizione=posizioneCorrente,
+                        nomeSquadraRaw=nomeSquadra,
+                        punti=puntiVal,
+                        giocate=giocateVal,
+                        vinte=vinteVal,
+                        perse=perseVal,
+                        setVinti=svVal,
+                        setPersi=spVal,
+                    )
                 )
+            except Exception:
+                continue
+
+        if not righe:
+            totTabelle = len(sopa.select("table"))
+            totRighe = len(sopa.select("table tr"))
+            primeRighe = [
+                " | ".join(c.get_text(" ", strip=True) for c in tr.find_all("td", recursive=False)[:5])
+                for tr in sopa.select("table tr")[:3]
+            ]
+            print(
+                f"[DIAG CLASSIFICA {codiceGirone}] tabelle={totTabelle}, tr={totRighe}, primeRighe={primeRighe}"
             )
 
         return righe
