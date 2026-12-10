@@ -14,8 +14,6 @@
         --accent: #38bdf8;
         --focusBg: rgba(56, 189, 248, 0.14);
         --focusBorder: rgba(56, 189, 248, 0.45);
-        --ok: #22c55e;
-        --warn: #eab308;
       }
 
       * {
@@ -32,7 +30,7 @@
       }
 
       .contenitore {
-        max-width: 1040px;
+        max-width: 1080px;
         margin: 0 auto;
       }
 
@@ -65,8 +63,19 @@
       .controlli {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 10px;
         margin-bottom: 20px;
+      }
+
+      select.selettoreGirone {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--cardBorder);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        min-width: 280px;
       }
 
       button.filtroBtn {
@@ -191,11 +200,14 @@
       </header>
 
       <div class="controlli">
+        <select id="selettoreGirone" class="selettoreGirone" aria-label="Seleziona girone o squadra">
+          <option value="">Caricamento gironi...</option>
+        </select>
         <button type="button" class="filtroBtn attivo" id="btnTutteGare">Tutte le gare</button>
-        <button type="button" class="filtroBtn" id="btnSoloFocus">Solo squadra focus</button>
+        <button type="button" class="filtroBtn" id="btnSoloFocus">Solo squadre monitorate</button>
       </div>
 
-      <div id="avvisoStato" class="messaggioStato">Lettura del file dati...</div>
+      <div id="avvisoStato" class="messaggioStato">Lettura dei file dati...</div>
 
       <div class="griglia" id="contenutoDati" style="display: none;">
         <section class="pannello">
@@ -239,9 +251,29 @@
     </div>
 
     <script>
-      const percorsoJson = "../data/fipav_1001224-A.json";
+      const baseDati = "../data";
+      const fileIndice = `${baseDati}/indiceGironi.json`;
+      const codiciFallback = [
+        "1001225-F",
+        "1001224-A",
+        "1001227-E",
+        "1001230-F",
+        "1001240-K",
+        "1001240-J",
+        "1001242-G",
+        "1001241-E",
+        "1001244-G",
+        "1001246-B",
+        "1001249-F",
+        "1001234-D",
+        "1001233-B",
+        "1001233-A",
+      ];
+
+      let elencoGironi = [];
+      let voceSelezionata = null;
       let datiCaricati = null;
-      let mostraSoloFocus = false;
+      let mostraSoloMonitorate = false;
 
       function escapeTesto(valore) {
         return String(valore ?? "")
@@ -267,7 +299,26 @@
         return "-";
       }
 
-      function renderClassifica(righe) {
+      function squadreAttiveNormalizzate(dati, voce) {
+        const nomi = [];
+        const listaVoce = Array.isArray(voce?.squadreMonitorate) ? voce.squadreMonitorate : [];
+        const listaDati = Array.isArray(dati?.squadreMonitorate) ? dati.squadreMonitorate : [];
+        for (const n of [...listaVoce, ...listaDati, dati?.squadraFocus, voce?.squadraFocus]) {
+          const pulito = String(n || "").trim().toUpperCase();
+          if (pulito && !nomi.includes(pulito)) {
+            nomi.push(pulito);
+          }
+        }
+        return nomi;
+      }
+
+      function isSquadraMonitorata(nomeSquadra, squadreAttive) {
+        const up = String(nomeSquadra || "").trim().toUpperCase();
+        if (!up || squadreAttive.length === 0) return false;
+        return squadreAttive.some((sq) => up.includes(sq) || sq.includes(up));
+      }
+
+      function renderClassifica(righe, squadreAttive) {
         const corpo = document.getElementById("corpoClassifica");
         if (!Array.isArray(righe) || righe.length === 0) {
           corpo.innerHTML = '<tr><td colspan="8" class="metaTesto">Nessuna riga in classifica.</td></tr>';
@@ -276,7 +327,8 @@
 
         corpo.innerHTML = righe
           .map((riga) => {
-            const classeRiga = riga.isFocus ? ' class="rigaFocus"' : "";
+            const evidenzia = Boolean(riga.isFocus) || isSquadraMonitorata(riga.squadra, squadreAttive);
+            const classeRiga = evidenzia ? ' class="rigaFocus"' : "";
             return `
               <tr${classeRiga}>
                 <td class="num">${escapeTesto(riga.posizione)}</td>
@@ -293,11 +345,19 @@
           .join("");
       }
 
-      function renderGare(gare) {
+      function renderGare(gare, squadreAttive) {
         const corpo = document.getElementById("corpoGare");
-        const elencoFiltrato = mostraSoloFocus
-          ? (gare || []).filter((gara) => Boolean(gara.coinvolgeFocus))
-          : gare || [];
+        const elencoArricchito = (gare || []).map((gara) => {
+          const coinvolge =
+            Boolean(gara.coinvolgeFocus) ||
+            isSquadraMonitorata(gara.squadraCasa, squadreAttive) ||
+            isSquadraMonitorata(gara.squadraOspiti, squadreAttive);
+          return { gara, coinvolge };
+        });
+
+        const elencoFiltrato = mostraSoloMonitorate
+          ? elencoArricchito.filter((item) => item.coinvolge)
+          : elencoArricchito;
 
         if (elencoFiltrato.length === 0) {
           corpo.innerHTML =
@@ -306,8 +366,8 @@
         }
 
         corpo.innerHTML = elencoFiltrato
-          .map((gara) => {
-            const classeRiga = gara.coinvolgeFocus ? ' class="rigaFocus"' : "";
+          .map(({ gara, coinvolge }) => {
+            const classeRiga = coinvolge ? ' class="rigaFocus"' : "";
             const statoTesto = escapeTesto(gara.stato || "programmata");
             return `
               <tr${classeRiga}>
@@ -324,15 +384,61 @@
       function aggiornaFiltroBottoni() {
         const btnTutte = document.getElementById("btnTutteGare");
         const btnFocus = document.getElementById("btnSoloFocus");
-        btnTutte.classList.toggle("attivo", !mostraSoloFocus);
-        btnFocus.classList.toggle("attivo", mostraSoloFocus);
+        btnTutte.classList.toggle("attivo", !mostraSoloMonitorate);
+        btnFocus.classList.toggle("attivo", mostraSoloMonitorate);
       }
 
-      async function caricaDatiFipav() {
+      async function caricaIndiceGironi() {
+        try {
+          const resp = await fetch(`${fileIndice}?t=${Date.now()}`, { cache: "no-store" });
+          if (resp.ok) {
+            const lista = await resp.json();
+            if (Array.isArray(lista) && lista.length > 0) {
+              return lista;
+            }
+          }
+        } catch (_) {
+          // Usa fallback se indiceGironi.json non è presente
+        }
+
+        return codiciFallback.map((codice) => ({
+          codiceGirone: codice,
+          nome: `Girone ${codice}`,
+          file: `fipav_${codice}.json`,
+          squadraFocus: "",
+          squadreMonitorate: [],
+        }));
+      }
+
+      function popolaSelettore(gironi) {
+        const select = document.getElementById("selettoreGirone");
+        select.innerHTML = gironi
+          .map((item, idx) => {
+            const squadreTxt =
+              Array.isArray(item.squadreMonitorate) && item.squadreMonitorate.length > 0
+                ? ` — ${item.squadreMonitorate.join(", ")}`
+                : item.squadraFocus
+                ? ` — ${item.squadraFocus}`
+                : "";
+            return `<option value="${idx}">${escapeTesto(item.nome || item.codiceGirone)}${escapeTesto(squadreTxt)}</option>`;
+          })
+          .join("");
+      }
+
+      async function caricaGironeSelezionato(indice) {
         const avviso = document.getElementById("avvisoStato");
         const contenuto = document.getElementById("contenutoDati");
+        const voce = elencoGironi[indice] || elencoGironi[0];
+        if (!voce) return;
+
+        voceSelezionata = voce;
+        const percorsoJson = `${baseDati}/${voce.file}`;
 
         try {
+          avviso.style.display = "block";
+          avviso.className = "messaggioStato";
+          avviso.textContent = `Lettura di ${voce.file}...`;
+
           const urlConCacheBust = `${percorsoJson}?t=${Date.now()}`;
           const risposta = await fetch(urlConCacheBust, { cache: "no-store" });
           if (!risposta.ok) {
@@ -343,19 +449,25 @@
           datiCaricati = dati;
 
           const girone = dati.girone || {};
-          const codiceGirone = girone.codiceGirone || "1001224-A";
+          const codiceGirone = girone.codiceGirone || voce.codiceGirone;
           const stagione = girone.codiceStagione || "";
           const livello = girone.livello || "";
           const comitato = girone.codiceComitato || "";
           const tabGirone = girone.tabGirone || "";
+          const squadreAttive = squadreAttiveNormalizzate(dati, voce);
 
           document.getElementById("titoloGirone").textContent =
             `Girone ${codiceGirone}${tabGirone ? ` (Tab ${tabGirone})` : ""}`;
 
-          const dettagli = [comitato, livello, stagione, dati.squadraFocus ? `Focus: ${dati.squadraFocus}` : ""]
+          const dettagli = [
+            comitato,
+            livello,
+            stagione,
+            squadreAttive.length > 0 ? `Squadre: ${squadreAttive.join(", ")}` : "",
+          ]
             .filter(Boolean)
             .join(" • ");
-          document.getElementById("sottotitoloGirone").textContent = dettagli || "Dati FIPAV";
+          document.getElementById("sottotitoloGirone").textContent = dettagli || voce.nome || "Dati FIPAV";
 
           if (dati.aggiornatoIl) {
             const dataAggiornamento = new Date(dati.aggiornatoIl);
@@ -366,8 +478,8 @@
               : `Aggiornato: ${dataAggiornamento.toLocaleString("it-IT")}`;
           }
 
-          renderClassifica(dati.classifica || []);
-          renderGare(dati.gare || []);
+          renderClassifica(dati.classifica || [], squadreAttive);
+          renderGare(dati.gare || [], squadreAttive);
 
           avviso.style.display = "none";
           contenuto.style.display = "grid";
@@ -379,23 +491,34 @@
         }
       }
 
+      document.getElementById("selettoreGirone").addEventListener("change", (event) => {
+        const idx = Number(event.target.value);
+        caricaGironeSelezionato(Number.isNaN(idx) ? 0 : idx);
+      });
+
       document.getElementById("btnTutteGare").addEventListener("click", () => {
-        mostraSoloFocus = false;
+        mostraSoloMonitorate = false;
         aggiornaFiltroBottoni();
         if (datiCaricati) {
-          renderGare(datiCaricati.gare || []);
+          renderGare(datiCaricati.gare || [], squadreAttiveNormalizzate(datiCaricati, voceSelezionata));
         }
       });
 
       document.getElementById("btnSoloFocus").addEventListener("click", () => {
-        mostraSoloFocus = true;
+        mostraSoloMonitorate = true;
         aggiornaFiltroBottoni();
         if (datiCaricati) {
-          renderGare(datiCaricati.gare || []);
+          renderGare(datiCaricati.gare || [], squadreAttiveNormalizzate(datiCaricati, voceSelezionata));
         }
       });
 
-      caricaDatiFipav();
+      async function avviaApp() {
+        elencoGironi = await caricaIndiceGironi();
+        popolaSelettore(elencoGironi);
+        await caricaGironeSelezionato(0);
+      }
+
+      avviaApp();
     </script>
   </body>
 </html>
