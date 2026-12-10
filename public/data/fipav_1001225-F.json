@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:03:53.619437+00:00",
+  "aggiornatoIl": "2026-12-10T15:14:21.956524+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001225-F",
     "tabGirone": "F",
     "totaleGare": 182,
-    "totaleRigheClassifica": 14
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY",
   "gare": [
@@ -1650,160 +1650,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "PALLAVOLO CERNUSCO ARANCIO",
-      "punti": 15,
-      "giocate": 5,
-      "vinte": 5,
-      "perse": 0,
-      "setVinti": 15,
-      "setPersi": 1,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "AUTOSCUOLA MAGGIOLINI VEDANESE",
-      "punti": 14,
-      "giocate": 6,
-      "vinte": 5,
-      "perse": 1,
-      "setVinti": 16,
-      "setPersi": 5,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
-      "punti": 12,
-      "giocate": 5,
-      "vinte": 4,
-      "perse": 1,
-      "setVinti": 14,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
-      "punti": 12,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 13,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "GEAS VOLLEY",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "ASD POLISPORTIVA DI NOVA",
-      "punti": 10,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 11,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "BOLLATE VOLLEY ACADEMY",
-      "punti": 8,
-      "giocate": 5,
-      "vinte": 3,
-      "perse": 2,
-      "setVinti": 10,
-      "setPersi": 8,
-      "isFocus": true
-    },
-    {
-      "posizione": 8,
-      "squadra": "LOVVEY TEAM",
-      "punti": 7,
-      "giocate": 5,
-      "vinte": 2,
-      "perse": 3,
-      "setVinti": 9,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 9,
-      "squadra": "CENTRO SPORTIVO DESIANO",
-      "punti": 5,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 8,
-      "setPersi": 16,
-      "isFocus": false
-    },
-    {
-      "posizione": 10,
-      "squadra": "HIKARI MAJESTIC VOLLEY SEREGNO",
-      "punti": 5,
-      "giocate": 4,
-      "vinte": 1,
-      "perse": 3,
-      "setVinti": 8,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 11,
-      "squadra": "VOLLEY PEOPLE COGLIATE ASD",
-      "punti": 4,
-      "giocate": 4,
-      "vinte": 1,
-      "perse": 3,
-      "setVinti": 5,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 12,
-      "squadra": "DIAVOLI ROSA",
-      "punti": 2,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 4,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 13,
-      "squadra": "POLISPORTIVA SOLARO A.D.",
-      "punti": 0,
-      "giocate": 6,
-      "vinte": 0,
-      "perse": 6,
-      "setVinti": 0,
-      "setPersi": 18,
-      "isFocus": false
-    },
-    {
-      "posizione": 14,
-      "squadra": "RITIRATA - SP GARBAGNATE VOLLEY",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }

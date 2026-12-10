@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:06:32.860733+00:00",
+  "aggiornatoIl": "2026-12-10T15:17:13.803505+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001234-D",
     "tabGirone": "D",
     "totaleGare": 45,
-    "totaleRigheClassifica": 10
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
   "gare": [
@@ -417,116 +417,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "LOVVEY TEAM BLACK",
-      "punti": 21,
-      "giocate": 8,
-      "vinte": 7,
-      "perse": 1,
-      "setVinti": 22,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "AG MILANO",
-      "punti": 20,
-      "giocate": 8,
-      "vinte": 7,
-      "perse": 1,
-      "setVinti": 22,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
-      "punti": 20,
-      "giocate": 8,
-      "vinte": 6,
-      "perse": 2,
-      "setVinti": 22,
-      "setPersi": 8,
-      "isFocus": true
-    },
-    {
-      "posizione": 4,
-      "squadra": "ASD OSG 2001 - 3DF",
-      "punti": 12,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 16,
-      "setPersi": 15,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "ASD PROM.SOC. SL QUARTO84",
-      "punti": 12,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 17,
-      "setPersi": 16,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "A.S.D. SAMZ MILANO III DIV VERDE",
-      "punti": 12,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 15,
-      "setPersi": 15,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "G.S. CAGLIERO",
-      "punti": 9,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 13,
-      "setPersi": 18,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
-      "punti": 7,
-      "giocate": 8,
-      "vinte": 2,
-      "perse": 6,
-      "setVinti": 12,
-      "setPersi": 21,
-      "isFocus": false
-    },
-    {
-      "posizione": 9,
-      "squadra": "S.R.V. MILANO",
-      "punti": 7,
-      "giocate": 8,
-      "vinte": 2,
-      "perse": 6,
-      "setVinti": 10,
-      "setPersi": 19,
-      "isFocus": false
-    },
-    {
-      "posizione": 10,
-      "squadra": "NUMIA VISCONTINI MILANO",
-      "punti": 0,
-      "giocate": 8,
-      "vinte": 0,
-      "perse": 8,
-      "setVinti": 2,
-      "setPersi": 24,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }
