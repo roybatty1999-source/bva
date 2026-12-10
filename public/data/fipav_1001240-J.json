@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T17:42:24.141608+00:00",
+  "aggiornatoIl": "2026-12-10T18:00:31.590341+00:00",
   "campionato": "1001240-J",
   "girone": {
     "codiceStagione": "2026/2027",
@@ -9,7 +9,7 @@
     "campionato": "1001240-J",
     "tabGirone": "J",
     "totaleGare": 56,
-    "totaleRigheClassifica": 138
+    "totaleRigheClassifica": 139
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY BLU",
   "gare": [
@@ -1401,6 +1401,17 @@
     },
     {
       "posizione": 81,
+      "squadra": "VISETTE VOLLEY BIANCA",
+      "punti": 15,
+      "giocate": 8,
+      "vinte": 6,
+      "perse": 2,
+      "setVinti": 19,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 82,
       "squadra": "POLISPORTIVA MAGENTA 2012 ASD",
       "punti": 14,
       "giocate": 7,
@@ -1411,7 +1422,7 @@
       "isFocus": false
     },
     {
-      "posizione": 82,
+      "posizione": 83,
       "squadra": "POL. GAREGNANO 1976 U 17 (2010)",
       "punti": 12,
       "giocate": 8,
@@ -1422,7 +1433,7 @@
       "isFocus": false
     },
     {
-      "posizione": 83,
+      "posizione": 84,
       "squadra": "PALLAVOLO CANEGRATE",
       "punti": 11,
       "giocate": 8,
@@ -1433,7 +1444,7 @@
       "isFocus": false
     },
     {
-      "posizione": 84,
+      "posizione": 85,
       "squadra": "ARCUS VOLLEY",
       "punti": 9,
       "giocate": 8,
@@ -1444,7 +1455,7 @@
       "isFocus": false
     },
     {
-      "posizione": 85,
+      "posizione": 86,
       "squadra": "G.S FO.CO.L VOLLEY LEGNANO",
       "punti": 6,
       "giocate": 8,
@@ -1455,7 +1466,7 @@
       "isFocus": false
     },
     {
-      "posizione": 86,
+      "posizione": 87,
       "squadra": "BOLLATE VOLLEY ACADEMY BLU",
       "punti": 3,
       "giocate": 7,
@@ -1466,7 +1477,7 @@
       "isFocus": true
     },
     {
-      "posizione": 87,
+      "posizione": 88,
       "squadra": "G.S. SF 82",
       "punti": 16,
       "giocate": 7,
@@ -1477,7 +1488,7 @@
       "isFocus": false
     },
     {
-      "posizione": 88,
+      "posizione": 89,
       "squadra": "GSO VILLA CORTESE VOLLEY ASD",
       "punti": 14,
       "giocate": 7,
@@ -1488,7 +1499,7 @@
       "isFocus": false
     },
     {
-      "posizione": 89,
+      "posizione": 90,
       "squadra": "POLISPORTIVA SOLARO VERDE",
       "punti": 14,
       "giocate": 7,
@@ -1499,7 +1510,7 @@
       "isFocus": false
     },
     {
-      "posizione": 90,
+      "posizione": 91,
       "squadra": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
       "punti": 11,
       "giocate": 7,
@@ -1510,7 +1521,7 @@
       "isFocus": false
     },
     {
-      "posizione": 91,
+      "posizione": 92,
       "squadra": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
       "punti": 7,
       "giocate": 6,
@@ -1521,7 +1532,7 @@
       "isFocus": false
     },
     {
-      "posizione": 92,
+      "posizione": 93,
       "squadra": "ASD NJOY VOLLEY",
       "punti": 7,
       "giocate": 6,
@@ -1532,7 +1543,7 @@
       "isFocus": false
     },
     {
-      "posizione": 93,
+      "posizione": 94,
       "squadra": "BOLLATE VOLLEY ACADEMY BIANCA",
       "punti": 0,
       "giocate": 6,
@@ -1543,7 +1554,7 @@
       "isFocus": false
     },
     {
-      "posizione": 94,
+      "posizione": 95,
       "squadra": "SISTEMI OPEN NET VOLLEY",
       "punti": 22,
       "giocate": 8,
@@ -1554,7 +1565,7 @@
       "isFocus": false
     },
     {
-      "posizione": 95,
+      "posizione": 96,
       "squadra": "JPM PALAZZOLO MIL.SE",
       "punti": 20,
       "giocate": 8,
@@ -1565,7 +1576,7 @@
       "isFocus": false
     },
     {
-      "posizione": 96,
+      "posizione": 97,
       "squadra": "O.S.L. VOLLEY GARBAGNATE",
       "punti": 18,
       "giocate": 7,
@@ -1576,7 +1587,7 @@
       "isFocus": false
     },
     {
-      "posizione": 97,
+      "posizione": 98,
       "squadra": "PROGETTO VOLLEY LAINATE",
       "punti": 15,
       "giocate": 8,
@@ -1587,7 +1598,7 @@
       "isFocus": false
     },
     {
-      "posizione": 98,
+      "posizione": 99,
       "squadra": "NOVATE VOLLEY ASD",
       "punti": 6,
       "giocate": 8,
@@ -1598,7 +1609,7 @@
       "isFocus": false
     },
     {
-      "posizione": 99,
+      "posizione": 100,
       "squadra": "VOMIEN SS MARTIRI",
       "punti": 5,
       "giocate": 8,
@@ -1609,7 +1620,7 @@
       "isFocus": false
     },
     {
-      "posizione": 100,
+      "posizione": 101,
       "squadra": "U.S.D VISCONTINI",
       "punti": 5,
       "giocate": 7,
@@ -1620,7 +1631,7 @@
       "isFocus": false
     },
     {
-      "posizione": 101,
+      "posizione": 102,
       "squadra": "VOLLEY PEOPLE COGLIATE ASD",
       "punti": 2,
       "giocate": 8,
@@ -1631,7 +1642,7 @@
       "isFocus": false
     },
     {
-      "posizione": 102,
+      "posizione": 103,
       "squadra": "NET VOLLEY CINISELLO ROSSA",
       "punti": 24,
       "giocate": 8,
@@ -1642,7 +1653,7 @@
       "isFocus": false
     },
     {
-      "posizione": 103,
+      "posizione": 104,
       "squadra": "BILLA VOLLEY MILANO GIALLA",
       "punti": 19,
       "giocate": 8,
@@ -1653,7 +1664,7 @@
       "isFocus": false
     },
     {
-      "posizione": 104,
+      "posizione": 105,
       "squadra": "HIKARI MV SEREGNO",
       "punti": 17,
       "giocate": 8,
@@ -1664,7 +1675,7 @@
       "isFocus": false
     },
     {
-      "posizione": 105,
+      "posizione": 106,
       "squadra": "POLISPORTIVA SOLARO BIANCA",
       "punti": 14,
       "giocate": 8,
@@ -1675,7 +1686,7 @@
       "isFocus": false
     },
     {
-      "posizione": 106,
+      "posizione": 107,
       "squadra": "EMMECI3 LISSONE VOLLEY TEAM",
       "punti": 9,
       "giocate": 8,
@@ -1686,7 +1697,7 @@
       "isFocus": false
     },
     {
-      "posizione": 107,
+      "posizione": 108,
       "squadra": "LOVVEY TEAM BLACK",
       "punti": 6,
       "giocate": 8,
@@ -1697,7 +1708,7 @@
       "isFocus": false
     },
     {
-      "posizione": 108,
+      "posizione": 109,
       "squadra": "MONZA VOLLEY A.S.D.",
       "punti": 4,
       "giocate": 8,
@@ -1708,7 +1719,7 @@
       "isFocus": false
     },
     {
-      "posizione": 109,
+      "posizione": 110,
       "squadra": "PALLAVOLO RONDO' MUGGIO'",
       "punti": 3,
       "giocate": 8,
@@ -1719,7 +1730,7 @@
       "isFocus": false
     },
     {
-      "posizione": 110,
+      "posizione": 111,
       "squadra": "ALLONI IMPIANTI NEW VOLLEY BRIANZA MEDA",
       "punti": 13,
       "giocate": 6,
@@ -1730,7 +1741,7 @@
       "isFocus": false
     },
     {
-      "posizione": 111,
+      "posizione": 112,
       "squadra": "QUARTO DI LUNA GSA",
       "punti": 13,
       "giocate": 5,
@@ -1741,7 +1752,7 @@
       "isFocus": false
     },
     {
-      "posizione": 112,
+      "posizione": 113,
       "squadra": "LAZZATE VOLLEY A.S.D.",
       "punti": 8,
       "giocate": 5,
@@ -1752,7 +1763,7 @@
       "isFocus": false
     },
     {
-      "posizione": 113,
+      "posizione": 114,
       "squadra": "POLISPORTIVA VERANESE",
       "punti": 7,
       "giocate": 5,
@@ -1763,7 +1774,7 @@
       "isFocus": false
     },
     {
-      "posizione": 114,
+      "posizione": 115,
       "squadra": "SERRAMENTI PER TE - POLISPORTIVA VAREDO",
       "punti": 4,
       "giocate": 6,
@@ -1774,7 +1785,7 @@
       "isFocus": false
     },
     {
-      "posizione": 115,
+      "posizione": 116,
       "squadra": "DESIO VOLLEY BRIANZA BLU",
       "punti": 3,
       "giocate": 5,
@@ -1785,7 +1796,7 @@
       "isFocus": false
     },
     {
-      "posizione": 116,
+      "posizione": 117,
       "squadra": "RITIRATA - POL. COOP NOVATE",
       "punti": 0,
       "giocate": 0,
@@ -1796,7 +1807,7 @@
       "isFocus": false
     },
     {
-      "posizione": 117,
+      "posizione": 118,
       "squadra": "DESIO VOLLEY BRIANZA VERDE",
       "punti": 24,
       "giocate": 8,
@@ -1807,7 +1818,7 @@
       "isFocus": false
     },
     {
-      "posizione": 118,
+      "posizione": 119,
       "squadra": "ODONTODENTAL - ALPHA VOLLEY CARNATE",
       "punti": 20,
       "giocate": 8,
@@ -1818,7 +1829,7 @@
       "isFocus": false
     },
     {
-      "posizione": 119,
+      "posizione": 120,
       "squadra": "LGT AUTOTRASPORTI GSA",
       "punti": 19,
       "giocate": 8,
@@ -1829,7 +1840,7 @@
       "isFocus": false
     },
     {
-      "posizione": 120,
+      "posizione": 121,
       "squadra": "EURO HOTEL PALLAVOLO CONCOREZZO",
       "punti": 12,
       "giocate": 8,
@@ -1840,7 +1851,7 @@
       "isFocus": false
     },
     {
-      "posizione": 121,
+      "posizione": 122,
       "squadra": "ALLIANZ DIAVOLI ROSA PINK U17",
       "punti": 8,
       "giocate": 8,
@@ -1851,7 +1862,7 @@
       "isFocus": false
     },
     {
-      "posizione": 122,
+      "posizione": 123,
       "squadra": "TEMPOCASA YOUNG VOLLEY LISSONE",
       "punti": 6,
       "giocate": 7,
@@ -1862,7 +1873,7 @@
       "isFocus": false
     },
     {
-      "posizione": 123,
+      "posizione": 124,
       "squadra": "GEAS VOLLEY NERA",
       "punti": 3,
       "giocate": 8,
@@ -1873,7 +1884,7 @@
       "isFocus": false
     },
     {
-      "posizione": 124,
+      "posizione": 125,
       "squadra": "ANIMALAMENTE MV SEREGNO",
       "punti": 1,
       "giocate": 7,
@@ -1884,7 +1895,7 @@
       "isFocus": false
     },
     {
-      "posizione": 125,
+      "posizione": 126,
       "squadra": "CASATI-THAT'S AMORE",
       "punti": 19,
       "giocate": 7,
@@ -1895,7 +1906,7 @@
       "isFocus": false
     },
     {
-      "posizione": 126,
+      "posizione": 127,
       "squadra": "PRO VICTORIA PALLAVOLO BLU",
       "punti": 18,
       "giocate": 7,
@@ -1906,7 +1917,7 @@
       "isFocus": false
     },
     {
-      "posizione": 127,
+      "posizione": 128,
       "squadra": "MIMA CONSULTING VOLLEY CORMANO",
       "punti": 15,
       "giocate": 7,
@@ -1917,7 +1928,7 @@
       "isFocus": false
     },
     {
-      "posizione": 128,
+      "posizione": 129,
       "squadra": "ASD VOLLEY SOVICO",
       "punti": 10,
       "giocate": 6,
@@ -1928,7 +1939,7 @@
       "isFocus": false
     },
     {
-      "posizione": 129,
+      "posizione": 130,
       "squadra": "ITALMONDO VEDANESE",
       "punti": 7,
       "giocate": 7,
@@ -1939,7 +1950,7 @@
       "isFocus": false
     },
     {
-      "posizione": 130,
+      "posizione": 131,
       "squadra": "VOLLEY CORREZZANA",
       "punti": 3,
       "giocate": 7,
@@ -1950,7 +1961,7 @@
       "isFocus": false
     },
     {
-      "posizione": 131,
+      "posizione": 132,
       "squadra": "VOLLEY CUSANO",
       "punti": 0,
       "giocate": 7,
@@ -1961,7 +1972,7 @@
       "isFocus": false
     },
     {
-      "posizione": 132,
+      "posizione": 133,
       "squadra": "VOLLEY BARZANO' U17 BLU",
       "punti": 17,
       "giocate": 7,
@@ -1972,7 +1983,7 @@
       "isFocus": false
     },
     {
-      "posizione": 133,
+      "posizione": 134,
       "squadra": "GAVAZZI VOLLEY CALOLZIO",
       "punti": 15,
       "giocate": 6,
@@ -1983,7 +1994,7 @@
       "isFocus": false
     },
     {
-      "posizione": 134,
+      "posizione": 135,
       "squadra": "POL.VALMADRERA",
       "punti": 14,
       "giocate": 7,
@@ -1994,7 +2005,7 @@
       "isFocus": false
     },
     {
-      "posizione": 135,
+      "posizione": 136,
       "squadra": "MONTORFANO & BERETTA OLGINATE",
       "punti": 13,
       "giocate": 7,
@@ -2005,7 +2016,7 @@
       "isFocus": false
     },
     {
-      "posizione": 136,
+      "posizione": 137,
       "squadra": "PALL.LECCO ALBERTO PICCO A.D.",
       "punti": 10,
       "giocate": 7,
@@ -2016,7 +2027,7 @@
       "isFocus": false
     },
     {
-      "posizione": 137,
+      "posizione": 138,
       "squadra": "A.S.D. ORATORIO OGGIONO",
       "punti": 3,
       "giocate": 7,
@@ -2027,7 +2038,7 @@
       "isFocus": false
     },
     {
-      "posizione": 138,
+      "posizione": 139,
       "squadra": "POLISPORTIVA BELLANO A.S.D.-U.S. DERVIESE",
       "punti": 0,
       "giocate": 7,

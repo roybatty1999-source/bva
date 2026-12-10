@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T17:43:13.216443+00:00",
+  "aggiornatoIl": "2026-12-10T18:01:26.451068+00:00",
   "campionato": "1001244-G",
   "girone": {
     "codiceStagione": "2026/2027",
@@ -9,7 +9,7 @@
     "campionato": "1001244-G",
     "tabGirone": "G",
     "totaleGare": 56,
-    "totaleRigheClassifica": 86
+    "totaleRigheClassifica": 87
   },
   "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
   "gare": [
@@ -862,6 +862,17 @@
     },
     {
       "posizione": 32,
+      "squadra": "ASD OLIMPIA PIEVE EMANUELE",
+      "punti": 3,
+      "giocate": 8,
+      "vinte": 0,
+      "perse": 8,
+      "setVinti": 0,
+      "setPersi": 24,
+      "isFocus": false
+    },
+    {
+      "posizione": 33,
       "squadra": "VISETTE VOLLEY BIANCA",
       "punti": 21,
       "giocate": 7,
@@ -872,7 +883,7 @@
       "isFocus": false
     },
     {
-      "posizione": 33,
+      "posizione": 34,
       "squadra": "ASD POLISPORTIVA ASSISI",
       "punti": 13,
       "giocate": 7,
@@ -883,7 +894,7 @@
       "isFocus": false
     },
     {
-      "posizione": 34,
+      "posizione": 35,
       "squadra": "MARSINA POLISPORTIVA SAN GIULIANO",
       "punti": 12,
       "giocate": 6,
@@ -894,7 +905,7 @@
       "isFocus": false
     },
     {
-      "posizione": 35,
+      "posizione": 36,
       "squadra": "S.R.V. MILANO",
       "punti": 11,
       "giocate": 7,
@@ -905,7 +916,7 @@
       "isFocus": false
     },
     {
-      "posizione": 36,
+      "posizione": 37,
       "squadra": "S.S.D. BASIGLIO VOLLEY MI3 SRL",
       "punti": 9,
       "giocate": 7,
@@ -916,7 +927,7 @@
       "isFocus": false
     },
     {
-      "posizione": 37,
+      "posizione": 38,
       "squadra": "A.S.D CITTA' DI OPERA GIALLA",
       "punti": 4,
       "giocate": 7,
@@ -927,7 +938,7 @@
       "isFocus": false
     },
     {
-      "posizione": 38,
+      "posizione": 39,
       "squadra": "ASD SGEAM ROZZANO YOUNG",
       "punti": 2,
       "giocate": 7,
@@ -938,7 +949,7 @@
       "isFocus": false
     },
     {
-      "posizione": 39,
+      "posizione": 40,
       "squadra": "G.S. CAGLIERO BIANCA",
       "punti": 20,
       "giocate": 8,
@@ -949,7 +960,7 @@
       "isFocus": false
     },
     {
-      "posizione": 40,
+      "posizione": 41,
       "squadra": "PROGETTO VOLLEY LAINATE",
       "punti": 18,
       "giocate": 8,
@@ -960,7 +971,7 @@
       "isFocus": false
     },
     {
-      "posizione": 41,
+      "posizione": 42,
       "squadra": "NAPOCOLOR VOLLEY CORMANO",
       "punti": 15,
       "giocate": 8,
@@ -971,7 +982,7 @@
       "isFocus": false
     },
     {
-      "posizione": 42,
+      "posizione": 43,
       "squadra": "ASD POLISPORTIVA DI NOVA",
       "punti": 14,
       "giocate": 8,
@@ -982,7 +993,7 @@
       "isFocus": false
     },
     {
-      "posizione": 43,
+      "posizione": 44,
       "squadra": "POB BINZAGO 2017 ASD",
       "punti": 12,
       "giocate": 8,
@@ -993,7 +1004,7 @@
       "isFocus": false
     },
     {
-      "posizione": 44,
+      "posizione": 45,
       "squadra": "U.S.D VISCONTINI",
       "punti": 6,
       "giocate": 8,
@@ -1004,7 +1015,7 @@
       "isFocus": false
     },
     {
-      "posizione": 45,
+      "posizione": 46,
       "squadra": "POLISPORTIVA ARDOR BOLLATE A.S.D.",
       "punti": 6,
       "giocate": 8,
@@ -1015,7 +1026,7 @@
       "isFocus": false
     },
     {
-      "posizione": 46,
+      "posizione": 47,
       "squadra": "PALLAVOLO RONDO' MUGGIO'",
       "punti": 5,
       "giocate": 8,
@@ -1026,7 +1037,7 @@
       "isFocus": false
     },
     {
-      "posizione": 47,
+      "posizione": 48,
       "squadra": "GSO VILLA CORTESE",
       "punti": 19,
       "giocate": 8,
@@ -1037,7 +1048,7 @@
       "isFocus": false
     },
     {
-      "posizione": 48,
+      "posizione": 49,
       "squadra": "G.S. SF 82",
       "punti": 19,
       "giocate": 8,
@@ -1048,7 +1059,7 @@
       "isFocus": false
     },
     {
-      "posizione": 49,
+      "posizione": 50,
       "squadra": "VOLLEY CUSANO",
       "punti": 14,
       "giocate": 8,
@@ -1059,7 +1070,7 @@
       "isFocus": false
     },
     {
-      "posizione": 50,
+      "posizione": 51,
       "squadra": "ASD PALLAVOLO RHO CRESPI BONSAI",
       "punti": 14,
       "giocate": 8,
@@ -1070,7 +1081,7 @@
       "isFocus": false
     },
     {
-      "posizione": 51,
+      "posizione": 52,
       "squadra": "POL. CASSINA NUOVA BOLLATE",
       "punti": 12,
       "giocate": 7,
@@ -1081,7 +1092,7 @@
       "isFocus": false
     },
     {
-      "posizione": 52,
+      "posizione": 53,
       "squadra": "EDIL VINTI NET VOLLEY",
       "punti": 11,
       "giocate": 8,
@@ -1092,7 +1103,7 @@
       "isFocus": false
     },
     {
-      "posizione": 53,
+      "posizione": 54,
       "squadra": "POL. GAREGNANO 1976 ASD APS",
       "punti": 7,
       "giocate": 8,
@@ -1103,7 +1114,7 @@
       "isFocus": false
     },
     {
-      "posizione": 54,
+      "posizione": 55,
       "squadra": "G.S FO.CO.L VOLLEY LEGNANO",
       "punti": 0,
       "giocate": 9,
@@ -1114,7 +1125,7 @@
       "isFocus": false
     },
     {
-      "posizione": 55,
+      "posizione": 56,
       "squadra": "NOVATE VOLLEY V7 ACADEMY",
       "punti": 19,
       "giocate": 7,
@@ -1125,7 +1136,7 @@
       "isFocus": false
     },
     {
-      "posizione": 56,
+      "posizione": 57,
       "squadra": "PFBRESSO GIALLA",
       "punti": 18,
       "giocate": 7,
@@ -1136,7 +1147,7 @@
       "isFocus": false
     },
     {
-      "posizione": 57,
+      "posizione": 58,
       "squadra": "LOVVEY TEAM BLACK",
       "punti": 14,
       "giocate": 7,
@@ -1147,7 +1158,7 @@
       "isFocus": false
     },
     {
-      "posizione": 58,
+      "posizione": 59,
       "squadra": "VOMIEN SS MARTIRI",
       "punti": 12,
       "giocate": 6,
@@ -1158,7 +1169,7 @@
       "isFocus": false
     },
     {
-      "posizione": 59,
+      "posizione": 60,
       "squadra": "NUMIA VISCONTINI GIALLA",
       "punti": 6,
       "giocate": 7,
@@ -1169,7 +1180,7 @@
       "isFocus": false
     },
     {
-      "posizione": 60,
+      "posizione": 61,
       "squadra": "PALLAVOLO CANEGRATE",
       "punti": 3,
       "giocate": 7,
@@ -1180,7 +1191,7 @@
       "isFocus": false
     },
     {
-      "posizione": 61,
+      "posizione": 62,
       "squadra": "ARCUS VOLLEY",
       "punti": 0,
       "giocate": 7,
@@ -1191,7 +1202,7 @@
       "isFocus": false
     },
     {
-      "posizione": 62,
+      "posizione": 63,
       "squadra": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
       "punti": 0,
       "giocate": 0,
@@ -1202,7 +1213,7 @@
       "isFocus": false
     },
     {
-      "posizione": 63,
+      "posizione": 64,
       "squadra": "ASD USMATE VOLLEY",
       "punti": 21,
       "giocate": 8,
@@ -1213,7 +1224,7 @@
       "isFocus": false
     },
     {
-      "posizione": 64,
+      "posizione": 65,
       "squadra": "PASTAI IN BRIANZA VEDANESE",
       "punti": 17,
       "giocate": 8,
@@ -1224,7 +1235,7 @@
       "isFocus": false
     },
     {
-      "posizione": 65,
+      "posizione": 66,
       "squadra": "DREAM VOLLEY A.S.D",
       "punti": 17,
       "giocate": 8,
@@ -1235,7 +1246,7 @@
       "isFocus": false
     },
     {
-      "posizione": 66,
+      "posizione": 67,
       "squadra": "A.S.D. DESIO VOLLEY BRIANZA",
       "punti": 13,
       "giocate": 8,
@@ -1246,7 +1257,7 @@
       "isFocus": false
     },
     {
-      "posizione": 67,
+      "posizione": 68,
       "squadra": "PRO VICTORIA PALLAVOLO FUCSIA",
       "punti": 11,
       "giocate": 8,
@@ -1257,7 +1268,7 @@
       "isFocus": false
     },
     {
-      "posizione": 68,
+      "posizione": 69,
       "squadra": "S. IN. S. CREA LISSONE VOLLEY TEAM",
       "punti": 7,
       "giocate": 8,
@@ -1268,7 +1279,7 @@
       "isFocus": false
     },
     {
-      "posizione": 69,
+      "posizione": 70,
       "squadra": "ALPHA VOLLEY CARNATE U14",
       "punti": 6,
       "giocate": 8,
@@ -1279,7 +1290,7 @@
       "isFocus": false
     },
     {
-      "posizione": 70,
+      "posizione": 71,
       "squadra": "VBEST YOUNG",
       "punti": 4,
       "giocate": 8,
@@ -1290,7 +1301,7 @@
       "isFocus": false
     },
     {
-      "posizione": 71,
+      "posizione": 72,
       "squadra": "PALLAVOLO GSA",
       "punti": 22,
       "giocate": 8,
@@ -1301,7 +1312,7 @@
       "isFocus": false
     },
     {
-      "posizione": 72,
+      "posizione": 73,
       "squadra": "VOLLEY NIBIONNO EVOLUTION",
       "punti": 21,
       "giocate": 8,
@@ -1312,7 +1323,7 @@
       "isFocus": false
     },
     {
-      "posizione": 73,
+      "posizione": 74,
       "squadra": "ASD VOLLEY SOVICO",
       "punti": 19,
       "giocate": 8,
@@ -1323,7 +1334,7 @@
       "isFocus": false
     },
     {
-      "posizione": 74,
+      "posizione": 75,
       "squadra": "ANIMALAMENTE MAJESTIC VOLLEY",
       "punti": 13,
       "giocate": 8,
@@ -1334,7 +1345,7 @@
       "isFocus": false
     },
     {
-      "posizione": 75,
+      "posizione": 76,
       "squadra": "VOLLEY CORREZZANA",
       "punti": 8,
       "giocate": 8,
@@ -1345,7 +1356,7 @@
       "isFocus": false
     },
     {
-      "posizione": 76,
+      "posizione": 77,
       "squadra": "POLISPORTIVA BELLANO A.S.D.-U.S.DERVIESE",
       "punti": 7,
       "giocate": 8,
@@ -1356,7 +1367,7 @@
       "isFocus": false
     },
     {
-      "posizione": 77,
+      "posizione": 78,
       "squadra": "VTB BONFANTI SERV. AMBIENTALI",
       "punti": 6,
       "giocate": 8,
@@ -1367,7 +1378,7 @@
       "isFocus": false
     },
     {
-      "posizione": 78,
+      "posizione": 79,
       "squadra": "VOLLEY BARZANO' U14F",
       "punti": 0,
       "giocate": 8,
@@ -1378,7 +1389,7 @@
       "isFocus": false
     },
     {
-      "posizione": 79,
+      "posizione": 80,
       "squadra": "MEDNOW ASPES VOLLEY CUS STATALE",
       "punti": 19,
       "giocate": 8,
@@ -1389,7 +1400,7 @@
       "isFocus": false
     },
     {
-      "posizione": 80,
+      "posizione": 81,
       "squadra": "VOLLEY AGRATE U14",
       "punti": 19,
       "giocate": 8,
@@ -1400,7 +1411,7 @@
       "isFocus": false
     },
     {
-      "posizione": 81,
+      "posizione": 82,
       "squadra": "CARUGATE SANDA MARTESANA YOUNG",
       "punti": 16,
       "giocate": 8,
@@ -1411,7 +1422,7 @@
       "isFocus": false
     },
     {
-      "posizione": 82,
+      "posizione": 83,
       "squadra": "ASS.SPOR.DILET.NEW VOLLEY ADDA",
       "punti": 16,
       "giocate": 7,
@@ -1422,7 +1433,7 @@
       "isFocus": false
     },
     {
-      "posizione": 83,
+      "posizione": 84,
       "squadra": "CLUB BRIANZA CAMBIAGO",
       "punti": 13,
       "giocate": 7,
@@ -1433,7 +1444,7 @@
       "isFocus": false
     },
     {
-      "posizione": 84,
+      "posizione": 85,
       "squadra": "U.S. ARGENTIA PALLAVOLO A.S.D. WHITE",
       "punti": 7,
       "giocate": 8,
@@ -1444,7 +1455,7 @@
       "isFocus": false
     },
     {
-      "posizione": 85,
+      "posizione": 86,
       "squadra": "CASATI-UNIMEC",
       "punti": 2,
       "giocate": 8,
@@ -1455,7 +1466,7 @@
       "isFocus": false
     },
     {
-      "posizione": 86,
+      "posizione": 87,
       "squadra": "ALLIANZ DIAVOLI ROSA BLACK U14",
       "punti": 1,
       "giocate": 8,
