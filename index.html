@@ -193,15 +193,15 @@
     <div class="contenitore">
       <header>
         <div>
-          <h1 id="titoloGirone">Girone FIPAV</h1>
+          <h1 id="titoloGirone">Campionato FIPAV</h1>
           <div class="metaTesto" id="sottotitoloGirone">Caricamento dati in corso...</div>
         </div>
         <div class="metaTesto" id="ultimoAggiornamento"></div>
       </header>
 
       <div class="controlli">
-        <select id="selettoreGirone" class="selettoreGirone" aria-label="Seleziona girone o squadra">
-          <option value="">Caricamento gironi...</option>
+        <select id="selettoreGirone" class="selettoreGirone" aria-label="Seleziona campionato e girone">
+          <option value="">Caricamento campionati...</option>
         </select>
         <button type="button" class="filtroBtn attivo" id="btnTutteGare">Tutte le gare</button>
         <button type="button" class="filtroBtn" id="btnSoloFocus">Solo squadre monitorate</button>
@@ -281,6 +281,38 @@
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
           .replaceAll('"', "&quot;");
+      }
+
+      function formattaEtichettaCampionato(testoGrezz, codiceFallback) {
+        let testo = String(testoGrezz || "").trim();
+        if (!testo || /^girone\s+\d+-[a-z0-9]+/i.test(testo)) {
+          return codiceFallback ? `Campionato ${codiceFallback}` : "Campionato FIPAV";
+        }
+
+        testo = testo.replace(/\s*-\s*Girone\s+[A-Z0-9]+\s*$/i, "").trim();
+        testo = testo.replace(/\s+(PRIMA FASE|SECONDA FASE|FASE UNICA)\s*$/i, "").trim();
+        testo = testo.replace(/\b(\d+)\^/g, "$1ª");
+
+        const matchDivisione = testo.match(/\b([1-3]ª\s*Divisione)\s*-\s*(Femminile|Maschile)\b/i);
+        if (matchDivisione) {
+          const gen = matchDivisione[2].charAt(0).toUpperCase() + matchDivisione[2].slice(1).toLowerCase();
+          return `${matchDivisione[1]} ${gen}`;
+        }
+
+        const matchUnder = testo.match(/\b(Under\s*\d+(?:\s*4x4)?)\s*-\s*(Femminile|Maschile)\b/i);
+        if (matchUnder) {
+          const gen = matchUnder[2].charAt(0).toUpperCase() + matchUnder[2].slice(1).toLowerCase();
+          return `${matchUnder[1]} ${gen}`;
+        }
+
+        const matchCoppa = testo.match(/\b(Coppa\s+[A-Za-z0-9 ]+?)\s*-\s*(Femminile|Maschile)\b/i);
+        if (matchCoppa) {
+          const gen = matchCoppa[2].charAt(0).toUpperCase() + matchCoppa[2].slice(1).toLowerCase();
+          return `${matchCoppa[1].trim()} ${gen}`;
+        }
+
+        testo = testo.replace(/^[A-Z0-9]+\s+/, "").replace(/\s*-\s*(Femminile|Maschile)\b/i, (_, g) => ` ${g.charAt(0).toUpperCase() + g.slice(1).toLowerCase()}`);
+        return testo.trim() || (codiceFallback ? `Campionato ${codiceFallback}` : "Campionato FIPAV");
       }
 
       function classeStato(stato) {
@@ -414,13 +446,17 @@
         const select = document.getElementById("selettoreGirone");
         select.innerHTML = gironi
           .map((item, idx) => {
+            const codice = item.codiceGirone || "";
+            const tab = codice.includes("-") ? codice.split("-").pop() : "";
+            const etichettaCamp = formattaEtichettaCampionato(item.nome || codice, codice);
+            const girTxt = tab ? ` (Gir. ${tab})` : "";
             const squadreTxt =
               Array.isArray(item.squadreMonitorate) && item.squadreMonitorate.length > 0
                 ? ` — ${item.squadreMonitorate.join(", ")}`
                 : item.squadraFocus
                 ? ` — ${item.squadraFocus}`
                 : "";
-            return `<option value="${idx}">${escapeTesto(item.nome || item.codiceGirone)}${escapeTesto(squadreTxt)}</option>`;
+            return `<option value="${idx}">${escapeTesto(etichettaCamp)}${escapeTesto(girTxt)}${escapeTesto(squadreTxt)}</option>`;
           })
           .join("");
       }
@@ -453,13 +489,18 @@
           const stagione = girone.codiceStagione || "";
           const livello = girone.livello || "";
           const comitato = girone.codiceComitato || "";
-          const tabGirone = girone.tabGirone || "";
+          const tabGirone = girone.tabGirone || (codiceGirone.includes("-") ? codiceGirone.split("-").pop() : "");
           const squadreAttive = squadreAttiveNormalizzate(dati, voce);
 
-          document.getElementById("titoloGirone").textContent =
-            `Girone ${codiceGirone}${tabGirone ? ` (Tab ${tabGirone})` : ""}`;
+          const etichettaTitolo = formattaEtichettaCampionato(
+            dati.campionato || girone.nome || voce.nome || codiceGirone,
+            codiceGirone
+          );
+
+          document.getElementById("titoloGirone").textContent = etichettaTitolo;
 
           const dettagli = [
+            tabGirone ? `Girone ${tabGirone}` : "",
             comitato,
             livello,
             stagione,
@@ -467,7 +508,7 @@
           ]
             .filter(Boolean)
             .join(" • ");
-          document.getElementById("sottotitoloGirone").textContent = dettagli || voce.nome || "Dati FIPAV";
+          document.getElementById("sottotitoloGirone").textContent = dettagli || "Dati FIPAV";
 
           if (dati.aggiornatoIl) {
             const dataAggiornamento = new Date(dati.aggiornatoIl);
