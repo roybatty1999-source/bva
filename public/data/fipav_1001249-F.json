@@ -1,0 +1,472 @@
+{
+  "aggiornatoIl": "2026-12-10T14:47:33.233699+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001249-F",
+    "tabGirone": "F",
+    "totaleGare": 42,
+    "totaleRigheClassifica": 7
+  },
+  "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+  "gare": [
+    {
+      "numeroGara": "12281",
+      "squadraCasa": "A.S.D. VOLLEY BAREGGIO",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12282",
+      "squadraCasa": "NUMIA VISCONTINI BLU",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12283",
+      "squadraCasa": "ANECO VISETTE VOLLEY",
+      "squadraOspiti": "MEEV JPM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12284",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "ANECO VISETTE VOLLEY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12285",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "NUMIA VISCONTINI BLU",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12287",
+      "squadraCasa": "MEEV JPM",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12288",
+      "squadraCasa": "A.S.D. VOLLEY BAREGGIO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12290",
+      "squadraCasa": "ANECO VISETTE VOLLEY",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12291",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "MEEV JPM",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12292",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12294",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "NUMIA VISCONTINI BLU",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 2,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12295",
+      "squadraCasa": "MEEV JPM",
+      "squadraOspiti": "A.S.D. VOLLEY BAREGGIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12296",
+      "squadraCasa": "NUMIA VISCONTINI BLU",
+      "squadraOspiti": "A.S.D. VOLLEY BAREGGIO",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12297",
+      "squadraCasa": "ANECO VISETTE VOLLEY",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12299",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "MEEV JPM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12301",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12302",
+      "squadraCasa": "A.S.D. VOLLEY BAREGGIO",
+      "squadraOspiti": "ANECO VISETTE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12303",
+      "squadraCasa": "MEEV JPM",
+      "squadraOspiti": "NUMIA VISCONTINI BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12304",
+      "squadraCasa": "ANECO VISETTE VOLLEY",
+      "squadraOspiti": "NUMIA VISCONTINI BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12305",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "A.S.D. VOLLEY BAREGGIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12306",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12309",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "A.S.D. VOLLEY BAREGGIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12310",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "NUMIA VISCONTINI BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12311",
+      "squadraCasa": "MEEV JPM",
+      "squadraOspiti": "ANECO VISETTE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12312",
+      "squadraCasa": "ANECO VISETTE VOLLEY",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12313",
+      "squadraCasa": "NUMIA VISCONTINI BLU",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12315",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "MEEV JPM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12316",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "A.S.D. VOLLEY BAREGGIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12318",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "ANECO VISETTE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12319",
+      "squadraCasa": "MEEV JPM",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12320",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12322",
+      "squadraCasa": "NUMIA VISCONTINI BLU",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12323",
+      "squadraCasa": "A.S.D. VOLLEY BAREGGIO",
+      "squadraOspiti": "MEEV JPM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12324",
+      "squadraCasa": "A.S.D. VOLLEY BAREGGIO",
+      "squadraOspiti": "NUMIA VISCONTINI BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12325",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "ANECO VISETTE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12327",
+      "squadraCasa": "MEEV JPM",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12329",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "12330",
+      "squadraCasa": "ANECO VISETTE VOLLEY",
+      "squadraOspiti": "A.S.D. VOLLEY BAREGGIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12331",
+      "squadraCasa": "NUMIA VISCONTINI BLU",
+      "squadraOspiti": "MEEV JPM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12332",
+      "squadraCasa": "NUMIA VISCONTINI BLU",
+      "squadraOspiti": "ANECO VISETTE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12333",
+      "squadraCasa": "A.S.D. VOLLEY BAREGGIO",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "12334",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "ANECO VISETTE VOLLEY",
+      "punti": 16,
+      "giocate": 4,
+      "vinte": 4,
+      "perse": 0,
+      "setVinti": 12,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "G.S. SF 82",
+      "punti": 11,
+      "giocate": 4,
+      "vinte": 3,
+      "perse": 1,
+      "setVinti": 8,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "NUMIA VISCONTINI BLU",
+      "punti": 9,
+      "giocate": 4,
+      "vinte": 3,
+      "perse": 1,
+      "setVinti": 6,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "A.S.D. VOLLEY BAREGGIO",
+      "punti": 9,
+      "giocate": 3,
+      "vinte": 2,
+      "perse": 1,
+      "setVinti": 7,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "MEEV JPM",
+      "punti": 5,
+      "giocate": 3,
+      "vinte": 1,
+      "perse": 2,
+      "setVinti": 4,
+      "setPersi": 5,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "G.S FO.CO.L VOLLEY LEGNANO",
+      "punti": 1,
+      "giocate": 4,
+      "vinte": 0,
+      "perse": 4,
+      "setVinti": 1,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "punti": 1,
+      "giocate": 4,
+      "vinte": 0,
+      "perse": 4,
+      "setVinti": 1,
+      "setPersi": 11,
+      "isFocus": true
+    }
+  ]
+}

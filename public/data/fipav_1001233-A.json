@@ -1,0 +1,440 @@
+{
+  "aggiornatoIl": "2026-12-10T14:48:11.431540+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001233-A",
+    "tabGirone": "A",
+    "totaleGare": 36,
+    "totaleRigheClassifica": 9
+  },
+  "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+  "gare": [
+    {
+      "numeroGara": "2100",
+      "squadraCasa": "PALLAVOLO AVIS CERNUSCO",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2101",
+      "squadraCasa": "BLACK BULLS VOLLEY COLOGNO",
+      "squadraOspiti": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2102",
+      "squadraCasa": "UGAM VOLLEY",
+      "squadraOspiti": "U.S.D. NUOVA FRONTIERA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2103",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2105",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "squadraOspiti": "A.S.D. PALLAVOLO MISSAGLIA",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2106",
+      "squadraCasa": "U.S.D. NUOVA FRONTIERA",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2107",
+      "squadraCasa": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "squadraOspiti": "UGAM VOLLEY",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2108",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "BLACK BULLS VOLLEY COLOGNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2110",
+      "squadraCasa": "BLACK BULLS VOLLEY COLOGNO",
+      "squadraOspiti": "PALLAVOLO AVIS CERNUSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2111",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "UGAM VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2112",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2113",
+      "squadraCasa": "A.S.D. PALLAVOLO MISSAGLIA",
+      "squadraOspiti": "U.S.D. NUOVA FRONTIERA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2115",
+      "squadraCasa": "U.S.D. NUOVA FRONTIERA",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2116",
+      "squadraCasa": "A.S.D. PALLAVOLO MISSAGLIA",
+      "squadraOspiti": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2117",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2118",
+      "squadraCasa": "PALLAVOLO AVIS CERNUSCO",
+      "squadraOspiti": "UGAM VOLLEY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2120",
+      "squadraCasa": "UGAM VOLLEY",
+      "squadraOspiti": "BLACK BULLS VOLLEY COLOGNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2121",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "PALLAVOLO AVIS CERNUSCO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2122",
+      "squadraCasa": "A.S.D. PALLAVOLO MISSAGLIA",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2123",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "squadraOspiti": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2125",
+      "squadraCasa": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "squadraOspiti": "U.S.D. NUOVA FRONTIERA",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2126",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2127",
+      "squadraCasa": "PALLAVOLO AVIS CERNUSCO",
+      "squadraOspiti": "A.S.D. PALLAVOLO MISSAGLIA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2128",
+      "squadraCasa": "BLACK BULLS VOLLEY COLOGNO",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2130",
+      "squadraCasa": "A.S.D. VICUS VOLLEY TEAM",
+      "squadraOspiti": "UGAM VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2131",
+      "squadraCasa": "A.S.D. PALLAVOLO MISSAGLIA",
+      "squadraOspiti": "BLACK BULLS VOLLEY COLOGNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2132",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "squadraOspiti": "PALLAVOLO AVIS CERNUSCO",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2133",
+      "squadraCasa": "U.S.D. NUOVA FRONTIERA",
+      "squadraOspiti": "EXPERIENCE FITNESS CLUB",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2135",
+      "squadraCasa": "EXPERIENCE FITNESS CLUB",
+      "squadraOspiti": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2136",
+      "squadraCasa": "PALLAVOLO AVIS CERNUSCO",
+      "squadraOspiti": "U.S.D. NUOVA FRONTIERA",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2137",
+      "squadraCasa": "BLACK BULLS VOLLEY COLOGNO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2138",
+      "squadraCasa": "UGAM VOLLEY",
+      "squadraOspiti": "A.S.D. PALLAVOLO MISSAGLIA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2140",
+      "squadraCasa": "A.S.D. PALLAVOLO MISSAGLIA",
+      "squadraOspiti": "A.S.D. VICUS VOLLEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2141",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "squadraOspiti": "UGAM VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2142",
+      "squadraCasa": "U.S.D. NUOVA FRONTIERA",
+      "squadraOspiti": "BLACK BULLS VOLLEY COLOGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2143",
+      "squadraCasa": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "squadraOspiti": "PALLAVOLO AVIS CERNUSCO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "EXPERIENCE FITNESS CLUB",
+      "punti": 21,
+      "giocate": 7,
+      "vinte": 7,
+      "perse": 0,
+      "setVinti": 21,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "UGAM VOLLEY",
+      "punti": 16,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 17,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "A.S.D. PALLAVOLO MISSAGLIA",
+      "punti": 15,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 17,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "A.S.D. VICUS VOLLEY TEAM",
+      "punti": 14,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 17,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "U.S.D. NUOVA FRONTIERA",
+      "punti": 8,
+      "giocate": 7,
+      "vinte": 3,
+      "perse": 4,
+      "setVinti": 13,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
+      "punti": 7,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 10,
+      "setPersi": 13,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "PALLAVOLO AVIS CERNUSCO",
+      "punti": 4,
+      "giocate": 7,
+      "vinte": 1,
+      "perse": 6,
+      "setVinti": 6,
+      "setPersi": 19,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "BLACK BULLS VOLLEY COLOGNO",
+      "punti": 3,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 6,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 17,
+      "isFocus": true
+    }
+  ]
+}

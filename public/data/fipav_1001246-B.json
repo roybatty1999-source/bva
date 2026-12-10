@@ -1,0 +1,169 @@
+{
+  "aggiornatoIl": "2026-12-10T14:47:21.183572+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001246-B",
+    "tabGirone": "B",
+    "totaleGare": 12,
+    "totaleRigheClassifica": 4
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "32012",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "ASS. SPORTIVA AG MILANO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "32013",
+      "squadraCasa": "ASS. SPORTIVA AG MILANO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "32014",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "32015",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 1,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "32016",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "ASS. SPORTIVA AG MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "32017",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASS. SPORTIVA AG MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "32018",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "32019",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "32020",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "32021",
+      "squadraCasa": "ASS. SPORTIVA AG MILANO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "32022",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "32023",
+      "squadraCasa": "ASS. SPORTIVA AG MILANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "PRO VOLLEY ABBIATEGRASSO",
+      "punti": 11,
+      "giocate": 4,
+      "vinte": 3,
+      "perse": 1,
+      "setVinti": 8,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 7,
+      "giocate": 2,
+      "vinte": 2,
+      "perse": 0,
+      "setVinti": 5,
+      "setPersi": 1,
+      "isFocus": true
+    },
+    {
+      "posizione": 3,
+      "squadra": "OLYMPIA BUCCINASCO",
+      "punti": 5,
+      "giocate": 2,
+      "vinte": 1,
+      "perse": 1,
+      "setVinti": 4,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "ASS. SPORTIVA AG MILANO",
+      "punti": 1,
+      "giocate": 4,
+      "vinte": 0,
+      "perse": 4,
+      "setVinti": 1,
+      "setPersi": 11,
+      "isFocus": false
+    }
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "aggiornatoIl": "2026-12-10T14:47:58.246183+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001233-B",
+    "tabGirone": "B",
+    "totaleGare": 36,
+    "totaleRigheClassifica": 9
+  },
+  "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+  "gare": [
+    {
+      "numeroGara": "2145",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2146",
+      "squadraCasa": "ASD GE.CO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2147",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2149",
+      "squadraCasa": "A.S.D. SAMZ MILANO MASCHILE",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2151",
+      "squadraCasa": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2152",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2153",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "ASD GE.CO",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2154",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2155",
+      "squadraCasa": "ASD GE.CO",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2156",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2157",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2158",
+      "squadraCasa": "A.S.D. SAMZ MILANO MASCHILE",
+      "squadraOspiti": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2161",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "A.S.D. SAMZ MILANO MASCHILE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2162",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2163",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2164",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "ASD GE.CO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2165",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "ASD GE.CO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2166",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2167",
+      "squadraCasa": "A.S.D. SAMZ MILANO MASCHILE",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2169",
+      "squadraCasa": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2170",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2172",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "A.S.D. SAMZ MILANO MASCHILE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2173",
+      "squadraCasa": "ASD GE.CO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2174",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2175",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2176",
+      "squadraCasa": "A.S.D. SAMZ MILANO MASCHILE",
+      "squadraOspiti": "ASD GE.CO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2178",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2179",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2180",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2181",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2183",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "A.S.D. SAMZ MILANO MASCHILE",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2184",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2185",
+      "squadraCasa": "A.S.D. SAMZ MILANO MASCHILE",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2187",
+      "squadraCasa": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "squadraOspiti": "ASD GE.CO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2188",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2189",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "punti": 21,
+      "giocate": 7,
+      "vinte": 7,
+      "perse": 0,
+      "setVinti": 21,
+      "setPersi": 0,
+      "isFocus": true
+    },
+    {
+      "posizione": 2,
+      "squadra": "S.R.V. MILANO",
+      "punti": 15,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 15,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "PRO VOLLEY ABBIATEGRASSO",
+      "punti": 15,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 17,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "ASD GE.CO",
+      "punti": 13,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 16,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "S.G.M. FORZA E CORAGGIO A.S.D. 2DMY",
+      "punti": 12,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 13,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "CALIMAN BRESSO",
+      "punti": 11,
+      "giocate": 7,
+      "vinte": 3,
+      "perse": 4,
+      "setVinti": 14,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "S.O.I. INVERUNO",
+      "punti": 6,
+      "giocate": 7,
+      "vinte": 2,
+      "perse": 5,
+      "setVinti": 7,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "A.S.D. SAMZ MILANO MASCHILE",
+      "punti": 3,
+      "giocate": 7,
+      "vinte": 1,
+      "perse": 6,
+      "setVinti": 4,
+      "setPersi": 19,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "ASD PROM.SOC. SL QUARTO84",
+      "punti": 0,
+      "giocate": 8,
+      "vinte": 0,
+      "perse": 8,
+      "setVinti": 1,
+      "setPersi": 24,
+      "isFocus": false
+    }
+  ]
+}

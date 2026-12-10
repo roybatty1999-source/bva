@@ -1,0 +1,532 @@
+{
+  "aggiornatoIl": "2026-12-10T14:47:45.410392+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001234-D",
+    "tabGirone": "D",
+    "totaleGare": 45,
+    "totaleRigheClassifica": 10
+  },
+  "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+  "gare": [
+    {
+      "numeroGara": "2435",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2436",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "ASD OSG 2001 - 3DF",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2437",
+      "squadraCasa": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2438",
+      "squadraCasa": "G.S. CAGLIERO",
+      "squadraOspiti": "NUMIA VISCONTINI MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2439",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2440",
+      "squadraCasa": "NUMIA VISCONTINI MILANO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2441",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "G.S. CAGLIERO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2442",
+      "squadraCasa": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "squadraOspiti": "ASD OSG 2001 - 3DF",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2443",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2444",
+      "squadraCasa": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2445",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2446",
+      "squadraCasa": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2447",
+      "squadraCasa": "ASD OSG 2001 - 3DF",
+      "squadraOspiti": "G.S. CAGLIERO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2448",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2449",
+      "squadraCasa": "NUMIA VISCONTINI MILANO",
+      "squadraOspiti": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2450",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "NUMIA VISCONTINI MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2451",
+      "squadraCasa": "ASD OSG 2001 - 3DF",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2452",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "G.S. CAGLIERO",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2453",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2454",
+      "squadraCasa": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2455",
+      "squadraCasa": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2456",
+      "squadraCasa": "G.S. CAGLIERO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2457",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2458",
+      "squadraCasa": "NUMIA VISCONTINI MILANO",
+      "squadraOspiti": "ASD OSG 2001 - 3DF",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2459",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2460",
+      "squadraCasa": "ASD OSG 2001 - 3DF",
+      "squadraOspiti": "AG MILANO",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2461",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "NUMIA VISCONTINI MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2462",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2463",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "G.S. CAGLIERO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2464",
+      "squadraCasa": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2465",
+      "squadraCasa": "G.S. CAGLIERO",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2466",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2467",
+      "squadraCasa": "NUMIA VISCONTINI MILANO",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2468",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2469",
+      "squadraCasa": "ASD OSG 2001 - 3DF",
+      "squadraOspiti": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2470",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "ASD OSG 2001 - 3DF",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2471",
+      "squadraCasa": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "squadraOspiti": "AG MILANO",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2472",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "NUMIA VISCONTINI MILANO",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2473",
+      "squadraCasa": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2474",
+      "squadraCasa": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "squadraOspiti": "G.S. CAGLIERO",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2475",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "G.S. CAGLIERO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2476",
+      "squadraCasa": "NUMIA VISCONTINI MILANO",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2477",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2478",
+      "squadraCasa": "ASD OSG 2001 - 3DF",
+      "squadraOspiti": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "2479",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "LOVVEY TEAM BLACK",
+      "punti": 21,
+      "giocate": 8,
+      "vinte": 7,
+      "perse": 1,
+      "setVinti": 22,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "AG MILANO",
+      "punti": 20,
+      "giocate": 8,
+      "vinte": 7,
+      "perse": 1,
+      "setVinti": 22,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "punti": 20,
+      "giocate": 8,
+      "vinte": 6,
+      "perse": 2,
+      "setVinti": 22,
+      "setPersi": 8,
+      "isFocus": true
+    },
+    {
+      "posizione": 4,
+      "squadra": "ASD OSG 2001 - 3DF",
+      "punti": 12,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 16,
+      "setPersi": 15,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "ASD PROM.SOC. SL QUARTO84",
+      "punti": 12,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 17,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "A.S.D. SAMZ MILANO III DIV VERDE",
+      "punti": 12,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 15,
+      "setPersi": 15,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "G.S. CAGLIERO",
+      "punti": 9,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 13,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "AUDAX VOLLEY CORSICO 2DIV - AOSOM",
+      "punti": 7,
+      "giocate": 8,
+      "vinte": 2,
+      "perse": 6,
+      "setVinti": 12,
+      "setPersi": 21,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "S.R.V. MILANO",
+      "punti": 7,
+      "giocate": 8,
+      "vinte": 2,
+      "perse": 6,
+      "setVinti": 10,
+      "setPersi": 19,
+      "isFocus": false
+    },
+    {
+      "posizione": 10,
+      "squadra": "NUMIA VISCONTINI MILANO",
+      "punti": 0,
+      "giocate": 8,
+      "vinte": 0,
+      "perse": 8,
+      "setVinti": 2,
+      "setPersi": 24,
+      "isFocus": false
+    }
+  ]
+}

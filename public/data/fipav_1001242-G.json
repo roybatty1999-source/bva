@@ -1,0 +1,609 @@
+{
+  "aggiornatoIl": "2026-12-10T14:46:39.298477+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001242-G",
+    "tabGirone": "G",
+    "totaleGare": 56,
+    "totaleRigheClassifica": 8
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "50392",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50393",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "MTV RED",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50394",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "AG MILANO",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50395",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50396",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50397",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50398",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50399",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50400",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50401",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50402",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "MTV RED",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50403",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50404",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50405",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50406",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50407",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50408",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50409",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50410",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50411",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50412",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "MTV RED",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50413",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "AG MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50414",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50415",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50416",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50417",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50418",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50419",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50420",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50421",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50422",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50423",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50424",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "AG MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50425",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "MTV RED",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50426",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50427",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50428",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50429",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50430",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50431",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AG MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50432",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "MTV RED",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50433",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50434",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50435",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50436",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "SAN CARLO SPORT SSD A RL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50437",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50438",
+      "squadraCasa": "AUDAX VOLLEY CORSICO U15",
+      "squadraOspiti": "AG MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50439",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "MTV RED",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50440",
+      "squadraCasa": "MTV RED",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50441",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50442",
+      "squadraCasa": "VISETTE VOLLEY YOUNG",
+      "squadraOspiti": "ASD NJOY VOLLEY GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50443",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "50444",
+      "squadraCasa": "SAN CARLO SPORT SSD A RL",
+      "squadraOspiti": "VISETTE VOLLEY YOUNG",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50445",
+      "squadraCasa": "ASD NJOY VOLLEY GIALLA",
+      "squadraOspiti": "AG MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50446",
+      "squadraCasa": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "squadraOspiti": "MTV RED",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "50447",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AUDAX VOLLEY CORSICO U15",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "VISETTE VOLLEY YOUNG",
+      "punti": 14,
+      "giocate": 5,
+      "vinte": 5,
+      "perse": 0,
+      "setVinti": 15,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "AUDAX VOLLEY CORSICO U15",
+      "punti": 13,
+      "giocate": 5,
+      "vinte": 4,
+      "perse": 1,
+      "setVinti": 14,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "MTV RED",
+      "punti": 12,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 12,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "AG MILANO",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 13,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "SAN CARLO SPORT SSD A RL",
+      "punti": 4,
+      "giocate": 3,
+      "vinte": 1,
+      "perse": 2,
+      "setVinti": 6,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "ASD NJOY VOLLEY GIALLA",
+      "punti": 0,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 1,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 0,
+      "giocate": 4,
+      "vinte": 0,
+      "perse": 4,
+      "setVinti": 0,
+      "setPersi": 12,
+      "isFocus": true
+    },
+    {
+      "posizione": 8,
+      "squadra": "RITIRATA - POL. COOP NOVATE VOLLEY",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    }
+  ]
+}

@@ -1,0 +1,609 @@
+{
+  "aggiornatoIl": "2026-12-10T14:47:08.440532+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001244-G",
+    "tabGirone": "G",
+    "totaleGare": 56,
+    "totaleRigheClassifica": 8
+  },
+  "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+  "gare": [
+    {
+      "numeroGara": "40392",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40393",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40394",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40395",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40396",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40397",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40398",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40399",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40400",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40401",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40402",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40403",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40404",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40405",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40406",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40407",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40408",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40409",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40410",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40411",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40412",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40413",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40414",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40415",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40416",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40417",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40418",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40419",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40420",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40421",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40422",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40423",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40424",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40425",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40426",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40427",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40428",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40429",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40430",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40431",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40432",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40433",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40434",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40435",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40436",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40437",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40438",
+      "squadraCasa": "PFBRESSO GIALLA",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40439",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40440",
+      "squadraCasa": "LOVVEY TEAM BLACK",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40441",
+      "squadraCasa": "NOVATE VOLLEY V7 ACADEMY",
+      "squadraOspiti": "NUMIA VISCONTINI GIALLA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40442",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40443",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40444",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40445",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "NOVATE VOLLEY V7 ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40446",
+      "squadraCasa": "NUMIA VISCONTINI GIALLA",
+      "squadraOspiti": "LOVVEY TEAM BLACK",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "40447",
+      "squadraCasa": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "PFBRESSO GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "NOVATE VOLLEY V7 ACADEMY",
+      "punti": 19,
+      "giocate": 7,
+      "vinte": 6,
+      "perse": 1,
+      "setVinti": 20,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "PFBRESSO GIALLA",
+      "punti": 18,
+      "giocate": 7,
+      "vinte": 6,
+      "perse": 1,
+      "setVinti": 20,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "LOVVEY TEAM BLACK",
+      "punti": 14,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 17,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "VOMIEN SS MARTIRI",
+      "punti": 12,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "NUMIA VISCONTINI GIALLA",
+      "punti": 6,
+      "giocate": 7,
+      "vinte": 2,
+      "perse": 5,
+      "setVinti": 9,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "PALLAVOLO CANEGRATE",
+      "punti": 3,
+      "giocate": 7,
+      "vinte": 1,
+      "perse": 6,
+      "setVinti": 6,
+      "setPersi": 19,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "ARCUS VOLLEY",
+      "punti": 0,
+      "giocate": 7,
+      "vinte": 0,
+      "perse": 7,
+      "setVinti": 2,
+      "setPersi": 21,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    }
+  ]
+}

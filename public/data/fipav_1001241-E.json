@@ -1,0 +1,353 @@
+{
+  "aggiornatoIl": "2026-12-10T14:46:53.736437+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001241-E",
+    "tabGirone": "E",
+    "totaleGare": 30,
+    "totaleRigheClassifica": 6
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "51120",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "AD ASTRA - ZIBAL",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51121",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "VOLLEY LUCERNATE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51122",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51123",
+      "squadraCasa": "VOLLEY LUCERNATE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51124",
+      "squadraCasa": "AD ASTRA - ZIBAL",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51125",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51126",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51127",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AD ASTRA - ZIBAL",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51128",
+      "squadraCasa": "VOLLEY LUCERNATE",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51129",
+      "squadraCasa": "AD ASTRA - ZIBAL",
+      "squadraOspiti": "VOLLEY LUCERNATE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51130",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51131",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51132",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51133",
+      "squadraCasa": "VOLLEY LUCERNATE",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51134",
+      "squadraCasa": "AD ASTRA - ZIBAL",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51135",
+      "squadraCasa": "AD ASTRA - ZIBAL",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51136",
+      "squadraCasa": "VOLLEY LUCERNATE",
+      "squadraOspiti": "AG MILANO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51137",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51138",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "VOLLEY LUCERNATE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51139",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "AD ASTRA - ZIBAL",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51140",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51141",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "AG MILANO",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51142",
+      "squadraCasa": "AD ASTRA - ZIBAL",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51143",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "VOLLEY LUCERNATE",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51144",
+      "squadraCasa": "VOLLEY LUCERNATE",
+      "squadraOspiti": "AD ASTRA - ZIBAL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51145",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51146",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51147",
+      "squadraCasa": "AG MILANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "51148",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "VOLLEY LUCERNATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "51149",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "AD ASTRA - ZIBAL",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "VOLLEY LUCERNATE",
+      "punti": 22,
+      "giocate": 8,
+      "vinte": 7,
+      "perse": 1,
+      "setVinti": 23,
+      "setPersi": 5,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "ALLIANZ MILANO",
+      "punti": 18,
+      "giocate": 8,
+      "vinte": 6,
+      "perse": 2,
+      "setVinti": 20,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "AD ASTRA - ZIBAL",
+      "punti": 14,
+      "giocate": 8,
+      "vinte": 5,
+      "perse": 3,
+      "setVinti": 16,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "punti": 12,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 16,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "AG MILANO",
+      "punti": 6,
+      "giocate": 8,
+      "vinte": 2,
+      "perse": 6,
+      "setVinti": 10,
+      "setPersi": 20,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 0,
+      "giocate": 8,
+      "vinte": 0,
+      "perse": 8,
+      "setVinti": 0,
+      "setPersi": 24,
+      "isFocus": true
+    }
+  ]
+}
