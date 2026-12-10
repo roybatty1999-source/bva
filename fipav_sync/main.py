@@ -6,6 +6,9 @@ from fipav_sync.esportaJson import esportaGironeJson
 from fipav_sync.idempotenza import calcolaHashClassifica, calcolaHashGara
 from fipav_sync.models import LivelloCompetizione
 
+percorsoGironiScoperti = Path("config/gironiScoperti.json")
+percorsoConfigFallback = Path("config/gironi.json")
+
 
 def costruisciConnettore(
     datiConfig: dict[str, object], livelloTesto: str
@@ -46,6 +49,73 @@ def determinaSquadraFocus(
         return "BOLLATE VOLLEY ACADEMY"
 
     return ""
+
+
+def espandiGironiDaScoperti(
+    vociScoperte: list[dict[str, object]],
+    datiBase: dict[str, object],
+) -> list[dict[str, object]]:
+    gironiEspansi: list[dict[str, object]] = []
+    chiaviViste: set[str] = set()
+    squadraFocusDefault = str(datiBase.get("squadraFocus") or "BOLLATE VOLLEY ACADEMY").strip()
+
+    for voce in vociScoperte:
+        campId = str(voce.get("campionatoId") or "").strip()
+        urlCamp = str(voce.get("url") or "").strip()
+        if not campId or not urlCamp:
+            continue
+
+        dettagli = list(voce.get("dettaglioSquadre") or [])
+        mappaGironeSquadre: dict[str, list[str]] = {}
+
+        for det in dettagli:
+            if isinstance(det, dict):
+                sq = str(det.get("squadra") or "").strip()
+                gir = str(det.get("girone") or "").strip().upper()
+                if gir and gir != "DA_VERIFICARE":
+                    mappaGironeSquadre.setdefault(gir, [])
+                    if sq and sq not in mappaGironeSquadre[gir]:
+                        mappaGironeSquadre[gir].append(sq)
+
+        if not mappaGironeSquadre:
+            girGrezz = str(voce.get("girone") or "").strip()
+            gironiLista = [
+                g.strip().upper()
+                for g in girGrezz.split(",")
+                if g.strip() and g.strip().upper() != "DA_VERIFICARE"
+            ]
+            squadreFallback = [
+                str(s).strip()
+                for s in (voce.get("squadreTrovate") or [])
+                if str(s).strip()
+            ]
+            for gir in gironiLista or ["A"]:
+                mappaGironeSquadre[gir] = list(squadreFallback)
+
+        for gir, squadre in mappaGironeSquadre.items():
+            codiceGirone = f"{campId}-{gir}"
+            if codiceGirone in chiaviViste:
+                continue
+            chiaviViste.add(codiceGirone)
+
+            focusGirone = squadraFocusDefault
+            if squadre and focusGirone.upper() not in {s.upper() for s in squadre}:
+                focusGirone = squadre[0]
+
+            gironiEspansi.append(
+                {
+                    "codice": codiceGirone,
+                    "nome": f"{voce.get('campionato', codiceGirone)} - Girone {gir}",
+                    "livello": str(datiBase.get("livello") or "TERRITORIALE"),
+                    "connettore": "sol_milano",
+                    "url": urlCamp,
+                    "etichettaTabClassifica": f"Classifica Gir. {gir}",
+                    "squadraFocus": focusGirone,
+                    "squadreMonitorate": squadre,
+                }
+            )
+
+    return gironiEspansi
 
 
 async def eseguiSincronizzazioneGirone(
@@ -113,12 +183,26 @@ async def eseguiSincronizzazioneGirone(
 
 
 async def main() -> None:
-    percorsoConfig = Path("config/gironi.json")
-    datiConfig: dict[str, object] = json.loads(percorsoConfig.read_text(encoding="utf-8"))
-    gironi: list[dict[str, object]] = list(datiConfig.get("gironi", []))
+    datiBase: dict[str, object] = {
+        "stagione": "2026/2027",
+        "comitato": "MI",
+        "livello": "TERRITORIALE",
+    }
+    if percorsoConfigFallback.exists():
+        datiConfigLetti = json.loads(percorsoConfigFallback.read_text(encoding="utf-8"))
+        if isinstance(datiConfigLetti, dict):
+            datiBase.update(datiConfigLetti)
+
+    if percorsoGironiScoperti.exists():
+        vociScoperte = json.loads(percorsoGironiScoperti.read_text(encoding="utf-8"))
+        gironi: list[dict[str, object]] = espandiGironiDaScoperti(
+            list(vociScoperte or []), datiBase
+        )
+    else:
+        gironi = list(datiBase.get("gironi", []))
 
     for girone in gironi:
-        await eseguiSincronizzazioneGirone(datiConfig, girone)
+        await eseguiSincronizzazioneGirone(datiBase, girone)
 
 
 if __name__ == "__main__":
