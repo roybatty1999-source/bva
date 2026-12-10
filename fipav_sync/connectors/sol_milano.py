@@ -126,20 +126,25 @@ class SolMilanoFipavConnector(BaseFipavConnector):
             squadraOspiti: str = squadre[1]
             stato, setCasa, setOspiti = self.estraiRisultatoDaCelle(celle)
 
-            gare.append(
-                RecordGara(
-                    codiceStagione=self.codiceStagione,
-                    livello=self.livello,
-                    codiceComitato=self.codiceComitato,
-                    codiceGirone=codiceGirone,
-                    numeroGara=numeroGara,
-                    squadraCasaRaw=squadraCasa,
-                    squadraOspitiRaw=squadraOspiti,
-                    stato=stato,
-                    setCasa=setCasa,
-                    setOspiti=setOspiti,
+            try:
+                gare.append(
+                    RecordGara(
+                        codiceStagione=self.codiceStagione,
+                        livello=self.livello,
+                        codiceComitato=self.codiceComitato,
+                        codiceGirone=codiceGirone,
+                        numeroGara=numeroGara,
+                        squadraCasaRaw=squadraCasa,
+                        squadraOspitiRaw=squadraOspiti,
+                        stato=stato,
+                        setCasa=setCasa,
+                        setOspiti=setOspiti,
+                    )
                 )
-            )
+            except Exception as exc:
+                print(
+                    f"Salto gara {numeroGara} nel girone {codiceGirone} ({squadraCasa} vs {squadraOspiti}): {exc}"
+                )
 
         return gare
 
