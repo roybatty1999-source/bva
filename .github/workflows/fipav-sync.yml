@@ -4,7 +4,16 @@ on:
   push:
     branches:
       - fipav-ingestion
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      azione:
+        description: "Azione da eseguire"
+        required: true
+        default: "discover"
+        type: choice
+        options:
+          - discover
+          - sync
   schedule:
     - cron: "0 8,18 * * *"
 
@@ -52,11 +61,31 @@ jobs:
             python -m playwright install-deps chromium
           fi
 
+      - name: Esegui scoperta gironi FIPAV
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover' }}
+        run: |
+          python fipav-discover.py
+          if [ -f gironiScoperti.json ]; then
+            cat gironiScoperti.json
+          else
+            echo "gironiScoperti.json non trovato"
+          fi
+
+      - name: Carica artifact gironi scoperti
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gironi-scoperti
+          path: gironiScoperti.json
+          if-no-files-found: warn
+
       - name: Esegui sincronizzazione FIPAV
+        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover') }}
         run: python -m fipav_sync.main
 
       - name: Pubblica JSON aggiornato su fipav-ingestion
         id: pubblicaJson
+        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover') }}
         run: |
           if ! ls public/data/fipav_*.json >/dev/null 2>&1; then
             echo "Nessun file public/data/fipav_*.json trovato"
@@ -75,7 +104,7 @@ jobs:
           fi
 
       - name: Avvia deploy su Vercel (Deploy Hook opzionale)
-        if: steps.pubblicato.outputs.pubblicato == 'true'
+        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover') && steps.pubblicato.outputs.pubblicato == 'true' }}
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
