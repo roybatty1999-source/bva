@@ -155,8 +155,11 @@ def formattaClassifica(
             or ""
         ).strip()
 
-        if not _squadraCorrispondeAGirone(nomeSquadra, elencoSquadre):
-            continue
+        if elencoSquadre and not _squadraCorrispondeAGirone(nomeSquadra, elencoSquadre):
+            # Se il confronto stretto non trova corrispondenza ma il nome non è vuoto,
+            # lo manteniamo comunque per non perdere righe valide della classifica.
+            if not nomeSquadra:
+                continue
 
         posizioneOriginale = normalizzaIntero(leggiValore(riga, "posizione")) or indice
         punti = normalizzaIntero(leggiValore(riga, "punti")) or 0
@@ -197,6 +200,7 @@ def esportaGironeJson(
     codiceComitato: str = "MI",
     tabGirone: str = "A",
     squadraFocus: str = "BOLLATE VOLLEY ACADEMY",
+    nomeCampionato: str = "",
 ) -> Path:
     garePulite = formattaGare(gareEstratte, squadraFocus)
     squadreDelGirone = _estraiSquadreDaGare(gareEstratte)
@@ -206,13 +210,17 @@ def esportaGironeJson(
         squadreGirone=squadreDelGirone,
     )
 
+    etichettaCampionato = (nomeCampionato or "").strip() or codiceGirone
+
     payload = {
         "aggiornatoIl": datetime.now(timezone.utc).isoformat(),
+        "campionato": etichettaCampionato,
         "girone": {
             "codiceStagione": codiceStagione,
             "livello": livello,
             "codiceComitato": codiceComitato,
             "codiceGirone": codiceGirone,
+            "campionato": etichettaCampionato,
             "tabGirone": tabGirone,
             "totaleGare": len(garePulite),
             "totaleRigheClassifica": len(classificaPulita),
