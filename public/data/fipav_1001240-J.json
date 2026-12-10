@@ -1,10 +1,12 @@
 {
-  "aggiornatoIl": "2026-12-10T17:21:54.957584+00:00",
+  "aggiornatoIl": "2026-12-10T17:36:13.597773+00:00",
+  "campionato": "1001240-J",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
     "codiceComitato": "MI",
     "codiceGirone": "1001240-J",
+    "campionato": "1001240-J",
     "tabGirone": "J",
     "totaleGare": 56,
     "totaleRigheClassifica": 0

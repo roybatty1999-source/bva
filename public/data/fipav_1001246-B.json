@@ -1,13 +1,15 @@
 {
-  "aggiornatoIl": "2026-12-10T17:22:58.947823+00:00",
+  "aggiornatoIl": "2026-12-10T17:37:08.034902+00:00",
+  "campionato": "1001246-B",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
     "codiceComitato": "MI",
     "codiceGirone": "1001246-B",
+    "campionato": "1001246-B",
     "tabGirone": "B",
     "totaleGare": 12,
-    "totaleRigheClassifica": 0
+    "totaleRigheClassifica": 8
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY",
   "gare": [
@@ -120,5 +122,94 @@
       "coinvolgeFocus": true
     }
   ],
-  "classifica": []
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "PALLAVOLO AVIS CERNUSCO",
+      "punti": 14,
+      "giocate": 4,
+      "vinte": 4,
+      "perse": 0,
+      "setVinti": 10,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "LISSONE VOLLEY TEAM",
+      "punti": 11,
+      "giocate": 4,
+      "vinte": 3,
+      "perse": 1,
+      "setVinti": 8,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "VOLLEY MILANO",
+      "punti": 9,
+      "giocate": 4,
+      "vinte": 2,
+      "perse": 2,
+      "setVinti": 7,
+      "setPersi": 5,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "A.S.C. BALLABIO 89",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 2,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "PRO VOLLEY ABBIATEGRASSO",
+      "punti": 11,
+      "giocate": 4,
+      "vinte": 3,
+      "perse": 1,
+      "setVinti": 8,
+      "setPersi": 4,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 7,
+      "giocate": 2,
+      "vinte": 2,
+      "perse": 0,
+      "setVinti": 5,
+      "setPersi": 1,
+      "isFocus": true
+    },
+    {
+      "posizione": 7,
+      "squadra": "OLYMPIA BUCCINASCO",
+      "punti": 5,
+      "giocate": 2,
+      "vinte": 1,
+      "perse": 1,
+      "setVinti": 4,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "ASS. SPORTIVA AG MILANO",
+      "punti": 1,
+      "giocate": 4,
+      "vinte": 0,
+      "perse": 4,
+      "setVinti": 1,
+      "setPersi": 11,
+      "isFocus": false
+    }
+  ]
 }
