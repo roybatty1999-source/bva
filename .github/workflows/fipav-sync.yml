@@ -63,12 +63,15 @@ jobs:
 
       - name: Esegui scoperta gironi FIPAV
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover' }}
+        env:
+          FIPAV_USER: ${{ secrets.FIPAV_USER }}
+          FIPAV_PASS: ${{ secrets.FIPAV_PASS }}
         run: |
-          python fipav-discover.py
-          if [ -f gironiScoperti.json ]; then
-            cat gironiScoperti.json
+          python fipav_sync/fipav-discover.py
+          if [ -f config/gironiScoperti.json ]; then
+            cat config/gironiScoperti.json
           else
-            echo "gironiScoperti.json non trovato"
+            echo "config/gironiScoperti.json non trovato"
           fi
 
       - name: Carica artifact gironi scoperti
@@ -76,8 +79,25 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gironi-scoperti
-          path: gironiScoperti.json
+          path: config/gironiScoperti.json
           if-no-files-found: warn
+
+      - name: Pubblica gironiScoperti.json su fipav-ingestion
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover' }}
+        run: |
+          if [ ! -f config/gironiScoperti.json ]; then
+            echo "Nessun file config/gironiScoperti.json da pubblicare"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f config/gironiScoperti.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(fipav): aggiorna config/gironiScoperti.json"
+            git push origin HEAD:fipav-ingestion
+          else
+            echo "Nessuna modifica a config/gironiScoperti.json"
+          fi
 
       - name: Esegui sincronizzazione FIPAV
         if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover') }}
