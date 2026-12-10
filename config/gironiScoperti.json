@@ -93,5 +93,141 @@
       }
     ],
     "url": "https://www.sol.milano.federvolley.it/calendarioris/1001240/2026"
+  },
+  {
+    "campionatoId": "1001242",
+    "campionato": "15F Under 15 - Femminile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "G",
+    "squadreTrovate": [
+      "BOLLATE VOLLEY ACADEMY"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "BOLLATE VOLLEY ACADEMY",
+        "girone": "G"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001242/2026"
+  },
+  {
+    "campionatoId": "1001241",
+    "campionato": "15M Under 15 - Maschile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "E",
+    "squadreTrovate": [
+      "BOLLATE VOLLEY ACADEMY"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "BOLLATE VOLLEY ACADEMY",
+        "girone": "E"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001241/2026"
+  },
+  {
+    "campionatoId": "1001244",
+    "campionato": "14F Under 14 - Femminile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "G",
+    "squadreTrovate": [
+      "NEW TEAMVOLLEYBOLLATE 3.0 ASD"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+        "girone": "G"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001244/2026"
+  },
+  {
+    "campionatoId": "1001246",
+    "campionato": "4x4 Under 13 4x4 - Maschile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "B",
+    "squadreTrovate": [
+      "BOLLATE VOLLEY ACADEMY"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "BOLLATE VOLLEY ACADEMY",
+        "girone": "B"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001246/2026"
+  },
+  {
+    "campionatoId": "1001249",
+    "campionato": "12F Under 12 - Femminile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "F",
+    "squadreTrovate": [
+      "NEW TEAMVOLLEYBOLLATE 3.0 ASD"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+        "girone": "F"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001249/2026"
+  },
+  {
+    "campionatoId": "1001234",
+    "campionato": "CRF Coppa Regular Level - Femminile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "D",
+    "squadreTrovate": [
+      "NEW TEAMVOLLEYBOLLATE 3.0 ASD"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+        "girone": "D"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001234/2026"
+  },
+  {
+    "campionatoId": "1001233",
+    "campionato": "CRM Coppa Regular Level - Maschile PRIMA FASE",
+    "sezioni": [
+      "SQUADRE"
+    ],
+    "girone": "B, A",
+    "squadreTrovate": [
+      "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+      "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV"
+    ],
+    "dettaglioSquadre": [
+      {
+        "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+        "girone": "B"
+      },
+      {
+        "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
+        "girone": "A"
+      },
+      {
+        "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
+        "girone": "A"
+      }
+    ],
+    "url": "https://www.sol.milano.federvolley.it/calendarioris/1001233/2026"
   }
 ]
