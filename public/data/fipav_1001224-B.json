@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-09T22:55:06.948874+00:00",
+  "aggiornatoIl": "2026-12-10T08:25:30.293995+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001224-B",
     "tabGirone": "B",
     "totaleGare": 182,
-    "totaleRigheClassifica": 0
+    "totaleRigheClassifica": 14
   },
   "squadraFocus": "",
   "gare": [
@@ -1650,5 +1650,160 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": []
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "ASIPRE FORZA E CORAGGIO MILANO",
+      "punti": 15,
+      "giocate": 5,
+      "vinte": 5,
+      "perse": 0,
+      "setVinti": 15,
+      "setPersi": 2,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "ALLIANZ POWERVOLLEY",
+      "punti": 15,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 15,
+      "setPersi": 5,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "AD ASTRA - DRACO",
+      "punti": 15,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 15,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "A.S.D. VOLLEY TEAM PIOLTELLO",
+      "punti": 14,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 15,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "KIVIAL MI3 VOLLEY",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 15,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "POL. KOLBE VOLLEY MILANO",
+      "punti": 10,
+      "giocate": 5,
+      "vinte": 3,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "ASO CERNUSCO",
+      "punti": 10,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 11,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "NAVIGLI VOLLEY SSD",
+      "punti": 8,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 12,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "GEAS VOLLEY ROSSA",
+      "punti": 8,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 10,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 10,
+      "squadra": "VOLLEY LUCERNATE BIANCA",
+      "punti": 7,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 11,
+      "setPersi": 13,
+      "isFocus": false
+    },
+    {
+      "posizione": 11,
+      "squadra": "PEGASUS - AG MILANO",
+      "punti": 4,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 6,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 12,
+      "squadra": "A.S.D. AQUILA AZZURRA MELZO",
+      "punti": 4,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 8,
+      "setPersi": 15,
+      "isFocus": false
+    },
+    {
+      "posizione": 13,
+      "squadra": "ASD GATE VOLLEY MILANO",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 4,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 14,
+      "squadra": "CRAZY VOLLEY ROZZANO YOUNG",
+      "punti": 0,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 2,
+      "setPersi": 18,
+      "isFocus": false
+    }
+  ]
 }
