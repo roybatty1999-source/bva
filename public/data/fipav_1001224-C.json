@@ -1,15 +1,1809 @@
 {
-  "aggiornatoIl": "2026-12-10T08:45:53.793810+00:00",
+  "aggiornatoIl": "2026-12-10T08:56:37.078945+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
     "codiceComitato": "MI",
     "codiceGirone": "1001224-C",
     "tabGirone": "C",
-    "totaleGare": 0,
-    "totaleRigheClassifica": 0
+    "totaleGare": 182,
+    "totaleRigheClassifica": 14
   },
   "squadraFocus": "",
-  "gare": [],
-  "classifica": []
+  "gare": [
+    {
+      "numeroGara": "1864",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1865",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1866",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1867",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1868",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1869",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1870",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1871",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1872",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1873",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1874",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1875",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1876",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1877",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1878",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1879",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1880",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1881",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1882",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1883",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1884",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1885",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1886",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1887",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1888",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1889",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1890",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1891",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1892",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1893",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1894",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1895",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1896",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1897",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1898",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1899",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1900",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1901",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1902",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1903",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1904",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1905",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1906",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1907",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1908",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1909",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1910",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1911",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1912",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1913",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1914",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1915",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1916",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1917",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1918",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1919",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1920",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1921",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1922",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1923",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1924",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1925",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1926",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1927",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1928",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1929",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1930",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1931",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1932",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1933",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1934",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1935",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1936",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1937",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1938",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1939",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1940",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1941",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1942",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1943",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1944",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1945",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1946",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1947",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1948",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1949",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1950",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1951",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1952",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1953",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1954",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1955",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1956",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1957",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1958",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1959",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1960",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1961",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1962",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1963",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1964",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1965",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1966",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1967",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1968",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1969",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1970",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1971",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1972",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1973",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1974",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1975",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1976",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1977",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1978",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1979",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1980",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1981",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1982",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1983",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1984",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1985",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1986",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1987",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1988",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1989",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1990",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1991",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1992",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1993",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1994",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1995",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1996",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1997",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1998",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1999",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2000",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2001",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2002",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2003",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2004",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2005",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2006",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2007",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2008",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2009",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2010",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2011",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2012",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2013",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2014",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2015",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2016",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2017",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2018",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2019",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2020",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2021",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2022",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2023",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2024",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2025",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "PROGETTO VOLLEY LAINATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2026",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2027",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2028",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2029",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2030",
+      "squadraCasa": "BILLA VOLLEY TEAM UNDER25",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2031",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2032",
+      "squadraCasa": "ASD ASCOR BETTOLINO",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2033",
+      "squadraCasa": "PRO VOLLEY ABBIATEGRASSO",
+      "squadraOspiti": "VOMIEN SS MARTIRI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2034",
+      "squadraCasa": "OLYMPIA BUCCINASCO",
+      "squadraOspiti": "CRAZY VOLLEY ROZZANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2035",
+      "squadraCasa": "G.S. VOLLEY MAGENTA",
+      "squadraOspiti": "S.O.I. INVERUNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2036",
+      "squadraCasa": "VOLLEY LUCERNATE GIALLA",
+      "squadraOspiti": "S.R.V. MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2037",
+      "squadraCasa": "POSC GIO...ISSA RHO",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2038",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "AD ASTRA - ALPHA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2039",
+      "squadraCasa": "PROGETTO VOLLEY LAINATE",
+      "squadraOspiti": "POSC GIO...ISSA RHO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2040",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "squadraOspiti": "VOLLEY LUCERNATE GIALLA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2041",
+      "squadraCasa": "S.R.V. MILANO",
+      "squadraOspiti": "G.S. VOLLEY MAGENTA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2042",
+      "squadraCasa": "S.O.I. INVERUNO",
+      "squadraOspiti": "OLYMPIA BUCCINASCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2043",
+      "squadraCasa": "CRAZY VOLLEY ROZZANO",
+      "squadraOspiti": "PRO VOLLEY ABBIATEGRASSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2044",
+      "squadraCasa": "VOMIEN SS MARTIRI",
+      "squadraOspiti": "ASD ASCOR BETTOLINO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "2045",
+      "squadraCasa": "AD ASTRA - ALPHA",
+      "squadraOspiti": "BILLA VOLLEY TEAM UNDER25",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "S.R.V. MILANO",
+      "punti": 20,
+      "giocate": 7,
+      "vinte": 7,
+      "perse": 0,
+      "setVinti": 21,
+      "setPersi": 3,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "G.S. VOLLEY MAGENTA",
+      "punti": 16,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 17,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "POSC GIO...ISSA RHO",
+      "punti": 14,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 17,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "PROGETTO VOLLEY LAINATE",
+      "punti": 13,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 16,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "CRAZY VOLLEY ROZZANO",
+      "punti": 12,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 14,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "VOLLEY LUCERNATE GIALLA",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 15,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "VOMIEN SS MARTIRI",
+      "punti": 11,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 13,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "BILLA VOLLEY TEAM UNDER25",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 13,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "S.O.I. INVERUNO",
+      "punti": 9,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 9,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 10,
+      "squadra": "OLYMPIA BUCCINASCO",
+      "punti": 3,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 15,
+      "isFocus": false
+    },
+    {
+      "posizione": 11,
+      "squadra": "AD ASTRA - ALPHA",
+      "punti": 3,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 12,
+      "squadra": "ASD ASCOR BETTOLINO",
+      "punti": 3,
+      "giocate": 5,
+      "vinte": 1,
+      "perse": 4,
+      "setVinti": 3,
+      "setPersi": 13,
+      "isFocus": false
+    },
+    {
+      "posizione": 13,
+      "squadra": "PRO VOLLEY ABBIATEGRASSO",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 5,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 14,
+      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE",
+      "punti": 1,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 4,
+      "setPersi": 18,
+      "isFocus": false
+    }
+  ]
 }
