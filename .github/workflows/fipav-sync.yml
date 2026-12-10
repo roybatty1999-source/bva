@@ -125,7 +125,7 @@ jobs:
           fi
 
       - name: Avvia deploy su Vercel (Deploy Hook opzionale)
-        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover') && steps.pubblicato.outputs.pubblicato == 'true' }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.azione == 'discover') && steps.pubblicaJson.outputs.pubblicato == 'true' }}
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
