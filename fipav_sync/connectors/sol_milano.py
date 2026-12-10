@@ -40,22 +40,19 @@ class SolMilanoFipavConnector(BaseFipavConnector):
                 if etichettaTab:
                     tabLocator = pagina.get_by_role("tab", name=etichettaTab, exact=True)
                     if await tabLocator.count() == 0 and "Classifica" in etichettaTab:
-                        tabLocator = pagina.locator(
-                            '[role="tab"], .rz-tabview-nav a, .rz-tabview-nav button, .rz-tabview-nav li, a, button'
-                        ).filter(has_text="Classifiche")
+                        tabLocator = pagina.get_by_role("tab").filter(
+                            has_text="Classifiche"
+                        )
                         if await tabLocator.count() == 0:
-                            tabLocator = pagina.locator(
-                                '[role="tab"], .rz-tabview-nav a, .rz-tabview-nav button, .rz-tabview-nav li, a, button'
-                            ).filter(has_text="Classifica")
+                            tabLocator = pagina.get_by_role("tab").filter(
+                                has_text="Classifica"
+                            )
 
                     if await tabLocator.count() > 0:
                         targetTab = tabLocator.first
-                        try:
-                            await targetTab.scroll_into_view_if_needed(timeout=3000)
-                            await targetTab.click(timeout=3000)
-                        except Exception:
-                            await targetTab.click(force=True, timeout=3000)
-                        await pagina.wait_for_timeout(1800)
+                        await targetTab.scroll_into_view_if_needed(timeout=3000)
+                        await targetTab.click(timeout=3000)
+                        await pagina.wait_for_timeout(1500)
 
                 erroreVisibile = await pagina.locator("#blazor-error-ui").is_visible()
                 if erroreVisibile:
@@ -151,10 +148,6 @@ class SolMilanoFipavConnector(BaseFipavConnector):
 
         return gare
 
-    def _estraiInteroPulito(self, testo: str) -> int | None:
-        pulito = "".join(ch for ch in (testo or "") if ch.isdigit())
-        return int(pulito) if pulito else None
-
     async def fetchClassifica(
         self, codiceGirone: str, url: str, etichettaTab: str | None = "Classifica"
     ) -> list[RigaClassifica]:
@@ -164,51 +157,48 @@ class SolMilanoFipavConnector(BaseFipavConnector):
         posizioneCorrente: int = 0
 
         for rigaHtml in sopa.select("table tr"):
-            celle = rigaHtml.find_all("td")
+            celle = rigaHtml.find_all("td", recursive=False)
             if len(celle) < 7:
                 continue
 
-            testiCelle = [" ".join(c.get_text(" ", strip=True).split()) for c in celle]
-            idxSquadra = -1
-            for i, txt in enumerate(testiCelle):
-                if txt and not txt.replace(".", "").isdigit() and len(txt) >= 2:
-                    idxSquadra = i
-                    break
-
-            if idxSquadra == -1:
+            vociSquadra = [t.strip() for t in celle[0].stripped_strings if t.strip()]
+            nomeSquadra: str = vociSquadra[0] if vociSquadra else ""
+            if not nomeSquadra:
                 continue
 
-            nomeSquadra = testiCelle[idxSquadra]
-            valoriDopo: list[int] = []
-            for txt in testiCelle[idxSquadra + 1 :]:
-                numVal = self._estraiInteroPulito(txt)
-                if numVal is not None:
-                    valoriDopo.append(numVal)
+            puntiTesto: str = celle[1].get_text(strip=True)
+            giocateTesto: str = celle[2].get_text(strip=True)
+            vinteTesto: str = celle[3].get_text(strip=True)
+            perseTesto: str = celle[4].get_text(strip=True)
+            setVintiTesto: str = celle[5].get_text(strip=True)
+            setPersiTesto: str = celle[6].get_text(strip=True)
 
-            if len(valoriDopo) < 6:
+            if not (
+                puntiTesto.isdigit()
+                and giocateTesto.isdigit()
+                and vinteTesto.isdigit()
+                and perseTesto.isdigit()
+                and setVintiTesto.isdigit()
+                and setPersiTesto.isdigit()
+            ):
                 continue
 
-            puntiVal, giocateVal, vinteVal, perseVal, svVal, spVal = valoriDopo[:6]
             posizioneCorrente += 1
-
-            try:
-                righe.append(
-                    RigaClassifica(
-                        codiceStagione=self.codiceStagione,
-                        livello=self.livello,
-                        codiceComitato=self.codiceComitato,
-                        codiceGirone=codiceGirone,
-                        posizione=posizioneCorrente,
-                        nomeSquadraRaw=nomeSquadra,
-                        punti=puntiVal,
-                        giocate=giocateVal,
-                        vinte=vinteVal,
-                        perse=perseVal,
-                        setVinti=svVal,
-                        setPersi=spVal,
-                    )
+            righe.append(
+                RigaClassifica(
+                    codiceStagione=self.codiceStagione,
+                    livello=self.livello,
+                    codiceComitato=self.codiceComitato,
+                    codiceGirone=codiceGirone,
+                    posizione=posizioneCorrente,
+                    nomeSquadraRaw=nomeSquadra,
+                    punti=int(puntiTesto),
+                    giocate=int(giocateTesto),
+                    vinte=int(vinteTesto),
+                    perse=int(perseTesto),
+                    setVinti=int(setVintiTesto),
+                    setPersi=int(setPersiTesto),
                 )
-            except Exception:
-                continue
+            )
 
         return righe
