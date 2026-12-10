@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:17:41.581487+00:00",
+  "aggiornatoIl": "2026-12-10T15:30:29.938741+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001233-A",
     "tabGirone": "A",
     "totaleGare": 36,
-    "totaleRigheClassifica": 9
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
   "gare": [
@@ -336,105 +336,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "EXPERIENCE FITNESS CLUB",
-      "punti": 21,
-      "giocate": 7,
-      "vinte": 7,
-      "perse": 0,
-      "setVinti": 21,
-      "setPersi": 2,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "UGAM VOLLEY",
-      "punti": 16,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 17,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "A.S.D. PALLAVOLO MISSAGLIA",
-      "punti": 15,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 17,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "A.S.D. VICUS VOLLEY TEAM",
-      "punti": 14,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 17,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "U.S.D. NUOVA FRONTIERA",
-      "punti": 8,
-      "giocate": 7,
-      "vinte": 3,
-      "perse": 4,
-      "setVinti": 13,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "A.S.D. OR.OGGIONO-VOLLEY BRIANZA LAGHI",
-      "punti": 7,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 10,
-      "setPersi": 13,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "PALLAVOLO AVIS CERNUSCO",
-      "punti": 4,
-      "giocate": 7,
-      "vinte": 1,
-      "perse": 6,
-      "setVinti": 6,
-      "setPersi": 19,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "BLACK BULLS VOLLEY COLOGNO",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 6,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 9,
-      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD - 2DIV",
-      "punti": 2,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 5,
-      "setPersi": 17,
-      "isFocus": true
-    }
-  ]
+  "classifica": []
 }

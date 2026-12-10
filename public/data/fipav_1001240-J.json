@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:15:40.775917+00:00",
+  "aggiornatoIl": "2026-12-10T15:28:30.434401+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001240-J",
     "tabGirone": "J",
     "totaleGare": 56,
-    "totaleRigheClassifica": 7
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY BLU",
   "gare": [
@@ -516,83 +516,5 @@
       "coinvolgeFocus": true
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "ALLIANZ MILANO",
-      "punti": 20,
-      "giocate": 8,
-      "vinte": 7,
-      "perse": 1,
-      "setVinti": 21,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "POLISPORTIVA MAGENTA 2012 ASD",
-      "punti": 14,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 16,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "POL. GAREGNANO 1976 U 17 (2010)",
-      "punti": 12,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 16,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "PALLAVOLO CANEGRATE",
-      "punti": 11,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 14,
-      "setPersi": 18,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "ARCUS VOLLEY",
-      "punti": 9,
-      "giocate": 8,
-      "vinte": 3,
-      "perse": 5,
-      "setVinti": 12,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "G.S FO.CO.L VOLLEY LEGNANO",
-      "punti": 6,
-      "giocate": 8,
-      "vinte": 1,
-      "perse": 7,
-      "setVinti": 11,
-      "setPersi": 22,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "BOLLATE VOLLEY ACADEMY BLU",
-      "punti": 3,
-      "giocate": 7,
-      "vinte": 1,
-      "perse": 6,
-      "setVinti": 5,
-      "setPersi": 20,
-      "isFocus": true
-    }
-  ]
+  "classifica": []
 }

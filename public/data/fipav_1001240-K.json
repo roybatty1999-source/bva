@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:15:25.093382+00:00",
+  "aggiornatoIl": "2026-12-10T15:28:16.051087+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001240-K",
     "tabGirone": "K",
     "totaleGare": 42,
-    "totaleRigheClassifica": 7
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY BIANCA",
   "gare": [
@@ -390,83 +390,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "G.S. SF 82",
-      "punti": 16,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 18,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "GSO VILLA CORTESE VOLLEY ASD",
-      "punti": 14,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 18,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "POLISPORTIVA SOLARO VERDE",
-      "punti": 14,
-      "giocate": 7,
-      "vinte": 4,
-      "perse": 3,
-      "setVinti": 17,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
-      "punti": 11,
-      "giocate": 7,
-      "vinte": 4,
-      "perse": 3,
-      "setVinti": 12,
-      "setPersi": 12,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
-      "punti": 7,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 12,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "ASD NJOY VOLLEY",
-      "punti": 7,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 11,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "BOLLATE VOLLEY ACADEMY BIANCA",
-      "punti": 0,
-      "giocate": 6,
-      "vinte": 0,
-      "perse": 6,
-      "setVinti": 1,
-      "setPersi": 18,
-      "isFocus": true
-    }
-  ]
+  "classifica": []
 }

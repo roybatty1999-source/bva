@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:15:09.732517+00:00",
+  "aggiornatoIl": "2026-12-10T15:28:02.437554+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001230-F",
     "tabGirone": "F",
     "totaleGare": 72,
-    "totaleRigheClassifica": 9
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY",
   "gare": [
@@ -660,105 +660,5 @@
       "coinvolgeFocus": true
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "G.S.O. DON BOSCO",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "A.S.D. SPORTING MURIALDO",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "ASD OSG 2001 3DF - SQUADRA Y",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "BOLLATE VOLLEY ACADEMY",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": true
-    },
-    {
-      "posizione": 6,
-      "squadra": "ASD GROSSMAN",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "U.S.D VISCONTINI",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "MYVOLLEY 19",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 9,
-      "squadra": "ASD PROM.SOC. SL QUARTO84",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }

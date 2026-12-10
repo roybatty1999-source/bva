@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:16:57.008336+00:00",
+  "aggiornatoIl": "2026-12-10T15:29:44.267803+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001249-F",
     "tabGirone": "F",
     "totaleGare": 42,
-    "totaleRigheClassifica": 7
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
   "gare": [
@@ -390,83 +390,5 @@
       "coinvolgeFocus": true
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "ANECO VISETTE VOLLEY",
-      "punti": 16,
-      "giocate": 4,
-      "vinte": 4,
-      "perse": 0,
-      "setVinti": 12,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "G.S. SF 82",
-      "punti": 11,
-      "giocate": 4,
-      "vinte": 3,
-      "perse": 1,
-      "setVinti": 8,
-      "setPersi": 4,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "NUMIA VISCONTINI BLU",
-      "punti": 9,
-      "giocate": 4,
-      "vinte": 3,
-      "perse": 1,
-      "setVinti": 6,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "A.S.D. VOLLEY BAREGGIO",
-      "punti": 9,
-      "giocate": 3,
-      "vinte": 2,
-      "perse": 1,
-      "setVinti": 7,
-      "setPersi": 2,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "MEEV JPM",
-      "punti": 5,
-      "giocate": 3,
-      "vinte": 1,
-      "perse": 2,
-      "setVinti": 4,
-      "setPersi": 5,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "G.S FO.CO.L VOLLEY LEGNANO",
-      "punti": 1,
-      "giocate": 4,
-      "vinte": 0,
-      "perse": 4,
-      "setVinti": 1,
-      "setPersi": 11,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
-      "punti": 1,
-      "giocate": 4,
-      "vinte": 0,
-      "perse": 4,
-      "setVinti": 1,
-      "setPersi": 11,
-      "isFocus": true
-    }
-  ]
+  "classifica": []
 }

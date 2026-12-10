@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:16:09.622869+00:00",
+  "aggiornatoIl": "2026-12-10T15:28:56.416854+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001241-E",
     "tabGirone": "E",
     "totaleGare": 30,
-    "totaleRigheClassifica": 6
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY",
   "gare": [
@@ -282,72 +282,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "VOLLEY LUCERNATE",
-      "punti": 22,
-      "giocate": 8,
-      "vinte": 7,
-      "perse": 1,
-      "setVinti": 23,
-      "setPersi": 5,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "ALLIANZ MILANO",
-      "punti": 18,
-      "giocate": 8,
-      "vinte": 6,
-      "perse": 2,
-      "setVinti": 20,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "AD ASTRA - ZIBAL",
-      "punti": 14,
-      "giocate": 8,
-      "vinte": 5,
-      "perse": 3,
-      "setVinti": 16,
-      "setPersi": 12,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE",
-      "punti": 12,
-      "giocate": 8,
-      "vinte": 4,
-      "perse": 4,
-      "setVinti": 16,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "AG MILANO",
-      "punti": 6,
-      "giocate": 8,
-      "vinte": 2,
-      "perse": 6,
-      "setVinti": 10,
-      "setPersi": 20,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "BOLLATE VOLLEY ACADEMY",
-      "punti": 0,
-      "giocate": 8,
-      "vinte": 0,
-      "perse": 8,
-      "setVinti": 0,
-      "setPersi": 24,
-      "isFocus": true
-    }
-  ]
+  "classifica": []
 }

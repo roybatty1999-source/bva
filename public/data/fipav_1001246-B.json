@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:16:40.272483+00:00",
+  "aggiornatoIl": "2026-12-10T15:29:30.516068+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001246-B",
     "tabGirone": "B",
     "totaleGare": 12,
-    "totaleRigheClassifica": 4
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY",
   "gare": [
@@ -120,50 +120,5 @@
       "coinvolgeFocus": true
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "PRO VOLLEY ABBIATEGRASSO",
-      "punti": 11,
-      "giocate": 4,
-      "vinte": 3,
-      "perse": 1,
-      "setVinti": 8,
-      "setPersi": 4,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "BOLLATE VOLLEY ACADEMY",
-      "punti": 7,
-      "giocate": 2,
-      "vinte": 2,
-      "perse": 0,
-      "setVinti": 5,
-      "setPersi": 1,
-      "isFocus": true
-    },
-    {
-      "posizione": 3,
-      "squadra": "OLYMPIA BUCCINASCO",
-      "punti": 5,
-      "giocate": 2,
-      "vinte": 1,
-      "perse": 1,
-      "setVinti": 4,
-      "setPersi": 2,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "ASS. SPORTIVA AG MILANO",
-      "punti": 1,
-      "giocate": 4,
-      "vinte": 0,
-      "perse": 4,
-      "setVinti": 1,
-      "setPersi": 11,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }

@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T15:16:24.644705+00:00",
+  "aggiornatoIl": "2026-12-10T15:29:10.893230+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001244-G",
     "tabGirone": "G",
     "totaleGare": 56,
-    "totaleRigheClassifica": 8
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "NEW TEAMVOLLEYBOLLATE 3.0 ASD",
   "gare": [
@@ -516,94 +516,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "NOVATE VOLLEY V7 ACADEMY",
-      "punti": 19,
-      "giocate": 7,
-      "vinte": 6,
-      "perse": 1,
-      "setVinti": 20,
-      "setPersi": 4,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "PFBRESSO GIALLA",
-      "punti": 18,
-      "giocate": 7,
-      "vinte": 6,
-      "perse": 1,
-      "setVinti": 20,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "LOVVEY TEAM BLACK",
-      "punti": 14,
-      "giocate": 7,
-      "vinte": 5,
-      "perse": 2,
-      "setVinti": 17,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "VOMIEN SS MARTIRI",
-      "punti": 12,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 9,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "NUMIA VISCONTINI GIALLA",
-      "punti": 6,
-      "giocate": 7,
-      "vinte": 2,
-      "perse": 5,
-      "setVinti": 9,
-      "setPersi": 16,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "PALLAVOLO CANEGRATE",
-      "punti": 3,
-      "giocate": 7,
-      "vinte": 1,
-      "perse": 6,
-      "setVinti": 6,
-      "setPersi": 19,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "ARCUS VOLLEY",
-      "punti": 0,
-      "giocate": 7,
-      "vinte": 0,
-      "perse": 7,
-      "setVinti": 2,
-      "setPersi": 21,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "ESTROMESSA - BOLLATE VOLLEY ACADEMY",
-      "punti": 0,
-      "giocate": 0,
-      "vinte": 0,
-      "perse": 0,
-      "setVinti": 0,
-      "setPersi": 0,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }
