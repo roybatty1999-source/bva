@@ -1,5 +1,5 @@
 {
-  "aggiornatoIl": "2026-12-10T08:43:52.945300+00:00",
+  "aggiornatoIl": "2026-12-10T08:45:20.410099+00:00",
   "girone": {
     "codiceStagione": "2026/2027",
     "livello": "provinciale",
@@ -7,7 +7,7 @@
     "codiceGirone": "1001224-A",
     "tabGirone": "A",
     "totaleGare": 182,
-    "totaleRigheClassifica": 14
+    "totaleRigheClassifica": 0
   },
   "squadraFocus": "BOLLATE VOLLEY ACADEMY",
   "gare": [
@@ -1650,160 +1650,5 @@
       "coinvolgeFocus": false
     }
   ],
-  "classifica": [
-    {
-      "posizione": 1,
-      "squadra": "A.S.D. VICUS VOLLEY TEAM",
-      "punti": 18,
-      "giocate": 6,
-      "vinte": 6,
-      "perse": 0,
-      "setVinti": 18,
-      "setPersi": 0,
-      "isFocus": false
-    },
-    {
-      "posizione": 2,
-      "squadra": "VOLLEY CORREZZANA",
-      "punti": 18,
-      "giocate": 6,
-      "vinte": 6,
-      "perse": 0,
-      "setVinti": 18,
-      "setPersi": 4,
-      "isFocus": false
-    },
-    {
-      "posizione": 3,
-      "squadra": "NUOVA UMPLA BRESSO",
-      "punti": 13,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 15,
-      "setPersi": 7,
-      "isFocus": false
-    },
-    {
-      "posizione": 4,
-      "squadra": "GEAS VOLLEY NERA",
-      "punti": 12,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 14,
-      "setPersi": 6,
-      "isFocus": false
-    },
-    {
-      "posizione": 5,
-      "squadra": "TIGERS VOLLEY BERNAREGGIO ASD",
-      "punti": 11,
-      "giocate": 6,
-      "vinte": 4,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 6,
-      "squadra": "VOLLEY LUCERNATE BLU",
-      "punti": 10,
-      "giocate": 6,
-      "vinte": 3,
-      "perse": 3,
-      "setVinti": 11,
-      "setPersi": 10,
-      "isFocus": false
-    },
-    {
-      "posizione": 7,
-      "squadra": "EXPERIENCE FITNESS CLUB",
-      "punti": 9,
-      "giocate": 5,
-      "vinte": 3,
-      "perse": 2,
-      "setVinti": 12,
-      "setPersi": 8,
-      "isFocus": false
-    },
-    {
-      "posizione": 8,
-      "squadra": "BOLLATE VOLLEY ACADEMY",
-      "punti": 6,
-      "giocate": 5,
-      "vinte": 2,
-      "perse": 3,
-      "setVinti": 7,
-      "setPersi": 10,
-      "isFocus": true
-    },
-    {
-      "posizione": 9,
-      "squadra": "PALLAVOLO GSA",
-      "punti": 6,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 8,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 10,
-      "squadra": "A.S.C. BALLABIO 89",
-      "punti": 6,
-      "giocate": 7,
-      "vinte": 2,
-      "perse": 5,
-      "setVinti": 8,
-      "setPersi": 18,
-      "isFocus": false
-    },
-    {
-      "posizione": 11,
-      "squadra": "POLISPORTIVA BESANESE",
-      "punti": 5,
-      "giocate": 6,
-      "vinte": 2,
-      "perse": 4,
-      "setVinti": 7,
-      "setPersi": 14,
-      "isFocus": false
-    },
-    {
-      "posizione": 12,
-      "squadra": "AD ASTRA - CENTAURUS",
-      "punti": 5,
-      "giocate": 5,
-      "vinte": 2,
-      "perse": 3,
-      "setVinti": 6,
-      "setPersi": 12,
-      "isFocus": false
-    },
-    {
-      "posizione": 13,
-      "squadra": "TAI SOLUTION MERATE VOLLEY",
-      "punti": 3,
-      "giocate": 6,
-      "vinte": 1,
-      "perse": 5,
-      "setVinti": 6,
-      "setPersi": 17,
-      "isFocus": false
-    },
-    {
-      "posizione": 14,
-      "squadra": "ZEROQUATTRO VOLLEY",
-      "punti": 1,
-      "giocate": 6,
-      "vinte": 0,
-      "perse": 6,
-      "setVinti": 4,
-      "setPersi": 18,
-      "isFocus": false
-    }
-  ]
+  "classifica": []
 }
