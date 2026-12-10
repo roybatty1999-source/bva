@@ -13,7 +13,23 @@ urlMenuIscrizioni = "https://www.sol.milano.federvolley.it/menuiscrizioni"
 fileUscita = "config/gironiScoperti.json"
 
 
+def caricaFileEnvSeEsiste(percorsoEnv: str = ".env") -> None:
+    envPath = Path(percorsoEnv)
+    if not envPath.exists():
+        return
+    for riga in envPath.read_text(encoding="utf-8").splitlines():
+        testo = riga.strip()
+        if not testo or testo.startswith("#") or "=" not in testo:
+            continue
+        chiave, valore = testo.split("=", 1)
+        chiavePulita = chiave.strip()
+        valorePulito = valore.strip().strip('"').strip("'")
+        if chiavePulita and chiavePulita not in os.environ:
+            os.environ[chiavePulita] = valorePulito
+
+
 def chiediCredenziali() -> tuple[str, str]:
+    caricaFileEnvSeEsiste()
     utente = os.environ.get("FIPAV_USER", "").strip()
     password = os.environ.get("FIPAV_PASS", "").strip()
 
@@ -82,22 +98,31 @@ def sigleCompatibili(siglaIscrizione: str, siglaCampionato: str, contestoRiga: s
 
 async def eseguiLoginSocieta(pagina, utente: str, password: str) -> None:
     print(f"Apro pagina login {urlLoginSocieta}...")
-    await pagina.goto(urlLoginSocieta, wait_until="networkidle", timeout=60000)
-    await pagina.wait_for_timeout(1500)
+    await pagina.goto(urlLoginSocieta, wait_until="domcontentloaded", timeout=60000)
 
-    campiPassword = pagina.locator("input[type='password']")
-    if await campiPassword.count() == 0:
-        print("Nessun input[type='password'] trovato su /societa.")
+    pwVisibile = None
+    for _ in range(15):
+        for frame in pagina.frames:
+            campiPw = frame.locator("input[type='password']")
+            if await campiPw.count() > 0:
+                candidato = campiPw.first
+                if await candidato.is_visible():
+                    pwVisibile = candidato
+                    break
+        if pwVisibile is not None:
+            break
+        await pagina.wait_for_timeout(1000)
+
+    if pwVisibile is None:
+        urlAttuale = pagina.url
+        anteprimaTesto = re.sub(r"\s+", " ", await pagina.inner_text("body")).strip()[:220]
+        print(f"Nessun input[type='password'] visibile su {urlAttuale}. Testo: {anteprimaTesto}")
         return
-
-    pwVisibile = campiPassword.first
-    if not await pwVisibile.is_visible():
-        await pagina.wait_for_timeout(1500)
 
     campoUtente = pagina.locator(
         "input[type='text'], input[type='email'], input:not([type='password']):not([type='hidden'])"
     ).first
-    if await campoUtente.count() > 0:
+    if await campoUtente.count() > 0 and await campoUtente.is_visible():
         await campoUtente.click(timeout=3000)
         await campoUtente.fill(utente)
 
