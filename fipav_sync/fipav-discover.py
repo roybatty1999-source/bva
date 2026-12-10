@@ -279,15 +279,19 @@ async def caricaCoppieDaIscrizioni(pagina, utente: str, password: str) -> list[d
 
 def squadreAttesePerRiga(testoRiga: str, coppieIscrizione: list[dict]) -> list[str]:
     siglaRiga = estraiSiglaDaRigaCampionato(testoRiga)
-    if not siglaRiga:
-        return []
-
     squadreMirate: list[str] = []
+
     for coppia in coppieIscrizione:
         campIscr = coppia["campionatoIscrizione"]
         sqNome = coppia["squadra"]
-        if sigleCompatibili(campIscr, siglaRiga, testoRiga) and sqNome not in squadreMirate:
+        if siglaRiga and sigleCompatibili(campIscr, siglaRiga, testoRiga) and sqNome not in squadreMirate:
             squadreMirate.append(sqNome)
+
+    if not siglaRiga and not squadreMirate:
+        for coppia in coppieIscrizione:
+            sqNome = coppia["squadra"]
+            if sqNome not in squadreMirate:
+                squadreMirate.append(sqNome)
 
     return squadreMirate
 
@@ -536,7 +540,7 @@ async def apriRiga(pagina, riga) -> None:
             except Exception:
                 pass
 
-        for _ in range(10):
+        for _ in range(12):
             await pagina.wait_for_timeout(500)
             testoAttuale = normalizzaSpaziTesto(await pagina.inner_text("body"))
             if pagina.url != urlPrima and (
@@ -609,7 +613,7 @@ async def ispezionaCampionato(
 ) -> list[dict]:
     idCamp = estraiIdCampionato(pagina.url) or "SCONOSCIUTO"
 
-    for _ in range(10):
+    for _ in range(12):
         testoTemp = normalizzaSpaziTesto(await pagina.inner_text("body"))
         if len(testoTemp) > 120 and "GIR." in testoTemp:
             break
@@ -619,7 +623,7 @@ async def ispezionaCampionato(
     try:
         if await linkSquadre.count() > 0 and await linkSquadre.is_visible():
             await linkSquadre.click(timeout=4000)
-            await pagina.wait_for_timeout(1000)
+            await pagina.wait_for_timeout(1200)
     except Exception:
         pass
 
@@ -703,7 +707,7 @@ async def main() -> None:
             """)
 
             for numPag in etichettePagine:
-                await vaiPaginaElenco(pagina, numPag, forzaRicarica=True)
+                await vaiPaginaElenco(pagina, numPag, forzaRicarica=False)
                 righe = await leggiRigheElenco(pagina)
 
                 for idx, descCamp in enumerate(righe):
@@ -715,7 +719,7 @@ async def main() -> None:
                     if not squadreTarget:
                         continue
 
-                    await vaiPaginaElenco(pagina, numPag, forzaRicarica=True)
+                    await vaiPaginaElenco(pagina, numPag, forzaRicarica=False)
 
                     righeCorrenti = righeCampionatoReali(pagina)
                     if idx >= await righeCorrenti.count():
