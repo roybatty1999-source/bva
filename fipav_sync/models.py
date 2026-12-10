@@ -63,8 +63,8 @@ class RecordGara(BaseModel):
     squadraCasaRaw: str = Field(min_length=2)
     squadraOspitiRaw: str = Field(min_length=2)
     stato: StatoGara = StatoGara.PROGRAMMATA
-    setCasa: int | None = Field(default=None, ge=0, le=3)
-    setOspiti: int | None = Field(default=None, ge=0, le=3)
+    setCasa: int | None = Field(default=None, ge=0, le=5)
+    setOspiti: int | None = Field(default=None, ge=0, le=5)
 
     @field_validator("squadraCasaRaw", "squadraOspitiRaw")
     @classmethod
@@ -79,9 +79,9 @@ class RecordGara(BaseModel):
         if self.stato in (StatoGara.DISPUTATA, StatoGara.OMOLOGATA):
             if self.setCasa is None or self.setOspiti is None:
                 raise ValueError("Gara disputata o omologata senza conteggio set")
-            if max(self.setCasa, self.setOspiti) != 3:
-                raise ValueError("La squadra vincente totalizza 3 set")
             if self.setCasa == self.setOspiti:
                 raise ValueError("I set vinti non possono coincidere")
         return self
-LivelloCompetizione = LivelloFipav        
+
+
+LivelloCompetizione = LivelloFipav   
