@@ -4,7 +4,7 @@ import re
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
 
-URLBASE = "https://sol.milano.federvolley.it/"
+URLBASE = "https://www.sol.milano.federvolley.it/"
 NOMISOCIETA = [
     "BOLLATE VOLLEY ACADEMY",
     "NEW TEAMVOLLEYBOLLATE"
