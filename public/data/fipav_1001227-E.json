@@ -1,0 +1,937 @@
+{
+  "aggiornatoIl": "2026-12-10T14:20:43.021278+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001227-E",
+    "tabGirone": "E",
+    "totaleGare": 90,
+    "totaleRigheClassifica": 10
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "24360",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24361",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24362",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24363",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24364",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24365",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24366",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24367",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24368",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24369",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24370",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24371",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24372",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24373",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24374",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24375",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24376",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24377",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24378",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24379",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24380",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24381",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24382",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24383",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24384",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24385",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24386",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24387",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24388",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24389",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24390",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24391",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24392",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24393",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24394",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24395",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24396",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24397",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24398",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24399",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24400",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24401",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24402",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24403",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24404",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24405",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24406",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24407",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24408",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24409",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24410",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24411",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24412",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24413",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24414",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24415",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24416",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24417",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24418",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24419",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24420",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24421",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24422",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24423",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24424",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24425",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24426",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24427",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24428",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24429",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24430",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24431",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24432",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24433",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24434",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24435",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD POLISP.S.FILIPPO NERI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24436",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24437",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24438",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24439",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24440",
+      "squadraCasa": "HI-TEK SOLUTIONS",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24441",
+      "squadraCasa": "UNIONE SPORT.VA ACLI CINISELLO",
+      "squadraOspiti": "GEAS VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24442",
+      "squadraCasa": "ASD POLISPORTIVA FUTURA",
+      "squadraOspiti": "CALIMAN BRESSO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24443",
+      "squadraCasa": "UGAM VOLLEY MUGGIO'",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24444",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "AD ASTRA - ZYON",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24445",
+      "squadraCasa": "ASD POLISP.S.FILIPPO NERI",
+      "squadraOspiti": "UGAM VOLLEY MUGGIO'",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24446",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD POLISPORTIVA FUTURA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "24447",
+      "squadraCasa": "CALIMAN BRESSO",
+      "squadraOspiti": "UNIONE SPORT.VA ACLI CINISELLO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24448",
+      "squadraCasa": "GEAS VOLLEY ASD",
+      "squadraOspiti": "HI-TEK SOLUTIONS",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "24449",
+      "squadraCasa": "AD ASTRA - ZYON",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "UGAM VOLLEY MUGGIO'",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "HI-TEK SOLUTIONS",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "CALIMAN BRESSO",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "AD ASTRA - ZYON",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "UNIONE SPORT.VA ACLI CINISELLO",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "GEAS VOLLEY ASD",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "ASD POLISPORTIVA FUTURA",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "ASD POLISP.S.FILIPPO NERI",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "ASD PROM.SOC. SL QUARTO84",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 10,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": true
+    }
+  ]
+}

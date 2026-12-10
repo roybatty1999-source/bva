@@ -1,0 +1,598 @@
+{
+  "aggiornatoIl": "2026-12-10T14:21:36.245674+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001240-J",
+    "tabGirone": "J",
+    "totaleGare": 56,
+    "totaleRigheClassifica": 7
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY BLU",
+  "gare": [
+    {
+      "numeroGara": "70560",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70561",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70562",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70563",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70564",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70565",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70566",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70567",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70568",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70569",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70570",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70571",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70572",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70573",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70574",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70575",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70576",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70577",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70578",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70579",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70580",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70581",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70582",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70583",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70584",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70585",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70586",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70587",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70588",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70589",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "disputata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70590",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70591",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70592",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70593",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70594",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70595",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70596",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70597",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70598",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70599",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70600",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70601",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70602",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70603",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70604",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "VISETTE VOLLEY BIANCA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70605",
+      "squadraCasa": "G.S FO.CO.L VOLLEY LEGNANO",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70606",
+      "squadraCasa": "ARCUS VOLLEY",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70607",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "PALLAVOLO CANEGRATE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70608",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70609",
+      "squadraCasa": "ALLIANZ MILANO",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70610",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD",
+      "squadraOspiti": "POL. GAREGNANO 1976 U 17 (2010)",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70611",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BLU",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70612",
+      "squadraCasa": "VISETTE VOLLEY BIANCA",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70613",
+      "squadraCasa": "POL. GAREGNANO 1976 U 17 (2010)",
+      "squadraOspiti": "ALLIANZ MILANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70614",
+      "squadraCasa": "PALLAVOLO CANEGRATE",
+      "squadraOspiti": "G.S FO.CO.L VOLLEY LEGNANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70615",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BLU",
+      "squadraOspiti": "ARCUS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "ALLIANZ MILANO",
+      "punti": 20,
+      "giocate": 8,
+      "vinte": 7,
+      "perse": 1,
+      "setVinti": 21,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "POLISPORTIVA MAGENTA 2012 ASD",
+      "punti": 14,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 16,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "POL. GAREGNANO 1976 U 17 (2010)",
+      "punti": 12,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 16,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "PALLAVOLO CANEGRATE",
+      "punti": 11,
+      "giocate": 8,
+      "vinte": 4,
+      "perse": 4,
+      "setVinti": 14,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "ARCUS VOLLEY",
+      "punti": 9,
+      "giocate": 8,
+      "vinte": 3,
+      "perse": 5,
+      "setVinti": 12,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "G.S FO.CO.L VOLLEY LEGNANO",
+      "punti": 6,
+      "giocate": 8,
+      "vinte": 1,
+      "perse": 7,
+      "setVinti": 11,
+      "setPersi": 22,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "BOLLATE VOLLEY ACADEMY BLU",
+      "punti": 3,
+      "giocate": 7,
+      "vinte": 1,
+      "perse": 6,
+      "setVinti": 5,
+      "setPersi": 20,
+      "isFocus": true
+    }
+  ]
+}

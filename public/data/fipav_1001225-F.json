@@ -1,0 +1,1809 @@
+{
+  "aggiornatoIl": "2026-12-10T14:20:08.698082+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001225-F",
+    "tabGirone": "F",
+    "totaleGare": 182,
+    "totaleRigheClassifica": 14
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "911",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "912",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "913",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "914",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "915",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "916",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "917",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "918",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "919",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "920",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "921",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "922",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "923",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "924",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "925",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "926",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "927",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "928",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "929",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "930",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "931",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "932",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "933",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "934",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "935",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "936",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "937",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "omologata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "938",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "939",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "940",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "941",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "942",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "943",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "944",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "945",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "946",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "947",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "948",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "949",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "950",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "951",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "disputata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "952",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "953",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "954",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "955",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "956",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "957",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "958",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "959",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "960",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "961",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "962",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "963",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "964",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "965",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "966",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "967",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "968",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "969",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "970",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "971",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "972",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "973",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "974",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "975",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "976",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "977",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "978",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "979",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "980",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "981",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "982",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "983",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "984",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "985",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "986",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "987",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "988",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "989",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "990",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "991",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "992",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "993",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "994",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "995",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "996",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "997",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "998",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "999",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1000",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1001",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1002",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1003",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1004",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1005",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1006",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1007",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1008",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1009",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1010",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1011",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1012",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1013",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1014",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1015",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1016",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1017",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1018",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1019",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1020",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1021",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1022",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1023",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1024",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1025",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1026",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1027",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1028",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1029",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1030",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1031",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1032",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1033",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1034",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1035",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1036",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1037",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1038",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1039",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1040",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1041",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1042",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1043",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1044",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1045",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1046",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1047",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1048",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1049",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1050",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1051",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1052",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1053",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1054",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1055",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1056",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1057",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1058",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1059",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1060",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1061",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1062",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1063",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1064",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1065",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1066",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1067",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1068",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1069",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1070",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1071",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1072",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1073",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1074",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1075",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1076",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1077",
+      "squadraCasa": "VOLLEY PEOPLE COGLIATE ASD",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1078",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1079",
+      "squadraCasa": "GEAS VOLLEY",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1080",
+      "squadraCasa": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "squadraOspiti": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1081",
+      "squadraCasa": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "squadraOspiti": "DIAVOLI ROSA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1082",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD POLISPORTIVA DI NOVA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1083",
+      "squadraCasa": "LOVVEY TEAM",
+      "squadraOspiti": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1084",
+      "squadraCasa": "POLISPORTIVA SOLARO A.D.",
+      "squadraOspiti": "CENTRO SPORTIVO DESIANO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1085",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "PALLAVOLO CERNUSCO ARANCIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1086",
+      "squadraCasa": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "squadraOspiti": "POLISPORTIVA SOLARO A.D.",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1087",
+      "squadraCasa": "CENTRO SPORTIVO DESIANO",
+      "squadraOspiti": "LOVVEY TEAM",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1088",
+      "squadraCasa": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "1089",
+      "squadraCasa": "ASD POLISPORTIVA DI NOVA",
+      "squadraOspiti": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1090",
+      "squadraCasa": "DIAVOLI ROSA",
+      "squadraOspiti": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1091",
+      "squadraCasa": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "squadraOspiti": "GEAS VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "1092",
+      "squadraCasa": "PALLAVOLO CERNUSCO ARANCIO",
+      "squadraOspiti": "VOLLEY PEOPLE COGLIATE ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "PALLAVOLO CERNUSCO ARANCIO",
+      "punti": 15,
+      "giocate": 5,
+      "vinte": 5,
+      "perse": 0,
+      "setVinti": 15,
+      "setPersi": 1,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "AUTOSCUOLA MAGGIOLINI VEDANESE",
+      "punti": 14,
+      "giocate": 6,
+      "vinte": 5,
+      "perse": 1,
+      "setVinti": 16,
+      "setPersi": 5,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "ASD PALLAVOLO RHO MAPI ANTINCENDIO",
+      "punti": 12,
+      "giocate": 5,
+      "vinte": 4,
+      "perse": 1,
+      "setVinti": 14,
+      "setPersi": 6,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "ASNAGHI CUCINE SAMPIETRINA SEVESO",
+      "punti": 12,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 13,
+      "setPersi": 7,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "GEAS VOLLEY",
+      "punti": 11,
+      "giocate": 6,
+      "vinte": 4,
+      "perse": 2,
+      "setVinti": 12,
+      "setPersi": 8,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "ASD POLISPORTIVA DI NOVA",
+      "punti": 10,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 11,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 8,
+      "giocate": 5,
+      "vinte": 3,
+      "perse": 2,
+      "setVinti": 10,
+      "setPersi": 8,
+      "isFocus": true
+    },
+    {
+      "posizione": 8,
+      "squadra": "LOVVEY TEAM",
+      "punti": 7,
+      "giocate": 5,
+      "vinte": 2,
+      "perse": 3,
+      "setVinti": 9,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "CENTRO SPORTIVO DESIANO",
+      "punti": 5,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 8,
+      "setPersi": 16,
+      "isFocus": false
+    },
+    {
+      "posizione": 10,
+      "squadra": "HIKARI MAJESTIC VOLLEY SEREGNO",
+      "punti": 5,
+      "giocate": 4,
+      "vinte": 1,
+      "perse": 3,
+      "setVinti": 8,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 11,
+      "squadra": "VOLLEY PEOPLE COGLIATE ASD",
+      "punti": 4,
+      "giocate": 4,
+      "vinte": 1,
+      "perse": 3,
+      "setVinti": 5,
+      "setPersi": 10,
+      "isFocus": false
+    },
+    {
+      "posizione": 12,
+      "squadra": "DIAVOLI ROSA",
+      "punti": 2,
+      "giocate": 6,
+      "vinte": 1,
+      "perse": 5,
+      "setVinti": 4,
+      "setPersi": 17,
+      "isFocus": false
+    },
+    {
+      "posizione": 13,
+      "squadra": "POLISPORTIVA SOLARO A.D.",
+      "punti": 0,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 0,
+      "setPersi": 18,
+      "isFocus": false
+    },
+    {
+      "posizione": 14,
+      "squadra": "RITIRATA - SP GARBAGNATE VOLLEY",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    }
+  ]
+}

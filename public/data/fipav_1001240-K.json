@@ -1,0 +1,472 @@
+{
+  "aggiornatoIl": "2026-12-10T14:21:18.359387+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001240-K",
+    "tabGirone": "K",
+    "totaleGare": 42,
+    "totaleRigheClassifica": 7
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY BIANCA",
+  "gare": [
+    {
+      "numeroGara": "70616",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "GSO VILLA CORTESE VOLLEY ASD",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70618",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "squadraOspiti": "POLISPORTIVA SOLARO VERDE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70619",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "squadraOspiti": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70620",
+      "squadraCasa": "POLISPORTIVA SOLARO VERDE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70622",
+      "squadraCasa": "GSO VILLA CORTESE VOLLEY ASD",
+      "squadraOspiti": "ASD NJOY VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70623",
+      "squadraCasa": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70624",
+      "squadraCasa": "ASD NJOY VOLLEY",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70625",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "squadraOspiti": "GSO VILLA CORTESE VOLLEY ASD",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70627",
+      "squadraCasa": "POLISPORTIVA SOLARO VERDE",
+      "squadraOspiti": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70629",
+      "squadraCasa": "GSO VILLA CORTESE VOLLEY ASD",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70630",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70631",
+      "squadraCasa": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "squadraOspiti": "ASD NJOY VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 2,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70632",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "squadraOspiti": "ASD NJOY VOLLEY",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70633",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "omologata",
+      "setCasa": 0,
+      "setOspiti": 3,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70634",
+      "squadraCasa": "POLISPORTIVA SOLARO VERDE",
+      "squadraOspiti": "GSO VILLA CORTESE VOLLEY ASD",
+      "stato": "omologata",
+      "setCasa": 2,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70637",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "POLISPORTIVA SOLARO VERDE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70638",
+      "squadraCasa": "ASD NJOY VOLLEY",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70639",
+      "squadraCasa": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70640",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70641",
+      "squadraCasa": "POLISPORTIVA SOLARO VERDE",
+      "squadraOspiti": "ASD NJOY VOLLEY",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70643",
+      "squadraCasa": "GSO VILLA CORTESE VOLLEY ASD",
+      "squadraOspiti": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70644",
+      "squadraCasa": "GSO VILLA CORTESE VOLLEY ASD",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "disputata",
+      "setCasa": 1,
+      "setOspiti": 3,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70646",
+      "squadraCasa": "POLISPORTIVA SOLARO VERDE",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "stato": "disputata",
+      "setCasa": 3,
+      "setOspiti": 1,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70647",
+      "squadraCasa": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "stato": "omologata",
+      "setCasa": 3,
+      "setOspiti": 0,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70648",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "squadraOspiti": "POLISPORTIVA SOLARO VERDE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70650",
+      "squadraCasa": "ASD NJOY VOLLEY",
+      "squadraOspiti": "GSO VILLA CORTESE VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70651",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70652",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "ASD NJOY VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70653",
+      "squadraCasa": "GSO VILLA CORTESE VOLLEY ASD",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70655",
+      "squadraCasa": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "squadraOspiti": "POLISPORTIVA SOLARO VERDE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70657",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "squadraOspiti": "GSO VILLA CORTESE VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70658",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70659",
+      "squadraCasa": "ASD NJOY VOLLEY",
+      "squadraOspiti": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70660",
+      "squadraCasa": "ASD NJOY VOLLEY",
+      "squadraOspiti": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70661",
+      "squadraCasa": "G.S. SF 82",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70662",
+      "squadraCasa": "GSO VILLA CORTESE VOLLEY ASD",
+      "squadraOspiti": "POLISPORTIVA SOLARO VERDE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70665",
+      "squadraCasa": "POLISPORTIVA SOLARO VERDE",
+      "squadraOspiti": "G.S. SF 82",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70666",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "squadraOspiti": "ASD NJOY VOLLEY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70667",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "squadraOspiti": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70668",
+      "squadraCasa": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "70669",
+      "squadraCasa": "ASD NJOY VOLLEY",
+      "squadraOspiti": "POLISPORTIVA SOLARO VERDE",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "70671",
+      "squadraCasa": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "squadraOspiti": "GSO VILLA CORTESE VOLLEY ASD",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "G.S. SF 82",
+      "punti": 16,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 18,
+      "setPersi": 9,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "GSO VILLA CORTESE VOLLEY ASD",
+      "punti": 14,
+      "giocate": 7,
+      "vinte": 5,
+      "perse": 2,
+      "setVinti": 18,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "POLISPORTIVA SOLARO VERDE",
+      "punti": 14,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 17,
+      "setPersi": 11,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "ASD PALLAVOLO RHO MALIZ MEDICINA E SICUREZZA",
+      "punti": 11,
+      "giocate": 7,
+      "vinte": 4,
+      "perse": 3,
+      "setVinti": 12,
+      "setPersi": 12,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "A.S.D. SAN MASSIMILIANO KOLBE ARANCIONE",
+      "punti": 7,
+      "giocate": 6,
+      "vinte": 3,
+      "perse": 3,
+      "setVinti": 12,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 6,
+      "squadra": "ASD NJOY VOLLEY",
+      "punti": 7,
+      "giocate": 6,
+      "vinte": 2,
+      "perse": 4,
+      "setVinti": 11,
+      "setPersi": 14,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "BOLLATE VOLLEY ACADEMY BIANCA",
+      "punti": 0,
+      "giocate": 6,
+      "vinte": 0,
+      "perse": 6,
+      "setVinti": 1,
+      "setPersi": 18,
+      "isFocus": true
+    }
+  ]
+}

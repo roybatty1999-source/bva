@@ -1,0 +1,764 @@
+{
+  "aggiornatoIl": "2026-12-10T14:20:59.022152+00:00",
+  "girone": {
+    "codiceStagione": "2026/2027",
+    "livello": "provinciale",
+    "codiceComitato": "MI",
+    "codiceGirone": "1001230-F",
+    "tabGirone": "F",
+    "totaleGare": 72,
+    "totaleRigheClassifica": 9
+  },
+  "squadraFocus": "BOLLATE VOLLEY ACADEMY",
+  "gare": [
+    {
+      "numeroGara": "23451",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23452",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23453",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23454",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23455",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23456",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23457",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23459",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23460",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23462",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23463",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23464",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23465",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23466",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23468",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23469",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23470",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23471",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23473",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23474",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23475",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23477",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23478",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23479",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23480",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23481",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23482",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23484",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23486",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23487",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23488",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23489",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23490",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23491",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23492",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23493",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23496",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23497",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23498",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23499",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23500",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23501",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23502",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23504",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23505",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23507",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23508",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23509",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23510",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23511",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23513",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23514",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23515",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23516",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23518",
+      "squadraCasa": "BOLLATE VOLLEY ACADEMY",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23519",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23520",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23522",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23523",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23524",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23525",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "MYVOLLEY 19",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23526",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23527",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23529",
+      "squadraCasa": "A.S.D. SPORTING MURIALDO",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    },
+    {
+      "numeroGara": "23531",
+      "squadraCasa": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "squadraOspiti": "ASD OSG 2001 3DF - SQUADRA Y",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23532",
+      "squadraCasa": "G.S.O. DON BOSCO",
+      "squadraOspiti": "ASD GROSSMAN",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23533",
+      "squadraCasa": "U.S.D VISCONTINI",
+      "squadraOspiti": "ASD PROM.SOC. SL QUARTO84",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23534",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "A.S.D. SPORTING MURIALDO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23535",
+      "squadraCasa": "MYVOLLEY 19",
+      "squadraOspiti": "U.S.D VISCONTINI",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23536",
+      "squadraCasa": "ASD PROM.SOC. SL QUARTO84",
+      "squadraOspiti": "G.S.O. DON BOSCO",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23537",
+      "squadraCasa": "ASD GROSSMAN",
+      "squadraOspiti": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": false
+    },
+    {
+      "numeroGara": "23538",
+      "squadraCasa": "ASD OSG 2001 3DF - SQUADRA Y",
+      "squadraOspiti": "BOLLATE VOLLEY ACADEMY",
+      "stato": "programmata",
+      "setCasa": null,
+      "setOspiti": null,
+      "coinvolgeFocus": true
+    }
+  ],
+  "classifica": [
+    {
+      "posizione": 1,
+      "squadra": "G.S.O. DON BOSCO",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 2,
+      "squadra": "A.S.D. SPORTING MURIALDO",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 3,
+      "squadra": "ASD OSG 2001 3DF - SQUADRA Y",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 4,
+      "squadra": "POLISPORTIVA MAGENTA 2012 ASD - FUCSIA",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 5,
+      "squadra": "BOLLATE VOLLEY ACADEMY",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": true
+    },
+    {
+      "posizione": 6,
+      "squadra": "ASD GROSSMAN",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 7,
+      "squadra": "U.S.D VISCONTINI",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 8,
+      "squadra": "MYVOLLEY 19",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    },
+    {
+      "posizione": 9,
+      "squadra": "ASD PROM.SOC. SL QUARTO84",
+      "punti": 0,
+      "giocate": 0,
+      "vinte": 0,
+      "perse": 0,
+      "setVinti": 0,
+      "setPersi": 0,
+      "isFocus": false
+    }
+  ]
+}
