@@ -621,9 +621,7 @@ export default function AllenamentiSection({
 
   function apriPopupSpaziPalestre() {
     setErrorePopupAllenamenti('');
-    if (!palestraSpazioNome && listaPalestre.length > 0) {
-      setPalestraSpazioNome(listaPalestre[0].name);
-    }
+    setPalestraSpazioNome('');
     setPopupSpaziPalestreAperto(true);
   }
 
@@ -726,6 +724,7 @@ export default function AllenamentiSection({
     const nuovoId = data?.id ? String(data.id) : `spazio-${Date.now()}`;
     setDoppioCampoSpazio(false);
     setNoteSpazio('');
+    setPalestraSpazioNome('');
     onSuccesso(
       `Spazio assegnato in ${nomePalestraPulito} (${giornoPulito} ${inizioPulito}–${finePulito}${
         doppioCampoSpazio ? ' · Doppio campo' : ''
@@ -1405,14 +1404,14 @@ export default function AllenamentiSection({
 
   return (
     <>
-      <div className="space-y-4">
-        <section className="rounded border border-slate-300 bg-white p-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
+      <div className="w-full max-w-full space-y-3">
+        <section className="w-full rounded border border-slate-300 bg-white p-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div className="min-w-0">
+              <h2 className="text-xs font-bold text-slate-900 sm:text-sm">
                 Griglia Allenamenti &amp; Gare Casalinghe · Colonne Palestre · Righe Giorni
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-[11px] text-slate-600">
                 Ogni colonna è una palestra (divisa in <strong>Campo 1</strong> e{' '}
                 <strong>Campo 2</strong> se ha due campi), ogni riga è un giorno e
                 mostra allenamenti e partite casalinghe (durata <strong>2 ore</strong>{' '}
@@ -1420,14 +1419,14 @@ export default function AllenamentiSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 FILTRA VISTA:
               </span>
 
               <div
                 ref={contenitorePopoverRef}
-                className="relative inline-flex flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50/80 p-1"
+                className="relative inline-flex flex-wrap items-center gap-1 rounded border border-slate-200 bg-slate-50/80 p-1"
               >
                 <select
                   aria-label="Modalità periodo vista"
@@ -1439,7 +1438,7 @@ export default function AllenamentiSection({
                       setSelettoreSettimanaAperto(false);
                     }
                   }}
-                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
                 >
                   <option value="settimana">Per settimana (lun–dom)</option>
                   <option value="tutta_stagione">Tutta la stagione</option>
@@ -1454,7 +1453,7 @@ export default function AllenamentiSection({
                           spostaDataIsoGiorni(prev, -7)
                         )
                       }
-                      className="px-1.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      className="px-1.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
                       title="Settimana precedente (lun–dom)"
                     >
                       ‹
@@ -1465,7 +1464,7 @@ export default function AllenamentiSection({
                       onClick={apriSelettoreSettimana}
                       aria-expanded={selettoreSettimanaAperto}
                       aria-label="Apri selettore settimane lun–dom"
-                      className="inline-flex items-center gap-1.5 border-x border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-blue-50/70"
+                      className="inline-flex items-center gap-1 border-x border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-800 hover:bg-blue-50/70"
                     >
                       <span>{etichettaSettimanaSelezionata}</span>
                       <span className="text-blue-600" aria-hidden="true">
@@ -1480,7 +1479,7 @@ export default function AllenamentiSection({
                           spostaDataIsoGiorni(prev, 7)
                         )
                       }
-                      className="px-1.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      className="px-1.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
                       title="Settimana successiva (lun–dom)"
                     >
                       ›
@@ -1577,7 +1576,7 @@ export default function AllenamentiSection({
                 aria-label="Filtra griglia allenamenti per giorno"
                 value={filtroGiornoGriglia}
                 onChange={(evento) => setFiltroGiornoGriglia(evento.target.value)}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-900 focus:border-blue-600 focus:outline-none"
               >
                 <option value="tutti">Tutti i giorni</option>
                 {GIORNI_ALLENAMENTO_ORDINATI.map((giornoItem) => (
@@ -1591,7 +1590,7 @@ export default function AllenamentiSection({
                 aria-label="Filtra griglia allenamenti per squadra"
                 value={filtroTeamGriglia}
                 onChange={(evento) => setFiltroTeamGriglia(evento.target.value)}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-900 focus:border-blue-600 focus:outline-none"
               >
                 <option value="tutti">Tutte le squadre</option>
                 {listaSquadre.map((sq) => (
@@ -1611,7 +1610,7 @@ export default function AllenamentiSection({
                     setFiltroGiornoGriglia('tutti');
                     setFiltroTeamGriglia('tutti');
                   }}
-                  className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                 >
                   Azzera
                 </button>
@@ -1619,12 +1618,12 @@ export default function AllenamentiSection({
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Squadre:
             </span>
             {listaSquadre.length === 0 ? (
-              <span className="text-xs text-slate-500">
+              <span className="text-[11px] text-slate-500">
                 Nessuna squadra presente.
               </span>
             ) : (
@@ -1641,11 +1640,11 @@ export default function AllenamentiSection({
                       backgroundColor: coloreTeam,
                       borderColor: bordoTeam,
                     }}
-                    className="inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 text-[11px] font-semibold text-slate-950"
+                    className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold text-slate-950"
                   >
                     <span
                       style={{ backgroundColor: bordoTeam }}
-                      className="h-2 w-2 rounded-full"
+                      className="h-1.5 w-1.5 rounded-full"
                     />
                     <span>{sq.name}</span>
                   </span>
@@ -1655,8 +1654,8 @@ export default function AllenamentiSection({
           </div>
         </section>
 
-        <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
+        <section className="w-full overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-2.5 py-1 text-[10px] font-medium text-slate-700">
             <span>
               {modalitaPeriodo === 'tutta_stagione' ? (
                 <>
@@ -1685,20 +1684,19 @@ export default function AllenamentiSection({
             </span>
           </div>
 
-          <div className="max-h-[70vh] overflow-auto">
+          <div className="max-h-[70vh] w-full overflow-y-auto overflow-x-hidden">
             {gruppiPalestreGriglia.length === 0 ? (
-              <div className="px-4 py-10 text-center text-xs text-slate-500">
-                Nessuna palestra assegnata in <strong>Palestre_bollate</strong>.
-                Clicca su <strong>Palestre &amp; Spazi (Palestre_bollate)</strong>{' '}
+              <div className="px-4 py-8 text-center text-xs text-slate-500">
+                Nessuna palestra assegnata. Clicca su <strong>Palestre &amp; Spazi</strong>{' '}
                 per aggiungere una palestra e i relativi orari.
               </div>
             ) : (
-              <table className="w-full min-w-max border-collapse text-left text-xs">
+              <table className="w-full table-fixed border-collapse text-left text-[11px]">
                 <thead>
-                  <tr className="bg-slate-800 text-[11px] font-bold text-white">
+                  <tr className="bg-slate-800 text-[10px] font-bold text-white">
                     <th
                       rowSpan={2}
-                      className="sticky top-0 left-0 z-30 w-32 min-w-[128px] border-r-2 border-b-2 border-slate-900 bg-slate-900 px-3 py-2 text-left align-middle leading-snug text-white"
+                      className="sticky top-0 left-0 z-30 w-20 border-r-2 border-b-2 border-slate-900 bg-slate-900 px-1.5 py-1.5 text-left align-middle leading-tight text-white"
                     >
                       Giorno
                     </th>
@@ -1706,7 +1704,7 @@ export default function AllenamentiSection({
                       <th
                         key={gruppo.chiavePalestra}
                         colSpan={gruppo.doppioCampo ? 2 : 1}
-                        className="sticky top-0 z-20 min-w-[200px] border-b border-r-2 border-slate-600 bg-slate-800 px-3 py-2 text-center font-bold leading-snug text-white"
+                        className="sticky top-0 z-20 border-b border-r-2 border-slate-600 bg-slate-800 px-1.5 py-1.5 text-center font-bold leading-tight text-white"
                       >
                         <span className="block break-words">{gruppo.palestraNome}</span>
                       </th>
@@ -1722,13 +1720,13 @@ export default function AllenamentiSection({
                       return (
                         <th
                           key={col.chiaveColonna}
-                          className={`sticky top-[36px] z-20 min-w-[100px] border-b-2 border-slate-400 bg-slate-200 px-2 py-1 text-center leading-snug whitespace-nowrap ${
+                          className={`sticky top-[30px] z-20 border-b-2 border-slate-400 bg-slate-200 px-1 py-1 text-center leading-tight ${
                             fineGruppo
                               ? 'border-r-2 border-r-slate-600'
                               : 'border-r border-r-slate-300'
                           }`}
                         >
-                          {col.etichettaCampo}
+                          <span className="block break-words">{col.etichettaCampo}</span>
                         </th>
                       );
                     })}
@@ -1742,7 +1740,7 @@ export default function AllenamentiSection({
                         idxGiorno % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'
                       }
                     >
-                      <td className="sticky left-0 z-10 border-b border-r-2 border-r-slate-500 bg-slate-100 px-3 py-2.5 align-top font-bold capitalize text-slate-900">
+                      <td className="sticky left-0 z-10 border-b border-r-2 border-r-slate-500 bg-slate-100 px-1.5 py-2 align-top text-[11px] font-bold capitalize leading-tight text-slate-900 break-words">
                         {giornoItem}
                       </td>
 
@@ -1760,14 +1758,14 @@ export default function AllenamentiSection({
                         return (
                           <td
                             key={`${giornoItem}-${col.chiaveColonna}`}
-                            className={`border-b border-slate-400 p-1.5 align-top ${
+                            className={`border-b border-slate-400 p-1 align-top break-words ${
                               fineGruppo
                                 ? 'border-r-2 border-r-slate-600'
                                 : 'border-r border-r-slate-300'
                             }`}
                           >
                             {vociGiorno.length === 0 ? (
-                              <div className="py-2 text-center text-[10px] text-slate-400">
+                              <div className="py-1.5 text-center text-[10px] text-slate-400">
                                 —
                               </div>
                             ) : (
@@ -1805,24 +1803,24 @@ export default function AllenamentiSection({
                                         title={`Partita casalinga (${formattaDataItSicura(
                                           gara.dataIso
                                         )}) · Durata 2h`}
-                                        className="rounded border-2 px-2 py-1 text-[11px] text-slate-950 shadow-2xs"
+                                        className="rounded border-2 px-1.5 py-1 text-[10px] leading-tight text-slate-950 shadow-2xs"
                                       >
-                                        <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-bold text-slate-950">
+                                        <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[9px] font-bold text-slate-950">
                                           <span>{etichettaOra}</span>
-                                          <span className="rounded bg-slate-950 px-1 py-0.2 font-sans text-[9px] font-extrabold uppercase tracking-wide text-white">
+                                          <span className="rounded bg-slate-950 px-1 py-0.2 font-sans text-[8px] font-extrabold uppercase tracking-wide text-white">
                                             GARA
                                           </span>
                                         </div>
 
-                                        <div className="mt-0.5 font-extrabold text-slate-950">
+                                        <div className="mt-0.5 break-words font-extrabold text-slate-950">
                                           {gara.teamNome}
                                           {gara.avversaria ? ` – ${gara.avversaria}` : ''}
                                         </div>
 
-                                        <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px] font-medium text-slate-800">
+                                        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-[9px] font-medium text-slate-800">
                                           <span>{formattaDataItSicura(gara.dataIso)}</span>
                                           {gara.campionato && (
-                                            <span className="truncate">
+                                            <span className="break-words">
                                               {gara.campionato}
                                             </span>
                                           )}
@@ -1864,12 +1862,12 @@ export default function AllenamentiSection({
                                           voce.oraInizio
                                         )
                                       }
-                                      className="cursor-pointer rounded border px-2 py-1 text-[11px] text-slate-950 hover:brightness-95"
+                                      className="cursor-pointer rounded border px-1.5 py-1 text-[10px] leading-tight text-slate-950 hover:brightness-95"
                                     >
-                                      <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-semibold text-slate-900">
+                                      <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[9px] font-semibold text-slate-900">
                                         <span>{etichettaOra}</span>
                                         {voce.associazioni.length === 0 && (
-                                          <span className="font-sans text-[10px] font-medium text-slate-600">
+                                          <span className="font-sans text-[9px] font-medium text-slate-600">
                                             + Assegna
                                           </span>
                                         )}
@@ -1880,13 +1878,11 @@ export default function AllenamentiSection({
                                           {voce.associazioni.map((assocItem) => (
                                             <div
                                               key={assocItem.id}
-                                              className="flex items-center justify-between gap-1 font-bold text-slate-950"
+                                              className="break-words font-bold text-slate-950"
                                             >
-                                              <span className="truncate">
-                                                {assocItem.teamNome}
-                                              </span>
+                                              <span>{assocItem.teamNome}</span>
                                               {assocItem.noteAllenamento && (
-                                                <span className="truncate text-[10px] font-normal text-slate-800">
+                                                <span className="ml-1 text-[9px] font-normal text-slate-800">
                                                   ({assocItem.noteAllenamento})
                                                 </span>
                                               )}
@@ -1911,7 +1907,7 @@ export default function AllenamentiSection({
         </section>
       </div>
 
-      {/* Popup 1: Gestione Palestre_bollate */}
+      {/* Popup 1: Gestione Palestre & Assegnazione Spazi */}
       {popupSpaziPalestreAperto && (
         <div
           role="dialog"
@@ -1926,7 +1922,7 @@ export default function AllenamentiSection({
                   id="titoloPopupSpaziPalestre"
                   className="text-base font-bold text-slate-900"
                 >
-                  Palestre &amp; Assegnazione Spazi (Palestre_bollate)
+                  Palestre &amp; Assegnazione Spazi
                 </h3>
                 <p className="text-xs text-slate-500">
                   Inserisci palestre, giorni, orari assegnati (es. 19:00–21:00 oppure
@@ -2105,7 +2101,7 @@ export default function AllenamentiSection({
 
             <div className="mt-4">
               <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                Assegnazioni registrate in Palestre_bollate ({assegnazioniPalestre.length})
+                Assegnazioni registrate ({assegnazioniPalestre.length})
               </h4>
               <div className="max-h-60 overflow-y-auto rounded border border-slate-300">
                 <table className="w-full border-collapse text-left text-xs">
@@ -2129,7 +2125,7 @@ export default function AllenamentiSection({
                           colSpan={5}
                           className="border border-slate-300 px-3 py-4 text-center text-slate-500"
                         >
-                          Nessuno spazio presente in Palestre_bollate.
+                          Nessuno spazio presente.
                         </td>
                       </tr>
                     ) : (
@@ -2228,7 +2224,7 @@ export default function AllenamentiSection({
                     htmlFor="selectAssegnazioneSpazio"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Assegnazione (Palestre_bollate) *
+                    Assegnazione spazio *
                   </label>
                   <select
                     id="selectAssegnazioneSpazio"

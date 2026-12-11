@@ -262,7 +262,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-slate-100 text-slate-900">
-      {/* Griglia a larghezza piena senza ascensore orizzontale e con celle/colonne compatte */}
       <div className="w-full max-w-full px-2 pt-3 pb-5 sm:px-3 [&_table]:w-full [&_table]:table-auto [&_th]:px-1.5 [&_th]:py-1 [&_th]:text-[11px] [&_th]:leading-tight [&_td]:px-1.5 [&_td]:py-1 [&_td]:text-[11px] [&_td]:leading-tight [&_td]:break-words">
         <header className="flex flex-wrap items-center justify-between gap-2 pb-2">
           <div className="min-w-0">
@@ -313,7 +312,7 @@ export default function App() {
                   onClick={() => setTriggerPopupSpazi((prev) => prev + 1)}
                   className="rounded border border-blue-700 bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-blue-700"
                 >
-                  Palestre &amp; Spazi (Palestre_bollate)
+                  Palestre &amp; Spazi
                 </button>
 
                 <button
