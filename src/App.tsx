@@ -261,22 +261,23 @@ export default function App() {
   const magazzinoAttivo = sezioneAttiva === 'magazzino';
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <div className="mx-auto max-w-[1440px] px-4 pt-6 pb-8 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 pb-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+    <div className="min-h-screen w-full overflow-x-clip bg-slate-100 text-slate-900">
+      {/* Griglia a larghezza piena senza ascensore orizzontale e con celle/colonne compatte */}
+      <div className="w-full max-w-full px-2 pt-3 pb-5 sm:px-3 [&_table]:w-full [&_table]:table-auto [&_th]:px-1.5 [&_th]:py-1 [&_th]:text-[11px] [&_th]:leading-tight [&_td]:px-1.5 [&_td]:py-1 [&_td]:text-[11px] [&_td]:leading-tight [&_td]:break-words">
+        <header className="flex flex-wrap items-center justify-between gap-2 pb-2">
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
               Gestione Sportiva Bollate Volley Academy 2026/27
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {calendarioAttivo && (
               <>
                 <button
                   type="button"
                   onClick={apriModaleHelp}
-                  className="rounded border border-slate-400 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-100"
+                  className="rounded border border-slate-400 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 shadow-xs hover:bg-slate-100"
                 >
                   Help
                 </button>
@@ -284,7 +285,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setMostraPartiteDisputate((prev) => !prev)}
-                  className={`rounded border px-4 py-2 text-xs font-semibold shadow-xs ${
+                  className={`rounded border px-2.5 py-1.5 text-[11px] font-semibold shadow-xs ${
                     mostraPartiteDisputate
                       ? 'border-blue-700 bg-blue-600 text-white hover:bg-blue-700'
                       : 'border-slate-400 bg-white text-slate-800 hover:bg-slate-100'
@@ -298,7 +299,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setTriggerControlloCalendario((prev) => prev + 1)}
-                  className="rounded border border-amber-700 bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
+                  className="rounded border border-amber-700 bg-amber-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-amber-700"
                 >
                   Controlla calendario
                 </button>
@@ -310,7 +311,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setTriggerPopupSpazi((prev) => prev + 1)}
-                  className="rounded border border-blue-700 bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
+                  className="rounded border border-blue-700 bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-blue-700"
                 >
                   Palestre &amp; Spazi (Palestre_bollate)
                 </button>
@@ -318,7 +319,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setTriggerPopupAssocia((prev) => prev + 1)}
-                  className="rounded border border-violet-700 bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-violet-700"
+                  className="rounded border border-violet-700 bg-violet-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-violet-700"
                 >
                   Associa Squadra a Ora
                 </button>
@@ -329,7 +330,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setTriggerSyncMagazzino((prev) => prev + 1)}
-                className="rounded border border-slate-400 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-100"
+                className="rounded border border-slate-400 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 shadow-xs hover:bg-slate-100"
               >
                 Aggiorna da DB
               </button>
@@ -341,10 +342,10 @@ export default function App() {
                 aria-expanded={menuAggiunteAperto}
                 aria-haspopup="menu"
                 onClick={() => setMenuAggiunteAperto((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded border border-emerald-700 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+                className="inline-flex items-center gap-1 rounded border border-emerald-700 bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-emerald-700"
               >
                 <span>Aggiunte/Modifiche</span>
-                <span aria-hidden="true" className="text-[10px]">
+                <span aria-hidden="true" className="text-[9px]">
                   ▼
                 </span>
               </button>
@@ -352,7 +353,7 @@ export default function App() {
               {menuAggiunteAperto && (
                 <div
                   role="menu"
-                  className="absolute right-0 z-40 mt-1 w-52 rounded border border-slate-300 bg-white py-1 text-xs shadow-lg"
+                  className="absolute right-0 z-40 mt-1 w-48 rounded border border-slate-300 bg-white py-1 text-[11px] shadow-lg"
                 >
                   {VOCI_AGGIUNTE.map((voce) => (
                     <button
@@ -360,7 +361,7 @@ export default function App() {
                       type="button"
                       role="menuitem"
                       onClick={() => apriModaleAggiunta(voce.tipo)}
-                      className="flex w-full items-center px-3 py-2 text-left font-medium text-slate-800 hover:bg-emerald-50 hover:text-emerald-950"
+                      className="flex w-full items-center px-2.5 py-1.5 text-left font-medium text-slate-800 hover:bg-emerald-50 hover:text-emerald-950"
                     >
                       {pulisciEtichettaVoce(voce.etichetta)}
                     </button>
@@ -374,7 +375,7 @@ export default function App() {
         <nav
           aria-label="Sezioni principali"
           role="tablist"
-          className="relative flex items-end gap-1.5 overflow-x-auto rounded-t-lg border-b border-slate-400 bg-slate-200/90 px-3 pt-2.5"
+          className="relative flex flex-wrap items-end gap-1 rounded-t-lg border-b border-slate-400 bg-slate-200/90 px-2 pt-2"
         >
           <button
             type="button"
@@ -382,7 +383,7 @@ export default function App() {
             id="tabCalendario"
             aria-selected={calendarioAttivo}
             onClick={() => setSezioneAttiva('calendario')}
-            className={`group relative flex items-center gap-2 rounded-t-lg border-t border-l border-r px-5 py-2 text-xs transition-colors ${
+            className={`group relative flex items-center gap-1.5 rounded-t-lg border-t border-l border-r px-3.5 py-1.5 text-[11px] transition-colors ${
               calendarioAttivo
                 ? 'z-10 -mb-px border-slate-400 bg-white font-bold text-slate-900 shadow-[0_-2px_6px_rgba(15,23,42,0.06)]'
                 : 'border-slate-300/90 bg-slate-100/80 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -403,7 +404,7 @@ export default function App() {
             id="tabAllenamenti"
             aria-selected={allenamentiAttivo}
             onClick={() => setSezioneAttiva('allenamenti')}
-            className={`group relative flex items-center gap-2 rounded-t-lg border-t border-l border-r px-5 py-2 text-xs transition-colors ${
+            className={`group relative flex items-center gap-1.5 rounded-t-lg border-t border-l border-r px-3.5 py-1.5 text-[11px] transition-colors ${
               allenamentiAttivo
                 ? 'z-10 -mb-px border-slate-400 bg-white font-bold text-slate-900 shadow-[0_-2px_6px_rgba(15,23,42,0.06)]'
                 : 'border-slate-300/90 bg-slate-100/80 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -424,7 +425,7 @@ export default function App() {
             id="tabMagazzino"
             aria-selected={magazzinoAttivo}
             onClick={() => setSezioneAttiva('magazzino')}
-            className={`group relative flex items-center gap-2 rounded-t-lg border-t border-l border-r px-5 py-2 text-xs transition-colors ${
+            className={`group relative flex items-center gap-1.5 rounded-t-lg border-t border-l border-r px-3.5 py-1.5 text-[11px] transition-colors ${
               magazzinoAttivo
                 ? 'z-10 -mb-px border-slate-400 bg-white font-bold text-slate-900 shadow-[0_-2px_6px_rgba(15,23,42,0.06)]'
                 : 'border-slate-300/90 bg-slate-100/80 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -440,15 +441,15 @@ export default function App() {
           </button>
         </nav>
 
-        <div className="rounded-b-lg border-b border-l border-r border-slate-400 bg-slate-100/70 p-4 sm:p-5">
+        <div className="w-full max-w-full rounded-b-lg border-b border-l border-r border-slate-400 bg-slate-100/70 p-2 sm:p-3">
           {erroreMessaggio && (
-            <div className="mb-5 rounded border border-red-400 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-900">
+            <div className="mb-3 rounded border border-red-400 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
               {erroreMessaggio}
             </div>
           )}
 
           {avvisoSuccesso && (
-            <div className="mb-5 rounded border border-emerald-400 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+            <div className="mb-3 rounded border border-emerald-400 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
               {avvisoSuccesso}
             </div>
           )}
