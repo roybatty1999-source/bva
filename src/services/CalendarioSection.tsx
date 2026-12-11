@@ -5,51 +5,21 @@ import type {
   ModalitaFiltroPeriodo,
   SezionePrincipale,
   TipoAggiuntaEntita,
-  ArticoloMagazzino,
-  TagliaMagazzino,
-  TipoMovimentoMagazzino,
-  MovimentoMagazzino,
-  DettaglioGiacenzaCella,
   OpzioneEntita,
   PalestraDettaglio,
   PartitaRecord,
   SegnalazioneGara,
   EsitoControlloCalendario,
-  PayloadPartitaDb,
   BozzaValidazione,
   InfoPopupPalestra,
   InfoPopupStaff,
   InfoPopupNote,
   AssegnazioneSpazioPalestra,
-  SlotOrarioAssegnato,
   AssociazioneAllenamentoTeam,
-  ColonnaPalestraGruppo,
-  SottocolonnaCampo,
-  CampoRicercabileProps,
 } from '../types/gestionale';
 import {
-  UUID_REGEX,
   normalizzaUuidNullable,
-  GIORNI_SETTIMANA,
-  GIORNI_ALLENAMENTO_ORDINATI,
-  ARTICOLI_MAGAZZINO,
-  TAGLIE_MAGAZZINO,
-  articoloSenzaTaglia,
-  normalizzaTagliaPerArticolo,
-  formattaTagliaVisuale,
-  movimentoAssegnazioneInAttesa,
-  calcolaStatoGiacenzeMagazzino,
-  calcolaStatoConEsclusione,
-  PALETTE_COLORI_SQUADRE,
-  VOCI_AGGIUNTE,
-  CHIAVE_STORAGE_COLORI,
-  CHIAVE_STORAGE_ASSOCIAZIONI,
-  CHIAVE_STORAGE_MAGAZZINO,
-  TABELLA_MAGAZZINO_DB,
-  normalizzaColorePalette,
-  costruisciMappaColoriUnivoci,
   normalizzaTesto,
-  normalizzaGiornoSettimana,
   estraiBooleano,
   normalizzaCampoGara,
   formattaMascheraData,
@@ -57,18 +27,11 @@ import {
   dataGgMmAaaaValida,
   dataGgMmAaaaInIso,
   ottieniDataOggiIso,
-  ottieniDataOggiGgMmAaaa,
-  formattaDataLocaleIso,
   calcolaIntervalloSettimanaIso,
   calcolaGiornoSettimana,
   formattaMascheraOrario,
   formattaOrario,
   orarioHhMmValido,
-  orarioInMinuti,
-  minutiInOrario,
-  estraiSlotOrariSpazio,
-  calcolaFineSlotDefault,
-  orarioRientraInFascia,
   formattaIndirizzoPalestra,
   badgeCampoClasse,
   estraiValoreSingoloCampo,
@@ -76,15 +39,18 @@ import {
   estraiCampoTesto,
   stessaSquadraConfronto,
   stessaPalestraConfronto,
-  estraiAssegnazioniStaff,
   trovaConflittiStaffGiorno,
   trovaConflittiConAllenamenti,
   analizzaConflittiElenco,
   descriviGaraBreve,
-  escapeHtmlStampa,
   apriStampaSettimanale,
   CampoRicercabile,
 } from '../utils/gestionaleUtils';
+
+interface RecordTestoDb {
+  id: string;
+  valore: string;
+}
 
 export interface CalendarioSectionProps {
   listaSquadre: OpzioneEntita[];
@@ -100,6 +66,7 @@ export interface CalendarioSectionProps {
   onErrore: (msg: string) => void;
   onSuccesso: (msg: string) => void;
   onCambiaSezione?: (sezione: SezionePrincipale) => void;
+  onPartiteCaricate?: (partiteCaricate: PartitaRecord[]) => void;
 }
 
 export default function CalendarioSection({
@@ -116,6 +83,7 @@ export default function CalendarioSection({
   onErrore,
   onSuccesso,
   onCambiaSezione,
+  onPartiteCaricate,
 }: CalendarioSectionProps) {
   const [colonnaEventoDb, setColonnaEventoDb] = useState<string>('evento');
   const [colonnaAvversarioDb, setColonnaAvversarioDb] = useState<string>('avversario');
@@ -123,9 +91,9 @@ export default function CalendarioSection({
   const [partite, setPartite] = useState<PartitaRecord[]>([]);
   const [caricamento, setCaricamento] = useState<boolean>(false);
   const [salvataggioInCorso, setSalvataggioInCorso] = useState<boolean>(false);
-  const [listaStaff, setListaStaff] = useState<string[]>([]);
-  const [listaAvversari, setListaAvversari] = useState<string[]>([]);
-  const [listaEventi, setListaEventi] = useState<string[]>([]);
+  const [recordStaffDb, setRecordStaffDb] = useState<RecordTestoDb[]>([]);
+  const [recordAvversariDb, setRecordAvversariDb] = useState<RecordTestoDb[]>([]);
+  const [recordEventiDb, setRecordEventiDb] = useState<RecordTestoDb[]>([]);
   const [erroreModaleAggiunta, setErroreModaleAggiunta] = useState<string>('');
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
   const [popupStaff, setPopupStaff] = useState<InfoPopupStaff | null>(null);
@@ -135,21 +103,51 @@ export default function CalendarioSection({
   );
   const [mostraSoloConflitti, setMostraSoloConflitti] = useState<boolean>(false);
   const [bozzaValidazione, setBozzaValidazione] = useState<BozzaValidazione | null>(null);
-  const [nuovaSquadraNome, setNuovaSquadraNome] = useState<string>('');
-  const [nuovaSquadraAllenatore, setNuovaSquadraAllenatore] = useState<string>('');
-  const [aggiuntaSquadraInCorso, setAggiuntaSquadraInCorso] = useState<boolean>(false);
-  const [nuovoEventoValore, setNuovoEventoValore] = useState<string>('');
-  const [aggiuntaEventoInCorso, setAggiuntaEventoInCorso] = useState<boolean>(false);
-  const [nuovoAvversarioValore, setNuovoAvversarioValore] = useState<string>('');
-  const [aggiuntaAvversarioInCorso, setAggiuntaAvversarioInCorso] =
+
+  const [modalitaSquadra, setModalitaSquadra] = useState<'nuovo' | 'modifica'>('nuovo');
+  const [idSquadraModifica, setIdSquadraModifica] = useState<string>('');
+  const [nomeSquadraForm, setNomeSquadraForm] = useState<string>('');
+  const [allenatoreSquadraForm, setAllenatoreSquadraForm] = useState<string>('');
+  const [secondoAllenatoreSquadraForm, setSecondoAllenatoreSquadraForm] =
+    useState<string>('');
+  const [dirigenteSquadraForm, setDirigenteSquadraForm] = useState<string>('');
+  const [refertistaSquadraForm, setRefertistaSquadraForm] = useState<string>('');
+  const [daeSquadraForm, setDaeSquadraForm] = useState<string>('');
+  const [addettoArbitroSquadraForm, setAddettoArbitroSquadraForm] =
+    useState<string>('');
+  const [salvataggioSquadraModale, setSalvataggioSquadraModale] =
     useState<boolean>(false);
-  const [nuovoStaffValore, setNuovoStaffValore] = useState<string>('');
-  const [aggiuntaStaffInCorso, setAggiuntaStaffInCorso] = useState<boolean>(false);
-  const [nuovaPalestraNome, setNuovaPalestraNome] = useState<string>('');
-  const [nuovaPalestraIndirizzo, setNuovaPalestraIndirizzo] = useState<string>('');
-  const [nuovaPalestraComune, setNuovaPalestraComune] = useState<string>('');
-  const [nuovaPalestraProvincia, setNuovaPalestraProvincia] = useState<string>('');
-  const [aggiuntaPalestraInCorso, setAggiuntaPalestraInCorso] = useState<boolean>(false);
+
+  const [modalitaEvento, setModalitaEvento] = useState<'nuovo' | 'modifica'>('nuovo');
+  const [idEventoModifica, setIdEventoModifica] = useState<string>('');
+  const [valoreEventoForm, setValoreEventoForm] = useState<string>('');
+  const [salvataggioEventoModale, setSalvataggioEventoModale] =
+    useState<boolean>(false);
+
+  const [modalitaAvversario, setModalitaAvversario] = useState<'nuovo' | 'modifica'>(
+    'nuovo'
+  );
+  const [idAvversarioModifica, setIdAvversarioModifica] = useState<string>('');
+  const [valoreAvversarioForm, setValoreAvversarioForm] = useState<string>('');
+  const [salvataggioAvversarioModale, setSalvataggioAvversarioModale] =
+    useState<boolean>(false);
+
+  const [modalitaStaff, setModalitaStaff] = useState<'nuovo' | 'modifica'>('nuovo');
+  const [idStaffModifica, setIdStaffModifica] = useState<string>('');
+  const [valoreStaffForm, setValoreStaffForm] = useState<string>('');
+  const [salvataggioStaffModale, setSalvataggioStaffModale] = useState<boolean>(false);
+
+  const [modalitaPalestra, setModalitaPalestra] = useState<'nuovo' | 'modifica'>(
+    'nuovo'
+  );
+  const [idPalestraModifica, setIdPalestraModifica] = useState<string>('');
+  const [nomePalestraForm, setNomePalestraForm] = useState<string>('');
+  const [indirizzoPalestraForm, setIndirizzoPalestraForm] = useState<string>('');
+  const [comunePalestraForm, setComunePalestraForm] = useState<string>('');
+  const [provinciaPalestraForm, setProvinciaPalestraForm] = useState<string>('');
+  const [salvataggioPalestraModale, setSalvataggioPalestraModale] =
+    useState<boolean>(false);
+
   const [idInModifica, setIdInModifica] = useState<string | null>(null);
   const [numeroPartita, setNumeroPartita] = useState<string>('');
   const [eventoSelezionato, setEventoSelezionato] = useState<string>('');
@@ -163,6 +161,7 @@ export default function CalendarioSection({
   const [palestraIdSelezionata, setPalestraIdSelezionata] = useState<string>('');
   const [testoRicercaPalestra, setTestoRicercaPalestra] = useState<string>('');
   const [allenatoreValore, setAllenatoreValore] = useState<string>('');
+  const [secondoAllenatoreValore, setSecondoAllenatoreValore] = useState<string>('');
   const [dirigenteValore, setDirigenteValore] = useState<string>('');
   const [refertistaValore, setRefertistaValore] = useState<string>('');
   const [daeValore, setDaeValore] = useState<string>('');
@@ -170,6 +169,7 @@ export default function CalendarioSection({
   const [arbitroValore, setArbitroValore] = useState<string>('');
   const [noteValore, setNoteValore] = useState<string>('');
   const inputCalendarioNascostoRef = useRef<HTMLInputElement | null>(null);
+
   const [filtroNumero, setFiltroNumero] = useState<string>('');
   const [modalitaPeriodo, setModalitaPeriodo] = useState<ModalitaFiltroPeriodo>('mese');
   const [filtroMese, setFiltroMese] = useState<string>('');
@@ -182,82 +182,77 @@ export default function CalendarioSection({
   const [filtroSquadra, setFiltroSquadra] = useState<string>('tutte');
   const [filtroCampo, setFiltroCampo] = useState<string>('tutti');
 
+  function mappaRecordTesto(
+    righe: Record<string, unknown>[],
+    colonnaRilevata: string,
+    prefisso: string
+  ): RecordTestoDb[] {
+    return righe
+      .map((riga, idx) => {
+        const valore =
+          (colonnaRilevata &&
+          riga[colonnaRilevata] !== undefined &&
+          riga[colonnaRilevata] !== null
+            ? String(riga[colonnaRilevata]).trim()
+            : '') || estraiValoreSingoloCampo(riga);
+        return {
+          id:
+            riga.id !== undefined && riga.id !== null
+              ? String(riga.id)
+              : `${prefisso}-${idx}`,
+          valore,
+        };
+      })
+      .filter((item) => item.valore !== '')
+      .sort((a, b) => a.valore.localeCompare(b.valore, 'it'));
+  }
+
   async function caricaEventi() {
     const { data, error } = await supabase.from('evento').select('*');
-
     if (error) {
       onErrore(`Errore caricamento eventi: ${error.message}`);
       return;
     }
-
     const righe = (data ?? []) as Record<string, unknown>[];
-    setColonnaEventoDb(
-      rilevaColonnaSingola(righe, ['nome', 'name', 'evento', 'codice', 'id'])
-    );
-
-    const valoriUnici = new Map<string, string>();
-    righe.forEach((riga) => {
-      const valore = estraiValoreSingoloCampo(riga);
-      if (valore !== '') {
-        valoriUnici.set(normalizzaTesto(valore), valore);
-      }
-    });
-
-    setListaEventi(
-      Array.from(valoriUnici.values()).sort((a, b) => a.localeCompare(b, 'it'))
-    );
+    const col = rilevaColonnaSingola(righe, ['nome', 'name', 'evento', 'codice', 'id']);
+    setColonnaEventoDb(col);
+    setRecordEventiDb(mappaRecordTesto(righe, col, 'evento'));
   }
 
   async function caricaAvversari() {
     const { data, error } = await supabase.from('avversari').select('*');
-
     if (error) {
       onErrore(`Errore caricamento avversari: ${error.message}`);
       return;
     }
-
     const righe = (data ?? []) as Record<string, unknown>[];
-    setColonnaAvversarioDb(
-      rilevaColonnaSingola(righe, ['nome', 'name', 'avversario', 'codice', 'id'])
-    );
-
-    const valoriUnici = new Map<string, string>();
-    righe.forEach((riga) => {
-      const valore = estraiValoreSingoloCampo(riga);
-      if (valore !== '') {
-        valoriUnici.set(normalizzaTesto(valore), valore);
-      }
-    });
-
-    setListaAvversari(
-      Array.from(valoriUnici.values()).sort((a, b) => a.localeCompare(b, 'it'))
-    );
+    const col = rilevaColonnaSingola(righe, [
+      'nome',
+      'name',
+      'avversario',
+      'codice',
+      'id',
+    ]);
+    setColonnaAvversarioDb(col);
+    setRecordAvversariDb(mappaRecordTesto(righe, col, 'avversario'));
   }
 
   async function caricaStaff() {
     const { data, error } = await supabase.from('staff').select('*');
-
     if (error) {
       onErrore(`Errore caricamento staff: ${error.message}`);
       return;
     }
-
     const righe = (data ?? []) as Record<string, unknown>[];
-    setColonnaStaffDb(
-      rilevaColonnaSingola(righe, ['nome', 'name', 'nominativo', 'staff', 'id'])
-    );
-
-    const valoriUnici = new Map<string, string>();
-    righe.forEach((riga) => {
-      const valore = estraiValoreSingoloCampo(riga);
-      if (valore !== '') {
-        valoriUnici.set(normalizzaTesto(valore), valore);
-      }
-    });
-
-    setListaStaff(
-      Array.from(valoriUnici.values()).sort((a, b) => a.localeCompare(b, 'it'))
-    );
+    const col = rilevaColonnaSingola(righe, [
+      'nome',
+      'name',
+      'nominativo',
+      'staff',
+      'id',
+    ]);
+    setColonnaStaffDb(col);
+    setRecordStaffDb(mappaRecordTesto(righe, col, 'staff'));
   }
 
   async function caricaPartite() {
@@ -265,7 +260,6 @@ export default function CalendarioSection({
     onErrore('');
 
     const { data, error } = await supabase.from('partite').select('*');
-
     if (error) {
       onErrore(`Errore caricamento partite: ${error.message}`);
       setCaricamento(false);
@@ -301,6 +295,10 @@ export default function CalendarioSection({
         palestraId: palestraIdValore,
         palestra: estraiCampoTesto(riga, ['palestra']),
         allenatore: estraiCampoTesto(riga, ['allenatore']),
+        secondoAllenatore: estraiCampoTesto(riga, [
+          'secondo_allenatore',
+          'secondoAllenatore',
+        ]),
         dirigente: estraiCampoTesto(riga, ['dirigente']),
         refertista: estraiCampoTesto(riga, ['refertista']),
         dae: estraiCampoTesto(riga, ['dae']),
@@ -318,6 +316,7 @@ export default function CalendarioSection({
     });
 
     setPartite(righeMappate);
+    onPartiteCaricate?.(righeMappate);
     setCaricamento(false);
   }
 
@@ -339,52 +338,145 @@ export default function CalendarioSection({
       setErroreModaleAggiunta('');
       onErrore('');
       onSuccesso('');
+
+      setModalitaSquadra('nuovo');
+      setIdSquadraModifica('');
+      setNomeSquadraForm('');
+      setAllenatoreSquadraForm('');
+      setSecondoAllenatoreSquadraForm('');
+      setDirigenteSquadraForm('');
+      setRefertistaSquadraForm('');
+      setDaeSquadraForm('');
+      setAddettoArbitroSquadraForm('');
+
+      setModalitaEvento('nuovo');
+      setIdEventoModifica('');
+      setValoreEventoForm('');
+
+      setModalitaAvversario('nuovo');
+      setIdAvversarioModifica('');
+      setValoreAvversarioForm('');
+
+      setModalitaStaff('nuovo');
+      setIdStaffModifica('');
+      setValoreStaffForm('');
+
+      setModalitaPalestra('nuovo');
+      setIdPalestraModifica('');
+      setNomePalestraForm('');
+      setIndirizzoPalestraForm('');
+      setComunePalestraForm('');
+      setProvinciaPalestraForm('');
     }
   }, [modaleAggiuntaAperta]);
-
-  function apriModaleAggiunta(tipo: TipoAggiuntaEntita) {
-    setErroreModaleAggiunta('');
-    onErrore('');
-    onSuccesso('');
-  }
 
   function chiudiModaleAggiunta() {
     setErroreModaleAggiunta('');
     onChiudiModaleAggiunta();
   }
 
-  const opzioniEventiRicerca = useMemo<OpzioneEntita[]>(() => {
-    return listaEventi.map((nomeEvento) => ({
-      id: nomeEvento,
-      name: nomeEvento,
-    }));
-  }, [listaEventi]);
+  function selezionaSquadraPerModificaModale(idSq: string) {
+    setIdSquadraModifica(idSq);
+    const sq = listaSquadre.find((item) => item.id === idSq);
+    if (sq) {
+      setNomeSquadraForm(sq.name);
+      setAllenatoreSquadraForm(sq.allenatore ?? '');
+      setSecondoAllenatoreSquadraForm(sq.secondoAllenatore ?? '');
+      setDirigenteSquadraForm(sq.dirigente ?? '');
+      setRefertistaSquadraForm(sq.refertista ?? '');
+      setDaeSquadraForm(sq.dae ?? '');
+      setAddettoArbitroSquadraForm(sq.addettoArbitro ?? '');
+    } else {
+      setNomeSquadraForm('');
+      setAllenatoreSquadraForm('');
+      setSecondoAllenatoreSquadraForm('');
+      setDirigenteSquadraForm('');
+      setRefertistaSquadraForm('');
+      setDaeSquadraForm('');
+      setAddettoArbitroSquadraForm('');
+    }
+  }
 
-  const opzioniAvversariRicerca = useMemo<OpzioneEntita[]>(() => {
-    return listaAvversari.map((nomeAvversario) => ({
-      id: nomeAvversario,
-      name: nomeAvversario,
-    }));
-  }, [listaAvversari]);
+  function selezionaEventoPerModificaModale(idEv: string) {
+    setIdEventoModifica(idEv);
+    const item = recordEventiDb.find((rec) => rec.id === idEv);
+    setValoreEventoForm(item?.valore ?? '');
+  }
+
+  function selezionaAvversarioPerModificaModale(idAv: string) {
+    setIdAvversarioModifica(idAv);
+    const item = recordAvversariDb.find((rec) => rec.id === idAv);
+    setValoreAvversarioForm(item?.valore ?? '');
+  }
+
+  function selezionaStaffPerModificaModale(idSt: string) {
+    setIdStaffModifica(idSt);
+    const item = recordStaffDb.find((rec) => rec.id === idSt);
+    setValoreStaffForm(item?.valore ?? '');
+  }
+
+  function selezionaPalestraPerModificaModale(idPal: string) {
+    setIdPalestraModifica(idPal);
+    const pal = listaPalestre.find((item) => item.id === idPal);
+    if (pal) {
+      setNomePalestraForm(pal.name);
+      setIndirizzoPalestraForm(pal.indirizzo ?? '');
+      setComunePalestraForm(pal.comune ?? '');
+      setProvinciaPalestraForm(pal.provincia ?? '');
+    } else {
+      setNomePalestraForm('');
+      setIndirizzoPalestraForm('');
+      setComunePalestraForm('');
+      setProvinciaPalestraForm('');
+    }
+  }
+
+  const opzioniEventiRicerca = useMemo<OpzioneEntita[]>(
+    () =>
+      recordEventiDb.map((item) => ({
+        id: item.id,
+        name: item.valore,
+      })),
+    [recordEventiDb]
+  );
+
+  const opzioniAvversariRicerca = useMemo<OpzioneEntita[]>(
+    () =>
+      recordAvversariDb.map((item) => ({
+        id: item.id,
+        name: item.valore,
+      })),
+    [recordAvversariDb]
+  );
 
   const opzioniStaffRicerca = useMemo<OpzioneEntita[]>(() => {
     const mappa = new Map<string, string>();
-    listaStaff.forEach((persona) => {
-      if (persona.trim() !== '') {
-        mappa.set(normalizzaTesto(persona), persona.trim());
+    recordStaffDb.forEach((rec) => {
+      if (rec.valore.trim() !== '') {
+        mappa.set(normalizzaTesto(rec.valore), rec.valore.trim());
       }
     });
     listaSquadre.forEach((sq) => {
-      if (sq.allenatore && sq.allenatore.trim() !== '') {
-        const chiave = normalizzaTesto(sq.allenatore);
-        if (!mappa.has(chiave)) {
-          mappa.set(chiave, sq.allenatore.trim());
+      [
+        sq.allenatore,
+        sq.secondoAllenatore,
+        sq.dirigente,
+        sq.refertista,
+        sq.dae,
+        sq.addettoArbitro,
+      ].forEach((campoSq) => {
+        if (campoSq && campoSq.trim() !== '') {
+          const chiave = normalizzaTesto(campoSq);
+          if (!mappa.has(chiave)) {
+            mappa.set(chiave, campoSq.trim());
+          }
         }
-      }
+      });
     });
     partite.forEach((p) => {
       [
         p.allenatore,
+        p.secondoAllenatore,
         p.dirigente,
         p.refertista,
         p.dae,
@@ -405,21 +497,45 @@ export default function CalendarioSection({
         id: persona,
         name: persona,
       }));
-  }, [listaStaff, listaSquadre, partite]);
+  }, [recordStaffDb, listaSquadre, partite]);
 
-  const opzioniPalestreRicerca = useMemo<OpzioneEntita[]>(() => {
-    return listaPalestre.map((palestraItem) => ({
-      id: palestraItem.id,
-      name: palestraItem.name,
-    }));
-  }, [listaPalestre]);
+  const opzioniPalestreRicerca = useMemo<OpzioneEntita[]>(
+    () =>
+      listaPalestre.map((palestraItem) => ({
+        id: palestraItem.id,
+        name: palestraItem.name,
+      })),
+    [listaPalestre]
+  );
+
+  function applicaCampiStaffDaSquadra(squadraItem: OpzioneEntita) {
+    if (squadraItem.allenatore && squadraItem.allenatore.trim() !== '') {
+      setAllenatoreValore(squadraItem.allenatore.trim());
+    }
+    if (
+      squadraItem.secondoAllenatore &&
+      squadraItem.secondoAllenatore.trim() !== ''
+    ) {
+      setSecondoAllenatoreValore(squadraItem.secondoAllenatore.trim());
+    }
+    if (squadraItem.dirigente && squadraItem.dirigente.trim() !== '') {
+      setDirigenteValore(squadraItem.dirigente.trim());
+    }
+    if (squadraItem.refertista && squadraItem.refertista.trim() !== '') {
+      setRefertistaValore(squadraItem.refertista.trim());
+    }
+    if (squadraItem.dae && squadraItem.dae.trim() !== '') {
+      setDaeValore(squadraItem.dae.trim());
+    }
+    if (squadraItem.addettoArbitro && squadraItem.addettoArbitro.trim() !== '') {
+      setAddettoArbitroValore(squadraItem.addettoArbitro.trim());
+    }
+  }
 
   function applicaSquadraSelezionata(squadraItem: OpzioneEntita) {
     setTeamIdSelezionato(squadraItem.id);
     setTestoRicercaSquadra(squadraItem.name);
-    if (squadraItem.allenatore && squadraItem.allenatore.trim() !== '') {
-      setAllenatoreValore(squadraItem.allenatore.trim());
-    }
+    applicaCampiStaffDaSquadra(squadraItem);
   }
 
   const palestraCorrente = useMemo(() => {
@@ -481,6 +597,7 @@ export default function CalendarioSection({
     setPopupStaff({
       intestazioneGara: descriviGaraBreve(partita),
       allenatore: partita.allenatore,
+      secondoAllenatore: partita.secondoAllenatore,
       dirigente: partita.dirigente,
       refertista: partita.refertista,
       dae: partita.dae,
@@ -558,16 +675,73 @@ export default function CalendarioSection({
     }
   }
 
-  async function gestisciAggiuntaSquadra(eventoForm: React.FormEvent<HTMLFormElement>) {
+  async function gestisciSalvaSquadraModale(
+    eventoForm: React.FormEvent<HTMLFormElement>
+  ) {
     eventoForm.preventDefault();
     setErroreModaleAggiunta('');
     onSuccesso('');
 
-    const nomePulito = nuovaSquadraNome.trim();
-    const allenatorePulito = nuovaSquadraAllenatore.trim();
-
+    const nomePulito = nomeSquadraForm.trim();
     if (!nomePulito) {
       setErroreModaleAggiunta('Inserisci il nome della squadra.');
+      return;
+    }
+
+    const payloadSquadra = {
+      name: nomePulito,
+      allenatore: allenatoreSquadraForm.trim() || null,
+      secondo_allenatore: secondoAllenatoreSquadraForm.trim() || null,
+      dirigente: dirigenteSquadraForm.trim() || null,
+      refertista: refertistaSquadraForm.trim() || null,
+      dae: daeSquadraForm.trim() || null,
+      addetto_arbitro: addettoArbitroSquadraForm.trim() || null,
+    };
+
+    if (modalitaSquadra === 'modifica') {
+      if (!idSquadraModifica) {
+        setErroreModaleAggiunta('Seleziona una squadra da modificare.');
+        return;
+      }
+      const duplicatoAltro = listaSquadre.some(
+        (item) =>
+          item.id !== idSquadraModifica &&
+          normalizzaTesto(item.name) === normalizzaTesto(nomePulito)
+      );
+      if (duplicatoAltro) {
+        setErroreModaleAggiunta('Esiste già un’altra squadra con questo nome.');
+        return;
+      }
+
+      setSalvataggioSquadraModale(true);
+      const { error } = await supabase
+        .from('teams')
+        .update(payloadSquadra)
+        .eq('id', idSquadraModifica);
+      setSalvataggioSquadraModale(false);
+
+      if (error) {
+        setErroreModaleAggiunta(`Errore modifica squadra: ${error.message}`);
+        return;
+      }
+
+      onChiudiModaleAggiunta();
+      onSuccesso('Squadra aggiornata correttamente.');
+      await onRicaricaSquadre();
+      if (teamIdSelezionato === idSquadraModifica) {
+        setTestoRicercaSquadra(nomePulito);
+        if (allenatoreSquadraForm.trim())
+          setAllenatoreValore(allenatoreSquadraForm.trim());
+        if (secondoAllenatoreSquadraForm.trim())
+          setSecondoAllenatoreValore(secondoAllenatoreSquadraForm.trim());
+        if (dirigenteSquadraForm.trim())
+          setDirigenteValore(dirigenteSquadraForm.trim());
+        if (refertistaSquadraForm.trim())
+          setRefertistaValore(refertistaSquadraForm.trim());
+        if (daeSquadraForm.trim()) setDaeValore(daeSquadraForm.trim());
+        if (addettoArbitroSquadraForm.trim())
+          setAddettoArbitroValore(addettoArbitroSquadraForm.trim());
+      }
       return;
     }
 
@@ -579,164 +753,309 @@ export default function CalendarioSection({
       return;
     }
 
-    setAggiuntaSquadraInCorso(true);
+    setSalvataggioSquadraModale(true);
     const { data, error } = await supabase
       .from('teams')
-      .insert([
-        {
-          name: nomePulito,
-          allenatore: allenatorePulito !== '' ? allenatorePulito : null,
-        },
-      ])
-      .select('id, name, allenatore')
+      .insert([payloadSquadra])
+      .select('id, name')
       .single();
-    setAggiuntaSquadraInCorso(false);
+    setSalvataggioSquadraModale(false);
 
     if (error) {
       setErroreModaleAggiunta(`Errore aggiunta squadra: ${error.message}`);
       return;
     }
 
-    setNuovaSquadraNome('');
-    setNuovaSquadraAllenatore('');
     onChiudiModaleAggiunta();
     onSuccesso('Squadra aggiunta correttamente.');
     await onRicaricaSquadre();
     if (data?.id) {
-      const nomeSalvato = String(data.name ?? nomePulito);
-      const allenatoreSalvato = data.allenatore
-        ? String(data.allenatore)
-        : allenatorePulito;
       setTeamIdSelezionato(String(data.id));
-      setTestoRicercaSquadra(nomeSalvato);
-      if (allenatoreSalvato) {
-        setAllenatoreValore(allenatoreSalvato);
-      }
+      setTestoRicercaSquadra(String(data.name ?? nomePulito));
+      if (allenatoreSquadraForm.trim())
+        setAllenatoreValore(allenatoreSquadraForm.trim());
+      if (secondoAllenatoreSquadraForm.trim())
+        setSecondoAllenatoreValore(secondoAllenatoreSquadraForm.trim());
+      if (dirigenteSquadraForm.trim()) setDirigenteValore(dirigenteSquadraForm.trim());
+      if (refertistaSquadraForm.trim())
+        setRefertistaValore(refertistaSquadraForm.trim());
+      if (daeSquadraForm.trim()) setDaeValore(daeSquadraForm.trim());
+      if (addettoArbitroSquadraForm.trim())
+        setAddettoArbitroValore(addettoArbitroSquadraForm.trim());
     }
   }
 
-  async function gestisciAggiuntaEvento(eventoForm: React.FormEvent<HTMLFormElement>) {
+  async function gestisciSalvaEventoModale(
+    eventoForm: React.FormEvent<HTMLFormElement>
+  ) {
     eventoForm.preventDefault();
     setErroreModaleAggiunta('');
     onSuccesso('');
 
-    const valorePulito = nuovoEventoValore.trim();
+    const valorePulito = valoreEventoForm.trim();
     if (!valorePulito) {
       setErroreModaleAggiunta('Inserisci il valore dell’evento.');
       return;
     }
 
-    const duplicato = listaEventi.some(
-      (item) => normalizzaTesto(item) === normalizzaTesto(valorePulito)
+    if (modalitaEvento === 'modifica') {
+      if (!idEventoModifica) {
+        setErroreModaleAggiunta('Seleziona un evento da modificare.');
+        return;
+      }
+      const duplicatoAltro = recordEventiDb.some(
+        (item) =>
+          item.id !== idEventoModifica &&
+          normalizzaTesto(item.valore) === normalizzaTesto(valorePulito)
+      );
+      if (duplicatoAltro) {
+        setErroreModaleAggiunta('Esiste già un altro evento con questo nome.');
+        return;
+      }
+
+      setSalvataggioEventoModale(true);
+      const { error } = await supabase
+        .from('evento')
+        .update({ [colonnaEventoDb]: valorePulito })
+        .eq('id', idEventoModifica);
+      setSalvataggioEventoModale(false);
+
+      if (error) {
+        setErroreModaleAggiunta(`Errore modifica evento: ${error.message}`);
+        return;
+      }
+
+      onChiudiModaleAggiunta();
+      onSuccesso('Evento aggiornato correttamente.');
+      await caricaEventi();
+      setEventoSelezionato(valorePulito);
+      return;
+    }
+
+    const duplicato = recordEventiDb.some(
+      (item) => normalizzaTesto(item.valore) === normalizzaTesto(valorePulito)
     );
     if (duplicato) {
       setErroreModaleAggiunta('Questo evento è già presente nell’elenco.');
       return;
     }
 
-    setAggiuntaEventoInCorso(true);
+    setSalvataggioEventoModale(true);
     const { error } = await supabase
       .from('evento')
       .insert([{ [colonnaEventoDb]: valorePulito }]);
-    setAggiuntaEventoInCorso(false);
+    setSalvataggioEventoModale(false);
 
     if (error) {
       setErroreModaleAggiunta(`Errore aggiunta evento: ${error.message}`);
       return;
     }
 
-    setNuovoEventoValore('');
     onChiudiModaleAggiunta();
     onSuccesso('Evento aggiunto correttamente.');
     await caricaEventi();
     setEventoSelezionato(valorePulito);
   }
 
-  async function gestisciAggiuntaAvversario(eventoForm: React.FormEvent<HTMLFormElement>) {
+  async function gestisciSalvaAvversarioModale(
+    eventoForm: React.FormEvent<HTMLFormElement>
+  ) {
     eventoForm.preventDefault();
     setErroreModaleAggiunta('');
     onSuccesso('');
 
-    const valorePulito = nuovoAvversarioValore.trim();
+    const valorePulito = valoreAvversarioForm.trim();
     if (!valorePulito) {
       setErroreModaleAggiunta('Inserisci il nome o codice dell’avversario.');
       return;
     }
 
-    const duplicato = listaAvversari.some(
-      (item) => normalizzaTesto(item) === normalizzaTesto(valorePulito)
+    if (modalitaAvversario === 'modifica') {
+      if (!idAvversarioModifica) {
+        setErroreModaleAggiunta('Seleziona un avversario da modificare.');
+        return;
+      }
+      const duplicatoAltro = recordAvversariDb.some(
+        (item) =>
+          item.id !== idAvversarioModifica &&
+          normalizzaTesto(item.valore) === normalizzaTesto(valorePulito)
+      );
+      if (duplicatoAltro) {
+        setErroreModaleAggiunta('Esiste già un altro avversario con questo nome.');
+        return;
+      }
+
+      setSalvataggioAvversarioModale(true);
+      const { error } = await supabase
+        .from('avversari')
+        .update({ [colonnaAvversarioDb]: valorePulito })
+        .eq('id', idAvversarioModifica);
+      setSalvataggioAvversarioModale(false);
+
+      if (error) {
+        setErroreModaleAggiunta(`Errore modifica avversario: ${error.message}`);
+        return;
+      }
+
+      onChiudiModaleAggiunta();
+      onSuccesso('Avversario aggiornato correttamente.');
+      await caricaAvversari();
+      setAvversarioSelezionato(valorePulito);
+      return;
+    }
+
+    const duplicato = recordAvversariDb.some(
+      (item) => normalizzaTesto(item.valore) === normalizzaTesto(valorePulito)
     );
     if (duplicato) {
       setErroreModaleAggiunta('Questo avversario è già presente nell’elenco.');
       return;
     }
 
-    setAggiuntaAvversarioInCorso(true);
+    setSalvataggioAvversarioModale(true);
     const { error } = await supabase
       .from('avversari')
       .insert([{ [colonnaAvversarioDb]: valorePulito }]);
-    setAggiuntaAvversarioInCorso(false);
+    setSalvataggioAvversarioModale(false);
 
     if (error) {
       setErroreModaleAggiunta(`Errore aggiunta avversario: ${error.message}`);
       return;
     }
 
-    setNuovoAvversarioValore('');
     onChiudiModaleAggiunta();
     onSuccesso('Avversario aggiunto correttamente.');
     await caricaAvversari();
     setAvversarioSelezionato(valorePulito);
   }
 
-  async function gestisciAggiuntaStaff(eventoForm: React.FormEvent<HTMLFormElement>) {
+  async function gestisciSalvaStaffModale(
+    eventoForm: React.FormEvent<HTMLFormElement>
+  ) {
     eventoForm.preventDefault();
     setErroreModaleAggiunta('');
     onSuccesso('');
 
-    const valorePulito = nuovoStaffValore.trim();
+    const valorePulito = valoreStaffForm.trim();
     if (!valorePulito) {
       setErroreModaleAggiunta('Inserisci il nominativo dello staff.');
       return;
     }
 
-    const duplicato = listaStaff.some(
-      (item) => normalizzaTesto(item) === normalizzaTesto(valorePulito)
+    if (modalitaStaff === 'modifica') {
+      if (!idStaffModifica) {
+        setErroreModaleAggiunta('Seleziona un nominativo da modificare.');
+        return;
+      }
+      const duplicatoAltro = recordStaffDb.some(
+        (item) =>
+          item.id !== idStaffModifica &&
+          normalizzaTesto(item.valore) === normalizzaTesto(valorePulito)
+      );
+      if (duplicatoAltro) {
+        setErroreModaleAggiunta('Esiste già un altro nominativo con questo nome.');
+        return;
+      }
+
+      setSalvataggioStaffModale(true);
+      const { error } = await supabase
+        .from('staff')
+        .update({ [colonnaStaffDb]: valorePulito })
+        .eq('id', idStaffModifica);
+      setSalvataggioStaffModale(false);
+
+      if (error) {
+        setErroreModaleAggiunta(`Errore modifica staff: ${error.message}`);
+        return;
+      }
+
+      onChiudiModaleAggiunta();
+      onSuccesso('Nominativo staff aggiornato correttamente.');
+      await caricaStaff();
+      return;
+    }
+
+    const duplicato = recordStaffDb.some(
+      (item) => normalizzaTesto(item.valore) === normalizzaTesto(valorePulito)
     );
     if (duplicato) {
       setErroreModaleAggiunta('Questo nominativo è già presente in staff.');
       return;
     }
 
-    setAggiuntaStaffInCorso(true);
+    setSalvataggioStaffModale(true);
     const { error } = await supabase
       .from('staff')
       .insert([{ [colonnaStaffDb]: valorePulito }]);
-    setAggiuntaStaffInCorso(false);
+    setSalvataggioStaffModale(false);
 
     if (error) {
       setErroreModaleAggiunta(`Errore aggiunta staff: ${error.message}`);
       return;
     }
 
-    setNuovoStaffValore('');
     onChiudiModaleAggiunta();
     onSuccesso('Nominativo aggiunto alla tabella staff.');
     await caricaStaff();
   }
 
-  async function gestisciAggiuntaPalestra(eventoForm: React.FormEvent<HTMLFormElement>) {
+  async function gestisciSalvaPalestraModale(
+    eventoForm: React.FormEvent<HTMLFormElement>
+  ) {
     eventoForm.preventDefault();
     setErroreModaleAggiunta('');
     onSuccesso('');
 
-    const nomePulito = nuovaPalestraNome.trim();
-    const indirizzoPulito = nuovaPalestraIndirizzo.trim();
-    const comunePulito = nuovaPalestraComune.trim();
-    const provinciaPulita = nuovaPalestraProvincia.trim().toUpperCase();
+    const nomePulito = nomePalestraForm.trim();
+    const indirizzoPulito = indirizzoPalestraForm.trim();
+    const comunePulito = comunePalestraForm.trim();
+    const provinciaPulita = provinciaPalestraForm.trim().toUpperCase();
 
     if (!nomePulito) {
       setErroreModaleAggiunta('Inserisci il nome della palestra.');
+      return;
+    }
+
+    const payloadPalestra = {
+      name: nomePulito,
+      indirizzo: indirizzoPulito !== '' ? indirizzoPulito : null,
+      comune: comunePulito !== '' ? comunePulito : null,
+      provincia: provinciaPulita !== '' ? provinciaPulita : null,
+    };
+
+    if (modalitaPalestra === 'modifica') {
+      if (!idPalestraModifica) {
+        setErroreModaleAggiunta('Seleziona una palestra da modificare.');
+        return;
+      }
+      const duplicatoAltro = listaPalestre.some(
+        (item) =>
+          item.id !== idPalestraModifica &&
+          normalizzaTesto(item.name) === normalizzaTesto(nomePulito)
+      );
+      if (duplicatoAltro) {
+        setErroreModaleAggiunta('Esiste già un’altra palestra con questo nome.');
+        return;
+      }
+
+      setSalvataggioPalestraModale(true);
+      const { error } = await supabase
+        .from('palestre')
+        .update(payloadPalestra)
+        .eq('id', idPalestraModifica);
+      setSalvataggioPalestraModale(false);
+
+      if (error) {
+        setErroreModaleAggiunta(`Errore modifica palestra: ${error.message}`);
+        return;
+      }
+
+      onChiudiModaleAggiunta();
+      onSuccesso('Palestra aggiornata correttamente.');
+      await onRicaricaPalestre();
+      if (palestraIdSelezionata === idPalestraModifica) {
+        setTestoRicercaPalestra(nomePulito);
+      }
       return;
     }
 
@@ -748,32 +1067,21 @@ export default function CalendarioSection({
       return;
     }
 
-    setAggiuntaPalestraInCorso(true);
+    setSalvataggioPalestraModale(true);
     const { data, error } = await supabase
       .from('palestre')
-      .insert([
-        {
-          name: nomePulito,
-          indirizzo: indirizzoPulito !== '' ? indirizzoPulito : null,
-          comune: comunePulito !== '' ? comunePulito : null,
-          provincia: provinciaPulita !== '' ? provinciaPulita : null,
-        },
-      ])
-      .select('id, name, indirizzo, comune, provincia')
+      .insert([payloadPalestra])
+      .select('id, name')
       .single();
-    setAggiuntaPalestraInCorso(false);
+    setSalvataggioPalestraModale(false);
 
     if (error) {
       setErroreModaleAggiunta(`Errore aggiunta palestra: ${error.message}`);
       return;
     }
 
-    setNuovaPalestraNome('');
-    setNuovaPalestraIndirizzo('');
-    setNuovaPalestraComune('');
-    setNuovaPalestraProvincia('');
     onChiudiModaleAggiunta();
-    onSuccesso('Palestra aggiunta correttamente con indirizzo, comune e provincia.');
+    onSuccesso('Palestra aggiunta correttamente.');
     await onRicaricaPalestre();
     if (data?.id) {
       setPalestraIdSelezionata(String(data.id));
@@ -795,6 +1103,7 @@ export default function CalendarioSection({
     setPalestraIdSelezionata('');
     setTestoRicercaPalestra('');
     setAllenatoreValore('');
+    setSecondoAllenatoreValore('');
     setDirigenteValore('');
     setRefertistaValore('');
     setDaeValore('');
@@ -835,10 +1144,15 @@ export default function CalendarioSection({
     setPalestraIdSelezionata(matchPalestra?.id ?? '');
     setTestoRicercaPalestra(matchPalestra?.name ?? partita.palestra);
     setAllenatoreValore(partita.allenatore || squadraRisolta?.allenatore || '');
-    setDirigenteValore(partita.dirigente);
-    setRefertistaValore(partita.refertista);
-    setDaeValore(partita.dae);
-    setAddettoArbitroValore(partita.addettoArbitro);
+    setSecondoAllenatoreValore(
+      partita.secondoAllenatore || squadraRisolta?.secondoAllenatore || ''
+    );
+    setDirigenteValore(partita.dirigente || squadraRisolta?.dirigente || '');
+    setRefertistaValore(partita.refertista || squadraRisolta?.refertista || '');
+    setDaeValore(partita.dae || squadraRisolta?.dae || '');
+    setAddettoArbitroValore(
+      partita.addettoArbitro || squadraRisolta?.addettoArbitro || ''
+    );
     setArbitroValore(partita.arbitro);
     setNoteValore(partita.note);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -893,10 +1207,27 @@ export default function CalendarioSection({
       squadraScelta.allenatore?.trim() ||
       ''
     ).trim();
-    const dirigentePulito = dirigenteValore.trim();
-    const refertistaPulito = refertistaValore.trim();
-    const daePulito = daeValore.trim();
-    const addettoArbitroPulito = addettoArbitroValore.trim();
+    const secondoAllenatoreEffettivo = (
+      secondoAllenatoreValore.trim() ||
+      squadraScelta.secondoAllenatore?.trim() ||
+      ''
+    ).trim();
+    const dirigenteEffettivo = (
+      dirigenteValore.trim() ||
+      squadraScelta.dirigente?.trim() ||
+      ''
+    ).trim();
+    const refertistaEffettivo = (
+      refertistaValore.trim() ||
+      squadraScelta.refertista?.trim() ||
+      ''
+    ).trim();
+    const daeEffettivo = (daeValore.trim() || squadraScelta.dae?.trim() || '').trim();
+    const addettoArbitroEffettivo = (
+      addettoArbitroValore.trim() ||
+      squadraScelta.addettoArbitro?.trim() ||
+      ''
+    ).trim();
     const arbitroPulito = arbitroValore.trim();
     const notePulito = noteValore.trim();
 
@@ -940,10 +1271,11 @@ export default function CalendarioSection({
     const segnalazioniStaff = trovaConflittiStaffGiorno(
       {
         allenatore: allenatoreEffettivo,
-        dirigente: dirigentePulito,
-        refertista: refertistaPulito,
-        dae: daePulito,
-        addettoArbitro: addettoArbitroPulito,
+        secondoAllenatore: secondoAllenatoreEffettivo,
+        dirigente: dirigenteEffettivo,
+        refertista: refertistaEffettivo,
+        dae: daeEffettivo,
+        addettoArbitro: addettoArbitroEffettivo,
         arbitro: arbitroPulito,
       },
       partiteDelGiorno,
@@ -986,10 +1318,13 @@ export default function CalendarioSection({
         palestraId: normalizzaUuidNullable(palestraScelta.id),
         palestra: palestraScelta.name,
         allenatore: allenatoreEffettivo !== '' ? allenatoreEffettivo : null,
-        dirigente: dirigentePulito !== '' ? dirigentePulito : null,
-        refertista: refertistaPulito !== '' ? refertistaPulito : null,
-        dae: daePulito !== '' ? daePulito : null,
-        addettoArbitro: addettoArbitroPulito !== '' ? addettoArbitroPulito : null,
+        secondoAllenatore:
+          secondoAllenatoreEffettivo !== '' ? secondoAllenatoreEffettivo : null,
+        dirigente: dirigenteEffettivo !== '' ? dirigenteEffettivo : null,
+        refertista: refertistaEffettivo !== '' ? refertistaEffettivo : null,
+        dae: daeEffettivo !== '' ? daeEffettivo : null,
+        addettoArbitro:
+          addettoArbitroEffettivo !== '' ? addettoArbitroEffettivo : null,
         arbitro: arbitroPulito !== '' ? arbitroPulito : null,
         note: notePulito !== '' ? notePulito : null,
         variazione: idInModifica
@@ -1023,6 +1358,7 @@ export default function CalendarioSection({
       palestra_id: normalizzaUuidNullable(payloadCorrente.palestraId),
       palestra: payloadCorrente.palestra,
       allenatore: payloadCorrente.allenatore,
+      secondo_allenatore: payloadCorrente.secondoAllenatore ?? null,
       dirigente: payloadCorrente.dirigente,
       refertista: payloadCorrente.refertista,
       dae: payloadCorrente.dae,
@@ -1116,8 +1452,9 @@ export default function CalendarioSection({
 
   const opzioniEventiFiltro = useMemo(() => {
     const mappa = new Map<string, string>();
-    listaEventi.forEach((ev) => {
-      if (ev.trim() !== '') mappa.set(normalizzaTesto(ev), ev.trim());
+    recordEventiDb.forEach((ev) => {
+      if (ev.valore.trim() !== '')
+        mappa.set(normalizzaTesto(ev.valore), ev.valore.trim());
     });
     partite.forEach((p) => {
       if (p.evento.trim() !== '') {
@@ -1126,12 +1463,13 @@ export default function CalendarioSection({
       }
     });
     return Array.from(mappa.values()).sort((a, b) => a.localeCompare(b, 'it'));
-  }, [listaEventi, partite]);
+  }, [recordEventiDb, partite]);
 
   const opzioniAvversariFiltro = useMemo(() => {
     const mappa = new Map<string, string>();
-    listaAvversari.forEach((av) => {
-      if (av.trim() !== '') mappa.set(normalizzaTesto(av), av.trim());
+    recordAvversariDb.forEach((av) => {
+      if (av.valore.trim() !== '')
+        mappa.set(normalizzaTesto(av.valore), av.valore.trim());
     });
     partite.forEach((p) => {
       if (p.avversario.trim() !== '') {
@@ -1140,7 +1478,7 @@ export default function CalendarioSection({
       }
     });
     return Array.from(mappa.values()).sort((a, b) => a.localeCompare(b, 'it'));
-  }, [listaAvversari, partite]);
+  }, [recordAvversariDb, partite]);
 
   const opzioniPalestreFiltro = useMemo(() => {
     const mappaNomi = new Map<string, string>();
@@ -1445,8 +1783,8 @@ export default function CalendarioSection({
                       normalizzaTesto(item.name) === normalizzaTesto(nuovoTesto)
                   );
                   setTeamIdSelezionato(corrispondenzaEsatta?.id ?? '');
-                  if (corrispondenzaEsatta?.allenatore) {
-                    setAllenatoreValore(corrispondenzaEsatta.allenatore);
+                  if (corrispondenzaEsatta) {
+                    applicaCampiStaffDaSquadra(corrispondenzaEsatta);
                   }
                 }}
                 onSelezionaOpzione={(opzione) => {
@@ -1638,6 +1976,20 @@ export default function CalendarioSection({
 
             <div className="md:col-span-2">
               <CampoRicercabile
+                idInput="selectSecondoAllenatore"
+                etichetta="Secondo Allenatore"
+                placeholder="Cerca staff..."
+                testoRicerca={secondoAllenatoreValore}
+                opzioni={opzioniStaffRicerca}
+                onCambioTesto={(nuovoTesto) => setSecondoAllenatoreValore(nuovoTesto)}
+                onSelezionaOpzione={(opzione) =>
+                  setSecondoAllenatoreValore(opzione.name)
+                }
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <CampoRicercabile
                 idInput="selectDirigente"
                 etichetta="Dirigente"
                 placeholder="Cerca staff..."
@@ -1660,7 +2012,7 @@ export default function CalendarioSection({
               />
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-1">
               <CampoRicercabile
                 idInput="selectDae"
                 etichetta="DAE"
@@ -1672,10 +2024,10 @@ export default function CalendarioSection({
               />
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-1">
               <CampoRicercabile
                 idInput="selectAddettoArbitro"
-                etichetta="Addetto Arbitro"
+                etichetta="Add. Arb."
                 placeholder="Cerca staff..."
                 testoRicerca={addettoArbitroValore}
                 opzioni={opzioniStaffRicerca}
@@ -2102,7 +2454,6 @@ export default function CalendarioSection({
         </section>
       </>
 
-      {/* Popup Indirizzo Palestra */}
       {popupPalestra && (
         <div
           role="dialog"
@@ -2172,7 +2523,6 @@ export default function CalendarioSection({
         </div>
       )}
 
-      {/* Popup Staff Gara */}
       {popupStaff && (
         <div
           role="dialog"
@@ -2208,6 +2558,12 @@ export default function CalendarioSection({
                 </dd>
               </div>
               <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                <dt className="font-semibold text-slate-500">Secondo Allenatore</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {popupStaff.secondoAllenatore || '—'}
+                </dd>
+              </div>
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                 <dt className="font-semibold text-slate-500">Dirigente</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.dirigente || '—'}
@@ -2231,7 +2587,7 @@ export default function CalendarioSection({
                   {popupStaff.addettoArbitro || '—'}
                 </dd>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5 sm:col-span-2">
                 <dt className="font-semibold text-slate-500">Arbitro</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
                   {popupStaff.arbitro || '—'}
@@ -2252,7 +2608,6 @@ export default function CalendarioSection({
         </div>
       )}
 
-      {/* Popup Note Gara */}
       {popupNote && (
         <div
           role="dialog"
@@ -2297,7 +2652,6 @@ export default function CalendarioSection({
         </div>
       )}
 
-      {/* Popup di Validazione e Avviso Conflitti prima del Salvataggio */}
       {bozzaValidazione && (
         <div
           role="dialog"
@@ -2365,6 +2719,7 @@ export default function CalendarioSection({
                 </div>
               )}
               {(bozzaValidazione.payload.allenatore ||
+                bozzaValidazione.payload.secondoAllenatore ||
                 bozzaValidazione.payload.dirigente ||
                 bozzaValidazione.payload.refertista ||
                 bozzaValidazione.payload.dae ||
@@ -2374,6 +2729,12 @@ export default function CalendarioSection({
                   {bozzaValidazione.payload.allenatore && (
                     <span>
                       <strong>Allenatore:</strong> {bozzaValidazione.payload.allenatore}
+                    </span>
+                  )}
+                  {bozzaValidazione.payload.secondoAllenatore && (
+                    <span>
+                      <strong>2° Allenatore:</strong>{' '}
+                      {bozzaValidazione.payload.secondoAllenatore}
                     </span>
                   )}
                   {bozzaValidazione.payload.dirigente && (
@@ -2509,7 +2870,6 @@ export default function CalendarioSection({
         </div>
       )}
 
-      {/* Modale Aggiunte (Squadra, Evento, Avversario, Staff, Palestra) */}
       {modaleAggiuntaAperta && (
         <div
           role="dialog"
@@ -2517,30 +2877,30 @@ export default function CalendarioSection({
           aria-labelledby="titoloModaleAggiunta"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="w-full max-w-md rounded border border-slate-300 bg-white p-5 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2">
               <div>
                 <h3
                   id="titoloModaleAggiunta"
                   className="text-base font-bold text-slate-900"
                 >
-                  {modaleAggiuntaAperta === 'squadra' && 'Nuova Squadra'}
-                  {modaleAggiuntaAperta === 'evento' && 'Nuovo Evento'}
-                  {modaleAggiuntaAperta === 'avversario' && 'Nuovo Avversario'}
-                  {modaleAggiuntaAperta === 'staff' && 'Nuovo Staff'}
-                  {modaleAggiuntaAperta === 'palestra' && 'Nuova Palestra'}
+                  {modaleAggiuntaAperta === 'squadra' && 'Squadra'}
+                  {modaleAggiuntaAperta === 'evento' && 'Evento'}
+                  {modaleAggiuntaAperta === 'avversario' && 'Avversario'}
+                  {modaleAggiuntaAperta === 'staff' && 'Staff'}
+                  {modaleAggiuntaAperta === 'palestra' && 'Palestra'}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {modaleAggiuntaAperta === 'squadra' &&
-                    'Aggiungi una squadra alla tabella teams'}
+                    'Aggiungi o modifica squadra e ruoli staff su teams'}
                   {modaleAggiuntaAperta === 'evento' &&
-                    'Aggiungi un evento alla tabella evento'}
+                    'Aggiungi o modifica evento su evento'}
                   {modaleAggiuntaAperta === 'avversario' &&
-                    'Aggiungi un avversario alla tabella avversari'}
+                    'Aggiungi o modifica avversario su avversari'}
                   {modaleAggiuntaAperta === 'staff' &&
-                    'Aggiungi un nominativo alla tabella staff'}
+                    'Aggiungi o modifica nominativo su staff'}
                   {modaleAggiuntaAperta === 'palestra' &&
-                    'Aggiungi un impianto alla tabella palestre'}
+                    'Aggiungi o modifica impianto su palestre'}
                 </p>
               </div>
               <button
@@ -2559,43 +2919,201 @@ export default function CalendarioSection({
             )}
 
             {modaleAggiuntaAperta === 'squadra' && (
-              <form onSubmit={gestisciAggiuntaSquadra} className="space-y-3">
+              <form onSubmit={gestisciSalvaSquadraModale} className="space-y-3">
+                <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalitaSquadra('nuovo');
+                      setIdSquadraModifica('');
+                      setNomeSquadraForm('');
+                      setAllenatoreSquadraForm('');
+                      setSecondoAllenatoreSquadraForm('');
+                      setDirigenteSquadraForm('');
+                      setRefertistaSquadraForm('');
+                      setDaeSquadraForm('');
+                      setAddettoArbitroSquadraForm('');
+                    }}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaSquadra === 'nuovo'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Aggiungi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalitaSquadra('modifica')}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaSquadra === 'modifica'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Modifica esistente
+                  </button>
+                </div>
+
+                {modalitaSquadra === 'modifica' && (
+                  <div>
+                    <label
+                      htmlFor="selectSquadraModifica"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Seleziona squadra da modificare *
+                    </label>
+                    <select
+                      id="selectSquadraModifica"
+                      value={idSquadraModifica}
+                      onChange={(evento) =>
+                        selezionaSquadraPerModificaModale(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="">Scegli squadra...</option>
+                      {listaSquadre.map((sq) => (
+                        <option key={sq.id} value={sq.id}>
+                          {sq.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label
-                    htmlFor="inputNuovaSquadra"
+                    htmlFor="inputSquadraNomeModale"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Nome squadra *
+                    Squadra *
                   </label>
                   <input
-                    id="inputNuovaSquadra"
+                    id="inputSquadraNomeModale"
                     type="text"
                     required
                     placeholder="es. Under 16 Femminile"
-                    value={nuovaSquadraNome}
-                    onChange={(evento) => setNuovaSquadraNome(evento.target.value)}
+                    value={nomeSquadraForm}
+                    onChange={(evento) => setNomeSquadraForm(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="inputNuovaSquadraAllenatore"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Allenatore (opzionale)
-                  </label>
-                  <input
-                    id="inputNuovaSquadraAllenatore"
-                    list="elencoSuggerimentiStaff"
-                    type="text"
-                    placeholder="Nome e cognome allenatore"
-                    value={nuovaSquadraAllenatore}
-                    onChange={(evento) =>
-                      setNuovaSquadraAllenatore(evento.target.value)
-                    }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
-                  />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="inputSquadraAllenatoreModale"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Allenatore
+                    </label>
+                    <input
+                      id="inputSquadraAllenatoreModale"
+                      list="elencoSuggerimentiStaff"
+                      type="text"
+                      placeholder="Nome e cognome"
+                      value={allenatoreSquadraForm}
+                      onChange={(evento) =>
+                        setAllenatoreSquadraForm(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="inputSquadraSecondoAllenatoreModale"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Secondo allenatore
+                    </label>
+                    <input
+                      id="inputSquadraSecondoAllenatoreModale"
+                      list="elencoSuggerimentiStaff"
+                      type="text"
+                      placeholder="Nome e cognome"
+                      value={secondoAllenatoreSquadraForm}
+                      onChange={(evento) =>
+                        setSecondoAllenatoreSquadraForm(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="inputSquadraDirigenteModale"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Dirigente
+                    </label>
+                    <input
+                      id="inputSquadraDirigenteModale"
+                      list="elencoSuggerimentiStaff"
+                      type="text"
+                      placeholder="Nome e cognome"
+                      value={dirigenteSquadraForm}
+                      onChange={(evento) =>
+                        setDirigenteSquadraForm(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="inputSquadraRefertistaModale"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Refertista
+                    </label>
+                    <input
+                      id="inputSquadraRefertistaModale"
+                      list="elencoSuggerimentiStaff"
+                      type="text"
+                      placeholder="Nome e cognome"
+                      value={refertistaSquadraForm}
+                      onChange={(evento) =>
+                        setRefertistaSquadraForm(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="inputSquadraDaeModale"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      DAE
+                    </label>
+                    <input
+                      id="inputSquadraDaeModale"
+                      list="elencoSuggerimentiStaff"
+                      type="text"
+                      placeholder="Addetto DAE"
+                      value={daeSquadraForm}
+                      onChange={(evento) => setDaeSquadraForm(evento.target.value)}
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="inputSquadraAddettoArbitroModale"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Addetto arbitro
+                    </label>
+                    <input
+                      id="inputSquadraAddettoArbitroModale"
+                      list="elencoSuggerimentiStaff"
+                      type="text"
+                      placeholder="Nome e cognome"
+                      value={addettoArbitroSquadraForm}
+                      onChange={(evento) =>
+                        setAddettoArbitroSquadraForm(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
                 </div>
+
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
@@ -2606,34 +3124,94 @@ export default function CalendarioSection({
                   </button>
                   <button
                     type="submit"
-                    disabled={aggiuntaSquadraInCorso}
+                    disabled={salvataggioSquadraModale}
                     className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
-                    {aggiuntaSquadraInCorso ? 'Salvataggio...' : 'Salva squadra'}
+                    {salvataggioSquadraModale
+                      ? 'Salvataggio...'
+                      : modalitaSquadra === 'modifica'
+                      ? 'Aggiorna'
+                      : 'Salva'}
                   </button>
                 </div>
               </form>
             )}
 
             {modaleAggiuntaAperta === 'evento' && (
-              <form onSubmit={gestisciAggiuntaEvento} className="space-y-3">
+              <form onSubmit={gestisciSalvaEventoModale} className="space-y-3">
+                <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalitaEvento('nuovo');
+                      setIdEventoModifica('');
+                      setValoreEventoForm('');
+                    }}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaEvento === 'nuovo'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Aggiungi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalitaEvento('modifica')}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaEvento === 'modifica'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Modifica esistente
+                  </button>
+                </div>
+
+                {modalitaEvento === 'modifica' && (
+                  <div>
+                    <label
+                      htmlFor="selectEventoModifica"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Seleziona evento da modificare *
+                    </label>
+                    <select
+                      id="selectEventoModifica"
+                      value={idEventoModifica}
+                      onChange={(evento) =>
+                        selezionaEventoPerModificaModale(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="">Scegli evento...</option>
+                      {recordEventiDb.map((ev) => (
+                        <option key={ev.id} value={ev.id}>
+                          {ev.valore}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label
-                    htmlFor="inputNuovoEvento"
+                    htmlFor="inputEventoModale"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Nome evento *
+                    Evento *
                   </label>
                   <input
-                    id="inputNuovoEvento"
+                    id="inputEventoModale"
                     type="text"
                     required
                     placeholder="es. Coppa Lombardia"
-                    value={nuovoEventoValore}
-                    onChange={(evento) => setNuovoEventoValore(evento.target.value)}
+                    value={valoreEventoForm}
+                    onChange={(evento) => setValoreEventoForm(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
+
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
@@ -2644,34 +3222,94 @@ export default function CalendarioSection({
                   </button>
                   <button
                     type="submit"
-                    disabled={aggiuntaEventoInCorso}
+                    disabled={salvataggioEventoModale}
                     className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
-                    {aggiuntaEventoInCorso ? 'Salvataggio...' : 'Salva evento'}
+                    {salvataggioEventoModale
+                      ? 'Salvataggio...'
+                      : modalitaEvento === 'modifica'
+                      ? 'Aggiorna'
+                      : 'Salva'}
                   </button>
                 </div>
               </form>
             )}
 
             {modaleAggiuntaAperta === 'avversario' && (
-              <form onSubmit={gestisciAggiuntaAvversario} className="space-y-3">
+              <form onSubmit={gestisciSalvaAvversarioModale} className="space-y-3">
+                <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalitaAvversario('nuovo');
+                      setIdAvversarioModifica('');
+                      setValoreAvversarioForm('');
+                    }}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaAvversario === 'nuovo'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Aggiungi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalitaAvversario('modifica')}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaAvversario === 'modifica'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Modifica esistente
+                  </button>
+                </div>
+
+                {modalitaAvversario === 'modifica' && (
+                  <div>
+                    <label
+                      htmlFor="selectAvversarioModifica"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Seleziona avversario da modificare *
+                    </label>
+                    <select
+                      id="selectAvversarioModifica"
+                      value={idAvversarioModifica}
+                      onChange={(evento) =>
+                        selezionaAvversarioPerModificaModale(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="">Scegli avversario...</option>
+                      {recordAvversariDb.map((av) => (
+                        <option key={av.id} value={av.id}>
+                          {av.valore}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label
-                    htmlFor="inputNuovoAvversario"
+                    htmlFor="inputAvversarioModale"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Nome o codice avversario *
+                    Avversario *
                   </label>
                   <input
-                    id="inputNuovoAvversario"
+                    id="inputAvversarioModale"
                     type="text"
                     required
                     placeholder="es. Volley Milano"
-                    value={nuovoAvversarioValore}
-                    onChange={(evento) => setNuovoAvversarioValore(evento.target.value)}
+                    value={valoreAvversarioForm}
+                    onChange={(evento) => setValoreAvversarioForm(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
+
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
@@ -2682,34 +3320,94 @@ export default function CalendarioSection({
                   </button>
                   <button
                     type="submit"
-                    disabled={aggiuntaAvversarioInCorso}
+                    disabled={salvataggioAvversarioModale}
                     className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
-                    {aggiuntaAvversarioInCorso ? 'Salvataggio...' : 'Salva avversario'}
+                    {salvataggioAvversarioModale
+                      ? 'Salvataggio...'
+                      : modalitaAvversario === 'modifica'
+                      ? 'Aggiorna'
+                      : 'Salva'}
                   </button>
                 </div>
               </form>
             )}
 
             {modaleAggiuntaAperta === 'staff' && (
-              <form onSubmit={gestisciAggiuntaStaff} className="space-y-3">
+              <form onSubmit={gestisciSalvaStaffModale} className="space-y-3">
+                <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalitaStaff('nuovo');
+                      setIdStaffModifica('');
+                      setValoreStaffForm('');
+                    }}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaStaff === 'nuovo'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Aggiungi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalitaStaff('modifica')}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaStaff === 'modifica'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Modifica esistente
+                  </button>
+                </div>
+
+                {modalitaStaff === 'modifica' && (
+                  <div>
+                    <label
+                      htmlFor="selectStaffModifica"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Seleziona nominativo da modificare *
+                    </label>
+                    <select
+                      id="selectStaffModifica"
+                      value={idStaffModifica}
+                      onChange={(evento) =>
+                        selezionaStaffPerModificaModale(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="">Scegli nominativo...</option>
+                      {recordStaffDb.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.valore}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label
-                    htmlFor="inputNuovoStaff"
+                    htmlFor="inputStaffModale"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Nominativo staff *
+                    Staff *
                   </label>
                   <input
-                    id="inputNuovoStaff"
+                    id="inputStaffModale"
                     type="text"
                     required
                     placeholder="Nome e cognome"
-                    value={nuovoStaffValore}
-                    onChange={(evento) => setNuovoStaffValore(evento.target.value)}
+                    value={valoreStaffForm}
+                    onChange={(evento) => setValoreStaffForm(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
+
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
@@ -2720,87 +3418,152 @@ export default function CalendarioSection({
                   </button>
                   <button
                     type="submit"
-                    disabled={aggiuntaStaffInCorso}
+                    disabled={salvataggioStaffModale}
                     className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
-                    {aggiuntaStaffInCorso ? 'Salvataggio...' : 'Salva staff'}
+                    {salvataggioStaffModale
+                      ? 'Salvataggio...'
+                      : modalitaStaff === 'modifica'
+                      ? 'Aggiorna'
+                      : 'Salva'}
                   </button>
                 </div>
               </form>
             )}
 
             {modaleAggiuntaAperta === 'palestra' && (
-              <form onSubmit={gestisciAggiuntaPalestra} className="space-y-3">
+              <form onSubmit={gestisciSalvaPalestraModale} className="space-y-3">
+                <div className="inline-flex rounded border border-slate-300 bg-slate-100 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalitaPalestra('nuovo');
+                      setIdPalestraModifica('');
+                      setNomePalestraForm('');
+                      setIndirizzoPalestraForm('');
+                      setComunePalestraForm('');
+                      setProvinciaPalestraForm('');
+                    }}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaPalestra === 'nuovo'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Aggiungi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalitaPalestra('modifica')}
+                    className={`rounded px-3 py-1 font-semibold ${
+                      modalitaPalestra === 'modifica'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Modifica esistente
+                  </button>
+                </div>
+
+                {modalitaPalestra === 'modifica' && (
+                  <div>
+                    <label
+                      htmlFor="selectPalestraModifica"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Seleziona palestra da modificare *
+                    </label>
+                    <select
+                      id="selectPalestraModifica"
+                      value={idPalestraModifica}
+                      onChange={(evento) =>
+                        selezionaPalestraPerModificaModale(evento.target.value)
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="">Scegli palestra...</option>
+                      {listaPalestre.map((pal) => (
+                        <option key={pal.id} value={pal.id}>
+                          {pal.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label
-                    htmlFor="inputNuovaPalestraNome"
+                    htmlFor="inputPalestraNomeModale"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Nome palestra *
+                    Palestra *
                   </label>
                   <input
-                    id="inputNuovaPalestraNome"
+                    id="inputPalestraNomeModale"
                     type="text"
                     required
                     placeholder="es. Palazzetto dello Sport"
-                    value={nuovaPalestraNome}
-                    onChange={(evento) => setNuovaPalestraNome(evento.target.value)}
+                    value={nomePalestraForm}
+                    onChange={(evento) => setNomePalestraForm(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
+
                 <div>
                   <label
-                    htmlFor="inputNuovaPalestraIndirizzo"
+                    htmlFor="inputPalestraIndirizzoModale"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
                     Indirizzo
                   </label>
                   <input
-                    id="inputNuovaPalestraIndirizzo"
+                    id="inputPalestraIndirizzoModale"
                     type="text"
                     placeholder="es. Via Roma 10"
-                    value={nuovaPalestraIndirizzo}
-                    onChange={(evento) => setNuovaPalestraIndirizzo(evento.target.value)}
+                    value={indirizzoPalestraForm}
+                    onChange={(evento) => setIndirizzoPalestraForm(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
+
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="sm:col-span-2">
                     <label
-                      htmlFor="inputNuovaPalestraComune"
+                      htmlFor="inputPalestraComuneModale"
                       className="mb-1 block text-xs font-semibold text-slate-700"
                     >
                       Comune
                     </label>
                     <input
-                      id="inputNuovaPalestraComune"
+                      id="inputPalestraComuneModale"
                       type="text"
                       placeholder="es. Bollate"
-                      value={nuovaPalestraComune}
-                      onChange={(evento) => setNuovaPalestraComune(evento.target.value)}
+                      value={comunePalestraForm}
+                      onChange={(evento) => setComunePalestraForm(evento.target.value)}
                       className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
-                      htmlFor="inputNuovaPalestraProvincia"
+                      htmlFor="inputPalestraProvinciaModale"
                       className="mb-1 block text-xs font-semibold text-slate-700"
                     >
                       Provincia
                     </label>
                     <input
-                      id="inputNuovaPalestraProvincia"
+                      id="inputPalestraProvinciaModale"
                       type="text"
                       maxLength={2}
                       placeholder="MI"
-                      value={nuovaPalestraProvincia}
+                      value={provinciaPalestraForm}
                       onChange={(evento) =>
-                        setNuovaPalestraProvincia(evento.target.value.toUpperCase())
+                        setProvinciaPalestraForm(evento.target.value.toUpperCase())
                       }
                       className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 uppercase text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
                     />
                   </div>
                 </div>
+
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
@@ -2811,10 +3574,14 @@ export default function CalendarioSection({
                   </button>
                   <button
                     type="submit"
-                    disabled={aggiuntaPalestraInCorso}
+                    disabled={salvataggioPalestraModale}
                     className="rounded border border-emerald-700 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                   >
-                    {aggiuntaPalestraInCorso ? 'Salvataggio...' : 'Salva palestra'}
+                    {salvataggioPalestraModale
+                      ? 'Salvataggio...'
+                      : modalitaPalestra === 'modifica'
+                      ? 'Aggiorna'
+                      : 'Salva'}
                   </button>
                 </div>
               </form>

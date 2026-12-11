@@ -1,63 +1,30 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import type {
-  TipoCampoGara,
   ModalitaFiltroPeriodo,
-  SezionePrincipale,
-  TipoAggiuntaEntita,
-  ArticoloMagazzino,
-  TagliaMagazzino,
-  TipoMovimentoMagazzino,
-  MovimentoMagazzino,
-  DettaglioGiacenzaCella,
   OpzioneEntita,
   PalestraDettaglio,
   PartitaRecord,
-  SegnalazioneGara,
-  EsitoControlloCalendario,
-  PayloadPartitaDb,
-  BozzaValidazione,
-  InfoPopupPalestra,
-  InfoPopupStaff,
-  InfoPopupNote,
   AssegnazioneSpazioPalestra,
-  SlotOrarioAssegnato,
   AssociazioneAllenamentoTeam,
   ColonnaPalestraGruppo,
   SottocolonnaCampo,
-  CampoRicercabileProps,
 } from '../types/gestionale';
 import {
-  UUID_REGEX,
   normalizzaUuidNullable,
-  GIORNI_SETTIMANA,
   GIORNI_ALLENAMENTO_ORDINATI,
-  ARTICOLI_MAGAZZINO,
-  TAGLIE_MAGAZZINO,
-  articoloSenzaTaglia,
-  normalizzaTagliaPerArticolo,
-  formattaTagliaVisuale,
-  movimentoAssegnazioneInAttesa,
-  calcolaStatoGiacenzeMagazzino,
-  calcolaStatoConEsclusione,
   PALETTE_COLORI_SQUADRE,
-  VOCI_AGGIUNTE,
   CHIAVE_STORAGE_COLORI,
   CHIAVE_STORAGE_ASSOCIAZIONI,
-  CHIAVE_STORAGE_MAGAZZINO,
-  TABELLA_MAGAZZINO_DB,
   normalizzaColorePalette,
   costruisciMappaColoriUnivoci,
   normalizzaTesto,
   normalizzaGiornoSettimana,
   estraiBooleano,
-  normalizzaCampoGara,
-  formattaMascheraData,
   normalizzaDataGgMmAaaa,
   dataGgMmAaaaValida,
   dataGgMmAaaaInIso,
   ottieniDataOggiIso,
-  ottieniDataOggiGgMmAaaa,
   formattaDataLocaleIso,
   calcolaIntervalloSettimanaIso,
   calcolaGiornoSettimana,
@@ -68,22 +35,7 @@ import {
   minutiInOrario,
   estraiSlotOrariSpazio,
   calcolaFineSlotDefault,
-  orarioRientraInFascia,
-  formattaIndirizzoPalestra,
-  badgeCampoClasse,
-  estraiValoreSingoloCampo,
-  rilevaColonnaSingola,
   estraiCampoTesto,
-  stessaSquadraConfronto,
-  stessaPalestraConfronto,
-  estraiAssegnazioniStaff,
-  trovaConflittiStaffGiorno,
-  trovaConflittiConAllenamenti,
-  analizzaConflittiElenco,
-  descriviGaraBreve,
-  escapeHtmlStampa,
-  apriStampaSettimanale,
-  CampoRicercabile,
 } from '../utils/gestionaleUtils';
 
 export interface AllenamentiSectionProps {
@@ -93,11 +45,210 @@ export interface AllenamentiSectionProps {
   setAssegnazioniPalestre: React.Dispatch<React.SetStateAction<AssegnazioneSpazioPalestra[]>>;
   associazioniAllenamenti: AssociazioneAllenamentoTeam[];
   setAssociazioniAllenamenti: React.Dispatch<React.SetStateAction<AssociazioneAllenamentoTeam[]>>;
+  partiteCampionato?: PartitaRecord[];
   caricamentoAllenamenti: boolean;
   triggerPopupSpazi: number;
   triggerPopupAssocia: number;
   onErrore: (msg: string) => void;
   onSuccesso: (msg: string) => void;
+}
+
+interface PartitaCasalingaNormalizzata {
+  id: string;
+  dataIso: string;
+  giorno: string;
+  oraInizio: string;
+  oraFine: string;
+  palestraNome: string;
+  campo: 1 | 2;
+  teamId: string;
+  teamNome: string;
+  avversaria: string;
+  campionato: string;
+}
+
+interface VoceGrigliaAllenamenti {
+  chiave: string;
+  tipo: 'allenamento' | 'partita';
+  oraInizio: string;
+  oraFine: string;
+  assegnazioneId?: string;
+  associazioni: AssociazioneAllenamentoTeam[];
+  partita?: PartitaCasalingaNormalizzata;
+}
+
+interface RigaSettimanaLunDom {
+  inizioIso: string;
+  fineIso: string;
+  etichettaIntervallo: string;
+  etichettaTitolo: string;
+}
+
+function firmaSquadreSlot(associazioni: AssociazioneAllenamentoTeam[]): string {
+  if (associazioni.length === 0) return '';
+  return associazioni
+    .map((a) => normalizzaTesto(a.teamId || a.teamNome))
+    .filter(Boolean)
+    .sort()
+    .join('|');
+}
+
+function formattaDateUtcIso(dataObj: Date): string {
+  const anno = dataObj.getUTCFullYear();
+  const mese = String(dataObj.getUTCMonth() + 1).padStart(2, '0');
+  const giorno = String(dataObj.getUTCDate()).padStart(2, '0');
+  return `${anno}-${mese}-${giorno}`;
+}
+
+function ottieniOggiIsoSicuro(): string {
+  try {
+    const oggi = ottieniDataOggiIso();
+    if (typeof oggi === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(oggi.slice(0, 10))) {
+      return oggi.slice(0, 10);
+    }
+  } catch {
+    // ignora errore helper esterno
+  }
+  return formattaDateUtcIso(new Date());
+}
+
+function spostaDataIsoGiorni(dataIso: string, deltaGiorni: number): string {
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(dataIso) ? dataIso : ottieniOggiIsoSicuro();
+  const parti = base.split('-').map(Number);
+  if (parti.length !== 3 || parti.some(Number.isNaN)) {
+    return ottieniOggiIsoSicuro();
+  }
+  const dataObj = new Date(Date.UTC(parti[0], parti[1] - 1, parti[2] + deltaGiorni));
+  return formattaDateUtcIso(dataObj);
+}
+
+function calcolaIntervalloSettimanaSicuro(dataRiferimentoIso: string): {
+  inizioIso: string;
+  fineIso: string;
+  valida: boolean;
+} {
+  const haDataValida =
+    typeof dataRiferimentoIso === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(dataRiferimentoIso.slice(0, 10));
+
+  if (!haDataValida) {
+    return {
+      inizioIso: '',
+      fineIso: '',
+      valida: false,
+    };
+  }
+
+  const rif = dataRiferimentoIso.slice(0, 10);
+
+  try {
+    const calcolato = calcolaIntervalloSettimanaIso(rif);
+    if (
+      calcolato &&
+      typeof calcolato.inizioIso === 'string' &&
+      calcolato.inizioIso.length >= 10 &&
+      typeof calcolato.fineIso === 'string' &&
+      calcolato.fineIso.length >= 10
+    ) {
+      return {
+        inizioIso: calcolato.inizioIso.slice(0, 10),
+        fineIso: calcolato.fineIso.slice(0, 10),
+        valida: true,
+      };
+    }
+  } catch {
+    // fallback locale lun-dom
+  }
+
+  const parti = rif.split('-').map(Number);
+  const dataObj = new Date(Date.UTC(parti[0], parti[1] - 1, parti[2]));
+  const giornoSettimanaUtc = dataObj.getUTCDay();
+  const offsetLunedi = giornoSettimanaUtc === 0 ? -6 : 1 - giornoSettimanaUtc;
+
+  const lunedi = new Date(
+    Date.UTC(
+      dataObj.getUTCFullYear(),
+      dataObj.getUTCMonth(),
+      dataObj.getUTCDate() + offsetLunedi
+    )
+  );
+  const domenica = new Date(
+    Date.UTC(
+      lunedi.getUTCFullYear(),
+      lunedi.getUTCMonth(),
+      lunedi.getUTCDate() + 6
+    )
+  );
+
+  return {
+    inizioIso: formattaDateUtcIso(lunedi),
+    fineIso: formattaDateUtcIso(domenica),
+    valida: true,
+  };
+}
+
+function formattaEtichettaSettimanaCalendario(inizioIso: string): string {
+  if (!inizioIso || !/^\d{4}-\d{2}-\d{2}$/.test(inizioIso.slice(0, 10))) {
+    return 'Settimana --, ----';
+  }
+  const [anno, mese, giorno] = inizioIso.slice(0, 10).split('-');
+  return `Settimana ${giorno}/${mese}, ${anno}`;
+}
+
+function formattaDataItSicura(dataIso: string): string {
+  const pulita = typeof dataIso === 'string' ? dataIso.slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pulita)) {
+    return pulita || '—';
+  }
+  try {
+    const res = formattaDataLocaleIso(pulita);
+    if (typeof res === 'string' && res.trim() !== '') {
+      return res;
+    }
+  } catch {
+    // fallback locale
+  }
+  const [anno, mese, giorno] = pulita.split('-');
+  return `${giorno}/${mese}/${anno}`;
+}
+
+function costruisciRigheSettimaneMese(
+  annoMese: number,
+  meseZeroBased: number
+): RigaSettimanaLunDom[] {
+  const primoGiornoMese = new Date(Date.UTC(annoMese, meseZeroBased, 1));
+  const ultimoGiornoMese = new Date(Date.UTC(annoMese, meseZeroBased + 1, 0));
+
+  const intervalloPrimo = calcolaIntervalloSettimanaSicuro(
+    formattaDateUtcIso(primoGiornoMese)
+  );
+  const intervalloUltimo = calcolaIntervalloSettimanaSicuro(
+    formattaDateUtcIso(ultimoGiornoMese)
+  );
+
+  if (!intervalloPrimo.valida || !intervalloUltimo.valida) {
+    return [];
+  }
+
+  const righe: RigaSettimanaLunDom[] = [];
+  let cursoreLunedi = intervalloPrimo.inizioIso;
+
+  while (cursoreLunedi <= intervalloUltimo.inizioIso) {
+    const domenicaIso = spostaDataIsoGiorni(cursoreLunedi, 6);
+    const [annoL, meseL, giornoL] = cursoreLunedi.split('-');
+    const [annoD, meseD, giornoD] = domenicaIso.split('-');
+
+    righe.push({
+      inizioIso: cursoreLunedi,
+      fineIso: domenicaIso,
+      etichettaIntervallo: `lun ${giornoL}/${meseL} – dom ${giornoD}/${meseD}`,
+      etichettaTitolo: `${giornoL}/${meseL}/${annoL} – ${giornoD}/${meseD}/${annoD}`,
+    });
+
+    cursoreLunedi = spostaDataIsoGiorni(cursoreLunedi, 7);
+  }
+
+  return righe;
 }
 
 export default function AllenamentiSection({
@@ -107,6 +258,7 @@ export default function AllenamentiSection({
   setAssegnazioniPalestre,
   associazioniAllenamenti,
   setAssociazioniAllenamenti,
+  partiteCampionato = [],
   caricamentoAllenamenti,
   triggerPopupSpazi,
   triggerPopupAssocia,
@@ -152,8 +304,96 @@ export default function AllenamentiSection({
   const [salvataggioAssociazioneInCorso, setSalvataggioAssociazioneInCorso] =
     useState<boolean>(false);
 
+  const [modalitaPeriodo, setModalitaPeriodo] =
+    useState<ModalitaFiltroPeriodo>('settimana');
+  const [settimanaRiferimentoIso, setSettimanaRiferimentoIso] = useState<string>(() =>
+    ottieniOggiIsoSicuro()
+  );
+  const [selettoreSettimanaAperto, setSelettoreSettimanaAperto] =
+    useState<boolean>(false);
+
+  const dataBaseMese = useMemo(() => {
+    const rif = /^\d{4}-\d{2}-\d{2}$/.test(settimanaRiferimentoIso)
+      ? settimanaRiferimentoIso
+      : ottieniOggiIsoSicuro();
+    const [annoStr, meseStr] = rif.split('-');
+    return {
+      anno: Number(annoStr) || 2026,
+      meseZeroBased: (Number(meseStr) || 12) - 1,
+    };
+  }, [settimanaRiferimentoIso]);
+
+  const [annoSfogliato, setAnnoSfogliato] = useState<number>(dataBaseMese.anno);
+  const [meseSfogliato, setMeseSfogliato] = useState<number>(
+    dataBaseMese.meseZeroBased
+  );
+
+  const contenitorePopoverRef = useRef<HTMLDivElement | null>(null);
+
   const [filtroGiornoGriglia, setFiltroGiornoGriglia] = useState<string>('tutti');
   const [filtroTeamGriglia, setFiltroTeamGriglia] = useState<string>('tutti');
+
+  const intervalloSettimanaSicuro = useMemo(
+    () => calcolaIntervalloSettimanaSicuro(settimanaRiferimentoIso),
+    [settimanaRiferimentoIso]
+  );
+
+  const etichettaSettimanaSelezionata = useMemo(
+    () =>
+      formattaEtichettaSettimanaCalendario(
+        intervalloSettimanaSicuro.valida ? intervalloSettimanaSicuro.inizioIso : ''
+      ),
+    [intervalloSettimanaSicuro]
+  );
+
+  const righeSettimaneMese = useMemo(
+    () => costruisciRigheSettimaneMese(annoSfogliato, meseSfogliato),
+    [annoSfogliato, meseSfogliato]
+  );
+
+  const etichettaMeseSfogliato = useMemo(() => {
+    const dataMese = new Date(Date.UTC(annoSfogliato, meseSfogliato, 1));
+    return new Intl.DateTimeFormat('it-IT', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(dataMese);
+  }, [annoSfogliato, meseSfogliato]);
+
+  useEffect(() => {
+    if (!selettoreSettimanaAperto) return;
+    function gestisciClickEsterno(evento: MouseEvent) {
+      if (
+        contenitorePopoverRef.current &&
+        !contenitorePopoverRef.current.contains(evento.target as Node)
+      ) {
+        setSelettoreSettimanaAperto(false);
+      }
+    }
+    document.addEventListener('mousedown', gestisciClickEsterno);
+    return () => document.removeEventListener('mousedown', gestisciClickEsterno);
+  }, [selettoreSettimanaAperto]);
+
+  function apriSelettoreSettimana() {
+    const rif = /^\d{4}-\d{2}-\d{2}$/.test(settimanaRiferimentoIso)
+      ? settimanaRiferimentoIso
+      : ottieniOggiIsoSicuro();
+    const [annoStr, meseStr] = rif.split('-');
+    setAnnoSfogliato(Number(annoStr) || 2026);
+    setMeseSfogliato((Number(meseStr) || 12) - 1);
+    setSelettoreSettimanaAperto((prev) => !prev);
+  }
+
+  function spostaMeseSfogliato(deltaMesi: number) {
+    const nuovaData = new Date(Date.UTC(annoSfogliato, meseSfogliato + deltaMesi, 1));
+    setAnnoSfogliato(nuovaData.getUTCFullYear());
+    setMeseSfogliato(nuovaData.getUTCMonth());
+  }
+
+  function selezionaSettimanaDaRiga(lunediIso: string) {
+    setSettimanaRiferimentoIso(lunediIso);
+    setSelettoreSettimanaAperto(false);
+  }
 
   useEffect(() => {
     try {
@@ -207,6 +447,7 @@ export default function AllenamentiSection({
         );
         const oraInizio = formattaOrario(
           estraiCampoTesto(riga, [
+            'oraInizio',
             'ora_inizio',
             'inizio',
             'orario_inizio',
@@ -214,10 +455,16 @@ export default function AllenamentiSection({
           ])
         );
         const oraFine = formattaOrario(
-          estraiCampoTesto(riga, ['ora_fine', 'fine', 'orario_fine', 'alle'])
+          estraiCampoTesto(riga, [
+            'oraFine',
+            'ora_fine',
+            'fine',
+            'orario_fine',
+            'alle',
+          ])
         );
         const doppioCampo = estraiBooleano(
-          riga.doppio_campo ?? riga.doppioCampo ?? riga.due_campi ?? false
+          riga.doppioCampo ?? riga.doppio_campo ?? riga.due_campi ?? false
         );
         const noteSpazio = estraiCampoTesto(riga, ['note', 'descrizione']);
 
@@ -280,9 +527,21 @@ export default function AllenamentiSection({
     setAssociazioniAllenamenti(mappate);
   }
 
-  function ottieniColoreTeam(teamId: string, indiceFallback = 0): string {
+  function ottieniColoreTeam(
+    teamId: string,
+    indiceFallback = 0,
+    teamNomeFallback = ''
+  ): string {
     if (teamId && coloriTeams[teamId]) {
       return coloriTeams[teamId];
+    }
+    if (teamNomeFallback) {
+      const sqMatch = listaSquadre.find(
+        (sq) => normalizzaTesto(sq.name) === normalizzaTesto(teamNomeFallback)
+      );
+      if (sqMatch && coloriTeams[sqMatch.id]) {
+        return coloriTeams[sqMatch.id];
+      }
     }
     return PALETTE_COLORI_SQUADRE[indiceFallback % PALETTE_COLORI_SQUADRE.length].hex;
   }
@@ -352,7 +611,7 @@ export default function AllenamentiSection({
   const mappaColoreSquadreAssegnate = useMemo(() => {
     const mappa = new Map<string, OpzioneEntita[]>();
     listaSquadre.forEach((sq, idx) => {
-      const colore = ottieniColoreTeam(sq.id, idx).toLowerCase();
+      const colore = ottieniColoreTeam(sq.id, idx, sq.name).toLowerCase();
       const elenco = mappa.get(colore) ?? [];
       elenco.push(sq);
       mappa.set(colore, elenco);
@@ -449,9 +708,9 @@ export default function AllenamentiSection({
         {
           palestra: nomePalestraPulito,
           giorno: giornoPulito,
-          ora_inizio: inizioPulito,
-          ora_fine: finePulito,
-          doppio_campo: doppioCampoSpazio,
+          oraInizio: inizioPulito,
+          oraFine: finePulito,
+          doppioCampo: doppioCampoSpazio,
           note: notePulite || null,
         },
       ])
@@ -482,7 +741,7 @@ export default function AllenamentiSection({
     const nuovoValore = !spazio.doppioCampo;
     const { error } = await supabase
       .from('Palestre_bollate')
-      .update({ doppio_campo: nuovoValore })
+      .update({ doppioCampo: nuovoValore })
       .eq('id', spazio.id);
 
     if (error) {
@@ -728,16 +987,208 @@ export default function AllenamentiSection({
     return GIORNI_ALLENAMENTO_ORDINATI;
   }, [filtroGiornoGriglia]);
 
-  const mappaSlotGiornoColonna = useMemo(() => {
-    const mappa = new Map<
-      string,
-      {
-        oraInizioSlot: string;
-        oraFineSlot: string;
-        assegnazioneId: string;
-        associazioni: AssociazioneAllenamentoTeam[];
-      }[]
-    >();
+  const partiteCasalingheSettimana = useMemo<PartitaCasalingaNormalizzata[]>(() => {
+    const chiaviPalestreGriglia = new Set(
+      gruppiPalestreGriglia.map((g) => g.chiavePalestra)
+    );
+
+    const risultati: PartitaCasalingaNormalizzata[] = [];
+
+    (partiteCampionato ?? []).forEach((garaRaw, idx) => {
+      if (!garaRaw || typeof garaRaw !== 'object') return;
+      const gara = garaRaw as Record<string, unknown>;
+
+      const statoCasa = normalizzaTesto(String(gara.casa ?? ''));
+      const casaOspiteTesto = normalizzaTesto(
+        estraiCampoTesto(gara, [
+          'casaOspite',
+          'casa_ospite',
+          'luogo',
+          'sede',
+          'tipoGara',
+        ])
+      );
+      const isTrasfertaFlag = estraiBooleano(
+        gara.trasferta ?? gara.isTrasferta ?? gara.away ?? false
+      );
+      if (
+        isTrasfertaFlag ||
+        statoCasa === 'trasferta' ||
+        casaOspiteTesto.includes('trasferta') ||
+        casaOspiteTesto.includes('ospite') ||
+        casaOspiteTesto.includes('away')
+      ) {
+        return;
+      }
+
+      let dataIso = estraiCampoTesto(gara, [
+        'dataIso',
+        'data_iso',
+        'dataGara',
+        'data_gara',
+        'data',
+        'date',
+      ]).slice(0, 10);
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dataIso)) {
+        const dataGgMm = normalizzaDataGgMmAaaa(dataIso);
+        dataIso = dataGgMmAaaaValida(dataGgMm) ? dataGgMmAaaaInIso(dataGgMm) : '';
+      }
+
+      if (!dataIso) return;
+      if (
+        modalitaPeriodo === 'settimana' &&
+        intervalloSettimanaSicuro.valida &&
+        (dataIso < intervalloSettimanaSicuro.inizioIso ||
+          dataIso > intervalloSettimanaSicuro.fineIso)
+      ) {
+        return;
+      }
+
+      const palestraNome = estraiCampoTesto(gara, [
+        'palestra',
+        'palestraNome',
+        'palestra_nome',
+        'nomePalestra',
+        'impianto',
+        'campoGara',
+      ]);
+      const chiavePalestra = normalizzaTesto(palestraNome);
+      if (!chiavePalestra) {
+        return;
+      }
+
+      if (chiaviPalestreGriglia.size > 0) {
+        const corrispondeColonna = Array.from(chiaviPalestreGriglia).some(
+          (chiaveCol) =>
+            chiaveCol === chiavePalestra ||
+            chiaveCol.includes(chiavePalestra) ||
+            chiavePalestra.includes(chiaveCol)
+        );
+        if (!corrispondeColonna) {
+          return;
+        }
+      }
+
+      const giornoEsplicito = normalizzaGiornoSettimana(
+        estraiCampoTesto(gara, [
+          'giorno',
+          'giornoSettimana',
+          'giorno_settimana',
+          'day',
+        ])
+      );
+      const giornoCalcolato = normalizzaGiornoSettimana(
+        calcolaGiornoSettimana(dataIso)
+      );
+      const giorno = giornoEsplicito || giornoCalcolato;
+      if (!giorno) return;
+
+      const oraInizioRaw = estraiCampoTesto(gara, [
+        'ora',
+        'orario',
+        'oraInizio',
+        'ora_inizio',
+        'orarioInizio',
+        'time',
+      ]);
+      const oraInizio = formattaOrario(oraInizioRaw);
+      if (!orarioHhMmValido(oraInizio)) return;
+
+      const minutiInizio = orarioInMinuti(oraInizio);
+      const oraFine = minutiInOrario(minutiInizio + 120);
+
+      const teamIdRaw = estraiCampoTesto(gara, [
+        'teamId',
+        'team_id',
+        'squadraCasaId',
+        'squadra_casa_id',
+        'squadraId',
+        'squadra_id',
+      ]);
+      const teamNomeRaw = estraiCampoTesto(gara, [
+        'squadraCasa',
+        'squadra_casa',
+        'teamNome',
+        'team_nome',
+        'squadra',
+        'team',
+        'homeTeam',
+      ]);
+
+      const squadraTrovata = listaSquadre.find(
+        (sq) =>
+          (teamIdRaw && sq.id === teamIdRaw) ||
+          (teamNomeRaw && normalizzaTesto(sq.name) === normalizzaTesto(teamNomeRaw))
+      );
+
+      const teamId = squadraTrovata?.id ?? teamIdRaw;
+      const teamNome = squadraTrovata?.name ?? teamNomeRaw;
+
+      if (filtroTeamGriglia !== 'tutti') {
+        const matchFiltroId = teamId && teamId === filtroTeamGriglia;
+        const squadraFiltro = listaSquadre.find((s) => s.id === filtroTeamGriglia);
+        const matchFiltroNome =
+          squadraFiltro &&
+          teamNome &&
+          normalizzaTesto(squadraFiltro.name) === normalizzaTesto(teamNome);
+        if (!matchFiltroId && !matchFiltroNome) {
+          return;
+        }
+      }
+
+      const campoNumRaw = Number(
+        gara.campoNumero ?? gara.campo_numero ?? gara.numeroCampo ?? gara.campo ?? 1
+      );
+      const campo: 1 | 2 = campoNumRaw === 2 ? 2 : 1;
+
+      const avversaria = estraiCampoTesto(gara, [
+        'squadraOspite',
+        'squadra_ospite',
+        'avversaria',
+        'avversario',
+        'ospite',
+        'awayTeam',
+      ]);
+
+      const campionato = estraiCampoTesto(gara, [
+        'campionato',
+        'categoria',
+        'girone',
+        'competizione',
+        'torneo',
+      ]);
+
+      risultati.push({
+        id: String(gara.id ?? `partita-${dataIso}-${oraInizio}-${idx}`),
+        dataIso,
+        giorno,
+        oraInizio,
+        oraFine,
+        palestraNome,
+        campo,
+        teamId,
+        teamNome: teamNome || 'Partita casalinga',
+        avversaria,
+        campionato,
+      });
+    });
+
+    return risultati.sort((a, b) => {
+      if (a.dataIso !== b.dataIso) return a.dataIso.localeCompare(b.dataIso);
+      return orarioInMinuti(a.oraInizio) - orarioInMinuti(b.oraInizio);
+    });
+  }, [
+    partiteCampionato,
+    gruppiPalestreGriglia,
+    modalitaPeriodo,
+    intervalloSettimanaSicuro,
+    listaSquadre,
+    filtroTeamGriglia,
+  ]);
+
+  const mappaVociGiornoColonna = useMemo(() => {
+    const mappa = new Map<string, VoceGrigliaAllenamenti[]>();
 
     righeGiorniGriglia.forEach((giornoItem) => {
       sottocolonneCampiGriglia.forEach((col) => {
@@ -804,7 +1255,115 @@ export default function AllenamentiSection({
           (a, b) => orarioInMinuti(a.oraInizioSlot) - orarioInMinuti(b.oraInizioSlot)
         );
 
-        mappa.set(`${giornoItem}|${col.chiaveColonna}`, slotsOrdinati);
+        const accorpati: {
+          oraInizioSlot: string;
+          oraFineSlot: string;
+          assegnazioneId: string;
+          associazioni: AssociazioneAllenamentoTeam[];
+        }[] = [];
+
+        slotsOrdinati.forEach((slotCorrente) => {
+          const ultimo = accorpati[accorpati.length - 1];
+          const firmaCorrente = firmaSquadreSlot(slotCorrente.associazioni);
+          const firmaUltimo = ultimo ? firmaSquadreSlot(ultimo.associazioni) : '';
+
+          const puoAccorpare =
+            Boolean(ultimo) &&
+            firmaCorrente !== '' &&
+            firmaCorrente === firmaUltimo &&
+            ultimo.associazioni.length === slotCorrente.associazioni.length &&
+            ultimo.oraFineSlot === slotCorrente.oraInizioSlot;
+
+          if (puoAccorpare && ultimo) {
+            ultimo.oraFineSlot = slotCorrente.oraFineSlot;
+
+            const notePerSquadra = new Map<string, string>();
+            ultimo.associazioni.forEach((assocUltimo) => {
+              const chiaveSq = normalizzaTesto(
+                assocUltimo.teamId || assocUltimo.teamNome
+              );
+              if (assocUltimo.noteAllenamento) {
+                notePerSquadra.set(chiaveSq, assocUltimo.noteAllenamento);
+              }
+            });
+
+            slotCorrente.associazioni.forEach((assocCorrente) => {
+              const chiaveSq = normalizzaTesto(
+                assocCorrente.teamId || assocCorrente.teamNome
+              );
+              if (assocCorrente.noteAllenamento) {
+                const esistenteNota = notePerSquadra.get(chiaveSq);
+                if (!esistenteNota) {
+                  notePerSquadra.set(chiaveSq, assocCorrente.noteAllenamento);
+                } else if (!esistenteNota.includes(assocCorrente.noteAllenamento)) {
+                  notePerSquadra.set(
+                    chiaveSq,
+                    `${esistenteNota} · ${assocCorrente.noteAllenamento}`
+                  );
+                }
+              }
+            });
+
+            ultimo.associazioni = ultimo.associazioni.map((assocUltimo) => {
+              const chiaveSq = normalizzaTesto(
+                assocUltimo.teamId || assocUltimo.teamNome
+              );
+              return {
+                ...assocUltimo,
+                oraFineSlot: slotCorrente.oraFineSlot,
+                noteAllenamento:
+                  notePerSquadra.get(chiaveSq) ?? assocUltimo.noteAllenamento,
+              };
+            });
+          } else {
+            accorpati.push({
+              oraInizioSlot: slotCorrente.oraInizioSlot,
+              oraFineSlot: slotCorrente.oraFineSlot,
+              assegnazioneId: slotCorrente.assegnazioneId,
+              associazioni: [...slotCorrente.associazioni],
+            });
+          }
+        });
+
+        const vociAllenamento: VoceGrigliaAllenamenti[] = accorpati.map((slotItem) => ({
+          chiave: `all-${giornoItem}-${col.chiaveColonna}-${slotItem.oraInizioSlot}-${slotItem.oraFineSlot}`,
+          tipo: 'allenamento',
+          oraInizio: slotItem.oraInizioSlot,
+          oraFine: slotItem.oraFineSlot,
+          assegnazioneId: slotItem.assegnazioneId,
+          associazioni: slotItem.associazioni,
+        }));
+
+        const vociPartita: VoceGrigliaAllenamenti[] = partiteCasalingheSettimana
+          .filter((gara) => {
+            if (gara.giorno !== giornoItem) return false;
+            const chiaveGaraPalestra = normalizzaTesto(gara.palestraNome);
+            const matchPalestra =
+              chiaveGaraPalestra === col.chiavePalestra ||
+              chiaveGaraPalestra.includes(col.chiavePalestra) ||
+              col.chiavePalestra.includes(chiaveGaraPalestra);
+            if (!matchPalestra) return false;
+            return (
+              gara.campo === col.numeroCampo ||
+              (!col.doppioCampo && col.numeroCampo === 1)
+            );
+          })
+          .map((gara) => ({
+            chiave: `gara-${gara.id}-${col.chiaveColonna}`,
+            tipo: 'partita',
+            oraInizio: gara.oraInizio,
+            oraFine: gara.oraFine,
+            associazioni: [],
+            partita: gara,
+          }));
+
+        const combinate = [...vociAllenamento, ...vociPartita].sort((a, b) => {
+          const diffInizio = orarioInMinuti(a.oraInizio) - orarioInMinuti(b.oraInizio);
+          if (diffInizio !== 0) return diffInizio;
+          return orarioInMinuti(a.oraFine) - orarioInMinuti(b.oraFine);
+        });
+
+        mappa.set(`${giornoItem}|${col.chiaveColonna}`, combinate);
       });
     });
 
@@ -814,6 +1373,7 @@ export default function AllenamentiSection({
     sottocolonneCampiGriglia,
     assegnazioniPalestre,
     associazioniAllenamenti,
+    partiteCasalingheSettimana,
     filtroTeamGriglia,
   ]);
 
@@ -824,284 +1384,511 @@ export default function AllenamentiSection({
 
   return (
     <>
-            <div className="space-y-4">
-              <section className="rounded border border-slate-300 bg-white p-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-                  <div>
-                    <h2 className="text-sm font-bold text-slate-900">
-                      Griglia Allenamenti · Colonne Palestre · Righe Giorni della
-                      Settimana
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Ogni colonna è una palestra (divisa in <strong>Campo 1</strong> e{' '}
-                      <strong>Campo 2</strong> se ha due campi), ogni riga è un giorno e
-                      mostra le fasce orarie assegnate (intere o alla mezz&apos;ora, es.{' '}
-                      <code>19:30–20:30</code>) colorate per squadra.
-                    </p>
+      <div className="space-y-4">
+        <section className="rounded border border-slate-300 bg-white p-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Griglia Allenamenti &amp; Gare Casalinghe · Colonne Palestre · Righe Giorni
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Ogni colonna è una palestra (divisa in <strong>Campo 1</strong> e{' '}
+                <strong>Campo 2</strong> se ha due campi), ogni riga è un giorno e
+                mostra allenamenti e partite casalinghe (durata <strong>2 ore</strong>{' '}
+                dall&apos;inizio) colorati per squadra.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                FILTRA VISTA:
+              </span>
+
+              <div
+                ref={contenitorePopoverRef}
+                className="relative inline-flex flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50/80 p-1"
+              >
+                <select
+                  aria-label="Modalità periodo vista"
+                  value={modalitaPeriodo}
+                  onChange={(evento) => {
+                    const valore = evento.target.value as ModalitaFiltroPeriodo;
+                    setModalitaPeriodo(valore);
+                    if (valore !== 'settimana') {
+                      setSelettoreSettimanaAperto(false);
+                    }
+                  }}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+                >
+                  <option value="settimana">Per settimana (lun–dom)</option>
+                  <option value="tutta_stagione">Tutta la stagione</option>
+                </select>
+
+                {modalitaPeriodo === 'settimana' && (
+                  <div className="inline-flex items-center rounded border border-slate-300 bg-white">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettimanaRiferimentoIso((prev) =>
+                          spostaDataIsoGiorni(prev, -7)
+                        )
+                      }
+                      className="px-1.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      title="Settimana precedente (lun–dom)"
+                    >
+                      ‹
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={apriSelettoreSettimana}
+                      aria-expanded={selettoreSettimanaAperto}
+                      aria-label="Apri selettore settimane lun–dom"
+                      className="inline-flex items-center gap-1.5 border-x border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-blue-50/70"
+                    >
+                      <span>{etichettaSettimanaSelezionata}</span>
+                      <span className="text-blue-600" aria-hidden="true">
+                        📅
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettimanaRiferimentoIso((prev) =>
+                          spostaDataIsoGiorni(prev, 7)
+                        )
+                      }
+                      className="px-1.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      title="Settimana successiva (lun–dom)"
+                    >
+                      ›
+                    </button>
                   </div>
+                )}
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      aria-label="Filtra griglia allenamenti per giorno"
-                      value={filtroGiornoGriglia}
-                      onChange={(evento) => setFiltroGiornoGriglia(evento.target.value)}
-                      className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                    >
-                      <option value="tutti">Tutti i giorni</option>
-                      {GIORNI_ALLENAMENTO_ORDINATI.map((giornoItem) => (
-                        <option key={giornoItem} value={giornoItem}>
-                          {giornoItem}
-                        </option>
-                      ))}
-                    </select>
+                {modalitaPeriodo === 'settimana' && selettoreSettimanaAperto && (
+                  <div
+                    role="dialog"
+                    aria-label="Seleziona settimana lun-dom"
+                    className="absolute top-full right-0 z-40 mt-1.5 w-72 rounded border border-slate-300 bg-white p-2.5 shadow-xl"
+                  >
+                    <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-1.5">
+                      <button
+                        type="button"
+                        onClick={() => spostaMeseSfogliato(-1)}
+                        className="rounded border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        title="Mese precedente"
+                      >
+                        ‹
+                      </button>
+                      <span className="text-xs font-bold capitalize text-slate-900">
+                        {etichettaMeseSfogliato}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => spostaMeseSfogliato(1)}
+                        className="rounded border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        title="Mese successivo"
+                      >
+                        ›
+                      </button>
+                    </div>
 
-                    <select
-                      aria-label="Filtra griglia allenamenti per squadra"
-                      value={filtroTeamGriglia}
-                      onChange={(evento) => setFiltroTeamGriglia(evento.target.value)}
-                      className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                    >
-                      <option value="tutti">Tutte le squadre</option>
-                      {listaSquadre.map((sq) => (
-                        <option key={sq.id} value={sq.id}>
-                          {sq.name}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="space-y-1">
+                      {righeSettimaneMese.map((rigaSett) => {
+                        const isSelezionata =
+                          intervalloSettimanaSicuro.valida &&
+                          intervalloSettimanaSicuro.inizioIso === rigaSett.inizioIso;
 
-                    {(filtroGiornoGriglia !== 'tutti' || filtroTeamGriglia !== 'tutti') && (
+                        return (
+                          <button
+                            key={rigaSett.inizioIso}
+                            type="button"
+                            onClick={() => selezionaSettimanaDaRiga(rigaSett.inizioIso)}
+                            title={rigaSett.etichettaTitolo}
+                            className={`flex w-full items-center justify-between rounded border px-2.5 py-1.5 text-left text-xs transition ${
+                              isSelezionata
+                                ? 'border-blue-600 bg-blue-600 font-bold text-white shadow-2xs'
+                                : 'border-transparent bg-slate-50 font-medium text-slate-800 hover:border-blue-300 hover:bg-blue-50'
+                            }`}
+                          >
+                            <span>{rigaSett.etichettaIntervallo}</span>
+                            <span
+                              className={`font-mono text-[10px] ${
+                                isSelezionata ? 'text-blue-100' : 'text-slate-500'
+                              }`}
+                            >
+                              {rigaSett.inizioIso.slice(0, 4)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-1.5">
                       <button
                         type="button"
                         onClick={() => {
-                          setFiltroGiornoGriglia('tutti');
-                          setFiltroTeamGriglia('tutti');
+                          const oggiIso = ottieniOggiIsoSicuro();
+                          const [annoStr, meseStr] = oggiIso.split('-');
+                          setAnnoSfogliato(Number(annoStr) || 2026);
+                          setMeseSfogliato((Number(meseStr) || 12) - 1);
+                          selezionaSettimanaDaRiga(oggiIso);
                         }}
-                        className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-100"
                       >
-                        Azzera
+                        Settimana odierna
                       </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Squadre:
-                  </span>
-                  {listaSquadre.length === 0 ? (
-                    <span className="text-xs text-slate-500">
-                      Nessuna squadra presente.
-                    </span>
-                  ) : (
-                    listaSquadre.map((sq, idx) => {
-                      const coloreTeam = ottieniColoreTeam(sq.id, idx);
-                      const bordoTeam =
-                        PALETTE_COLORI_SQUADRE.find(
-                          (c) => c.hex.toLowerCase() === coloreTeam.toLowerCase()
-                        )?.bordo ?? '#475569';
-                      return (
-                        <span
-                          key={sq.id}
-                          style={{
-                            backgroundColor: coloreTeam,
-                            borderColor: bordoTeam,
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 text-[11px] font-semibold text-slate-950"
-                        >
-                          <span
-                            style={{ backgroundColor: bordoTeam }}
-                            className="h-2 w-2 rounded-full"
-                          />
-                          <span>{sq.name}</span>
-                        </span>
-                      );
-                    })
-                  )}
-                </div>
-              </section>
-
-              <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
-                  <span>
-                    Foglio Allenamenti · {gruppiPalestreGriglia.length} palestre ·{' '}
-                    {righeGiorniGriglia.length} giorni
-                  </span>
-                  <span>
-                    {caricamentoAllenamenti
-                      ? 'Aggiornamento Palestre_bollate...'
-                      : `${assegnazioniPalestre.length} assegnazioni spazio · ${associazioniAllenamenti.length} associazioni ora`}
-                  </span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  {gruppiPalestreGriglia.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-xs text-slate-500">
-                      Nessuna palestra assegnata in <strong>Palestre_bollate</strong>.
-                      Clicca su <strong>Palestre &amp; Spazi (Palestre_bollate)</strong>{' '}
-                      per aggiungere una palestra e i relativi orari.
+                      <button
+                        type="button"
+                        onClick={() => setSelettoreSettimanaAperto(false)}
+                        className="rounded px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
+                      >
+                        Chiudi
+                      </button>
                     </div>
-                  ) : (
-                    <table className="w-full border-collapse text-left text-xs">
-                      <thead>
-                        <tr className="bg-slate-800 text-[11px] font-bold text-white">
-                          <th
-                            rowSpan={2}
-                            className="sticky left-0 z-20 w-32 border-r-2 border-b-2 border-slate-900 bg-slate-900 px-3 py-2 text-left text-white"
+                  </div>
+                )}
+              </div>
+
+              <select
+                aria-label="Filtra griglia allenamenti per giorno"
+                value={filtroGiornoGriglia}
+                onChange={(evento) => setFiltroGiornoGriglia(evento.target.value)}
+                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+              >
+                <option value="tutti">Tutti i giorni</option>
+                {GIORNI_ALLENAMENTO_ORDINATI.map((giornoItem) => (
+                  <option key={giornoItem} value={giornoItem}>
+                    {giornoItem}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filtra griglia allenamenti per squadra"
+                value={filtroTeamGriglia}
+                onChange={(evento) => setFiltroTeamGriglia(evento.target.value)}
+                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+              >
+                <option value="tutti">Tutte le squadre</option>
+                {listaSquadre.map((sq) => (
+                  <option key={sq.id} value={sq.id}>
+                    {sq.name}
+                  </option>
+                ))}
+              </select>
+
+              {(filtroGiornoGriglia !== 'tutti' ||
+                filtroTeamGriglia !== 'tutti' ||
+                modalitaPeriodo !== 'settimana') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalitaPeriodo('settimana');
+                    setFiltroGiornoGriglia('tutti');
+                    setFiltroTeamGriglia('tutti');
+                  }}
+                  className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Azzera
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Squadre:
+            </span>
+            {listaSquadre.length === 0 ? (
+              <span className="text-xs text-slate-500">
+                Nessuna squadra presente.
+              </span>
+            ) : (
+              listaSquadre.map((sq, idx) => {
+                const coloreTeam = ottieniColoreTeam(sq.id, idx, sq.name);
+                const bordoTeam =
+                  PALETTE_COLORI_SQUADRE.find(
+                    (c) => c.hex.toLowerCase() === coloreTeam.toLowerCase()
+                  )?.bordo ?? '#475569';
+                return (
+                  <span
+                    key={sq.id}
+                    style={{
+                      backgroundColor: coloreTeam,
+                      borderColor: bordoTeam,
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 text-[11px] font-semibold text-slate-950"
+                  >
+                    <span
+                      style={{ backgroundColor: bordoTeam }}
+                      className="h-2 w-2 rounded-full"
+                    />
+                    <span>{sq.name}</span>
+                  </span>
+                );
+              })
+            )}
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded border border-slate-400 bg-white shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-200/80 px-3 py-1.5 text-[11px] font-medium text-slate-700">
+            <span>
+              {modalitaPeriodo === 'tutta_stagione' ? (
+                <>
+                  Periodo: <strong>Tutta la stagione</strong>
+                </>
+              ) : intervalloSettimanaSicuro.valida ? (
+                <>
+                  Settimana{' '}
+                  <strong>
+                    {formattaDataItSicura(intervalloSettimanaSicuro.inizioIso)} –{' '}
+                    {formattaDataItSicura(intervalloSettimanaSicuro.fineIso)}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  <strong>Settimana --, ----</strong>
+                </>
+              )}{' '}
+              · {gruppiPalestreGriglia.length} palestre ·{' '}
+              {partiteCasalingheSettimana.length} partite casalinghe
+            </span>
+            <span>
+              {caricamentoAllenamenti
+                ? 'Aggiornamento Palestre_bollate...'
+                : `${assegnazioniPalestre.length} assegnazioni spazio · ${associazioniAllenamenti.length} associazioni ora`}
+            </span>
+          </div>
+
+          <div className="max-h-[70vh] overflow-auto">
+            {gruppiPalestreGriglia.length === 0 ? (
+              <div className="px-4 py-10 text-center text-xs text-slate-500">
+                Nessuna palestra assegnata in <strong>Palestre_bollate</strong>.
+                Clicca su <strong>Palestre &amp; Spazi (Palestre_bollate)</strong>{' '}
+                per aggiungere una palestra e i relativi orari.
+              </div>
+            ) : (
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="bg-slate-800 text-[11px] font-bold text-white">
+                    <th
+                      rowSpan={2}
+                      className="sticky top-0 left-0 z-30 w-32 border-r-2 border-b-2 border-slate-900 bg-slate-900 px-3 py-2 text-left text-white"
+                    >
+                      Giorno
+                    </th>
+                    {gruppiPalestreGriglia.map((gruppo) => (
+                      <th
+                        key={gruppo.chiavePalestra}
+                        colSpan={gruppo.doppioCampo ? 2 : 1}
+                        className="sticky top-0 z-20 min-w-[180px] border-b border-r-2 border-slate-600 bg-slate-800 px-3 py-2 text-center font-bold text-white"
+                      >
+                        {gruppo.palestraNome}
+                      </th>
+                    ))}
+                  </tr>
+
+                  <tr className="bg-slate-200 text-[10px] font-semibold text-slate-800">
+                    {sottocolonneCampiGriglia.map((col, idxCol) => {
+                      const fineGruppo =
+                        idxCol === sottocolonneCampiGriglia.length - 1 ||
+                        sottocolonneCampiGriglia[idxCol + 1].chiavePalestra !==
+                          col.chiavePalestra;
+                      return (
+                        <th
+                          key={col.chiaveColonna}
+                          className={`sticky top-[33px] z-20 border-b-2 border-slate-400 bg-slate-200 px-2 py-1 text-center ${
+                            fineGruppo
+                              ? 'border-r-2 border-r-slate-600'
+                              : 'border-r border-r-slate-300'
+                          }`}
+                        >
+                          {col.etichettaCampo}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {righeGiorniGriglia.map((giornoItem, idxGiorno) => (
+                    <tr
+                      key={giornoItem}
+                      className={
+                        idxGiorno % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'
+                      }
+                    >
+                      <td className="sticky left-0 z-10 border-b border-r-2 border-r-slate-500 bg-slate-100 px-3 py-2.5 align-top font-bold capitalize text-slate-900">
+                        {giornoItem}
+                      </td>
+
+                      {sottocolonneCampiGriglia.map((col, idxCol) => {
+                        const fineGruppo =
+                          idxCol === sottocolonneCampiGriglia.length - 1 ||
+                          sottocolonneCampiGriglia[idxCol + 1].chiavePalestra !==
+                            col.chiavePalestra;
+
+                        const vociGiorno =
+                          mappaVociGiornoColonna.get(
+                            `${giornoItem}|${col.chiaveColonna}`
+                          ) ?? [];
+
+                        return (
+                          <td
+                            key={`${giornoItem}-${col.chiaveColonna}`}
+                            className={`border-b border-slate-400 p-1.5 align-top ${
+                              fineGruppo
+                                ? 'border-r-2 border-r-slate-600'
+                                : 'border-r border-r-slate-300'
+                            }`}
                           >
-                            Giorno
-                          </th>
-                          {gruppiPalestreGriglia.map((gruppo) => (
-                            <th
-                              key={gruppo.chiavePalestra}
-                              colSpan={gruppo.doppioCampo ? 2 : 1}
-                              className="min-w-[180px] border-b border-r-2 border-slate-600 px-3 py-2 text-center font-bold text-white"
-                            >
-                              {gruppo.palestraNome}
-                            </th>
-                          ))}
-                        </tr>
+                            {vociGiorno.length === 0 ? (
+                              <div className="py-2 text-center text-[10px] text-slate-400">
+                                —
+                              </div>
+                            ) : (
+                              <div className="space-y-1">
+                                {vociGiorno.map((voce) => {
+                                  const etichettaOra = `${voce.oraInizio}–${voce.oraFine}`;
 
-                        <tr className="bg-slate-200 text-[10px] font-semibold text-slate-800">
-                          {sottocolonneCampiGriglia.map((col, idxCol) => {
-                            const fineGruppo =
-                              idxCol === sottocolonneCampiGriglia.length - 1 ||
-                              sottocolonneCampiGriglia[idxCol + 1].chiavePalestra !==
-                                col.chiavePalestra;
-                            return (
-                              <th
-                                key={col.chiaveColonna}
-                                className={`border-b-2 border-slate-400 px-2 py-1 text-center ${
-                                  fineGruppo
-                                    ? 'border-r-2 border-r-slate-600'
-                                    : 'border-r border-r-slate-300'
-                                }`}
-                              >
-                                {col.etichettaCampo}
-                              </th>
-                            );
-                          })}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {righeGiorniGriglia.map((giornoItem, idxGiorno) => (
-                          <tr
-                            key={giornoItem}
-                            className={
-                              idxGiorno % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'
-                            }
-                          >
-                            <td className="sticky left-0 z-10 border-b border-r-2 border-r-slate-500 bg-slate-100 px-3 py-2.5 align-top font-bold capitalize text-slate-900">
-                              {giornoItem}
-                            </td>
+                                  if (voce.tipo === 'partita' && voce.partita) {
+                                    const gara = voce.partita;
+                                    const idxSquadra = listaSquadre.findIndex(
+                                      (s) =>
+                                        (gara.teamId && s.id === gara.teamId) ||
+                                        normalizzaTesto(s.name) ===
+                                          normalizzaTesto(gara.teamNome)
+                                    );
+                                    const coloreGara = ottieniColoreTeam(
+                                      gara.teamId,
+                                      idxSquadra >= 0 ? idxSquadra : 0,
+                                      gara.teamNome
+                                    );
+                                    const bordoGara =
+                                      PALETTE_COLORI_SQUADRE.find(
+                                        (c) =>
+                                          c.hex.toLowerCase() ===
+                                          coloreGara.toLowerCase()
+                                      )?.bordo ?? '#334155';
 
-                            {sottocolonneCampiGriglia.map((col, idxCol) => {
-                              const fineGruppo =
-                                idxCol === sottocolonneCampiGriglia.length - 1 ||
-                                sottocolonneCampiGriglia[idxCol + 1].chiavePalestra !==
-                                  col.chiavePalestra;
+                                    return (
+                                      <div
+                                        key={voce.chiave}
+                                        style={{
+                                          backgroundColor: coloreGara,
+                                          borderColor: bordoGara,
+                                        }}
+                                        title={`Partita casalinga (${formattaDataItSicura(
+                                          gara.dataIso
+                                        )}) · Durata 2h`}
+                                        className="rounded border-2 px-2 py-1 text-[11px] text-slate-950 shadow-2xs"
+                                      >
+                                        <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-bold text-slate-950">
+                                          <span>{etichettaOra}</span>
+                                          <span className="rounded bg-slate-950 px-1 py-0.2 font-sans text-[9px] font-extrabold uppercase tracking-wide text-white">
+                                            GARA
+                                          </span>
+                                        </div>
 
-                              const slotsGiorno =
-                                mappaSlotGiornoColonna.get(
-                                  `${giornoItem}|${col.chiaveColonna}`
-                                ) ?? [];
+                                        <div className="mt-0.5 font-extrabold text-slate-950">
+                                          {gara.teamNome}
+                                          {gara.avversaria ? ` – ${gara.avversaria}` : ''}
+                                        </div>
 
-                              return (
-                                <td
-                                  key={`${giornoItem}-${col.chiaveColonna}`}
-                                  className={`border-b border-slate-400 p-1.5 align-top ${
-                                    fineGruppo
-                                      ? 'border-r-2 border-r-slate-600'
-                                      : 'border-r border-r-slate-300'
-                                  }`}
-                                >
-                                  {slotsGiorno.length === 0 ? (
-                                    <div className="py-2 text-center text-[10px] text-slate-400">
-                                      —
-                                    </div>
-                                  ) : (
-                                    <div className="space-y-1">
-                                      {slotsGiorno.map((slotItem) => {
-                                        const etichettaOra = `${slotItem.oraInizioSlot}–${slotItem.oraFineSlot}`;
-                                        const primaAssoc = slotItem.associazioni[0];
-                                        const coloreCella = primaAssoc
-                                          ? ottieniColoreTeam(
-                                              primaAssoc.teamId,
-                                              listaSquadre.findIndex(
-                                                (s) => s.id === primaAssoc.teamId
-                                              )
-                                            )
-                                          : '#f8fafc';
-                                        const bordoCella =
-                                          PALETTE_COLORI_SQUADRE.find(
-                                            (c) =>
-                                              c.hex.toLowerCase() ===
-                                              coloreCella.toLowerCase()
-                                          )?.bordo ?? '#64748b';
+                                        <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px] font-medium text-slate-800">
+                                          <span>{formattaDataItSicura(gara.dataIso)}</span>
+                                          {gara.campionato && (
+                                            <span className="truncate">
+                                              {gara.campionato}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  }
 
-                                        return (
-                                          <div
-                                            key={`${giornoItem}-${col.chiaveColonna}-${slotItem.oraInizioSlot}-${slotItem.oraFineSlot}`}
-                                            style={{
-                                              backgroundColor: coloreCella,
-                                              borderColor: primaAssoc
-                                                ? bordoCella
-                                                : '#cbd5e1',
-                                            }}
-                                            onClick={() =>
-                                              apriPopupAssociaTeam(
-                                                slotItem.assegnazioneId,
-                                                col.numeroCampo,
-                                                slotItem.oraInizioSlot
-                                              )
-                                            }
-                                            className="cursor-pointer rounded border px-2 py-1 text-[11px] text-slate-950 hover:brightness-95"
-                                          >
-                                            <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-semibold text-slate-900">
-                                              <span>{etichettaOra}</span>
-                                              {slotItem.associazioni.length === 0 && (
-                                                <span className="font-sans text-[10px] font-medium text-slate-600">
-                                                  + Assegna
+                                  const primaAssoc = voce.associazioni[0];
+                                  const coloreCella = primaAssoc
+                                    ? ottieniColoreTeam(
+                                        primaAssoc.teamId,
+                                        listaSquadre.findIndex(
+                                          (s) => s.id === primaAssoc.teamId
+                                        ),
+                                        primaAssoc.teamNome
+                                      )
+                                    : '#f8fafc';
+                                  const bordoCella =
+                                    PALETTE_COLORI_SQUADRE.find(
+                                      (c) =>
+                                        c.hex.toLowerCase() ===
+                                        coloreCella.toLowerCase()
+                                    )?.bordo ?? '#64748b';
+
+                                  return (
+                                    <div
+                                      key={voce.chiave}
+                                      style={{
+                                        backgroundColor: coloreCella,
+                                        borderColor: primaAssoc
+                                          ? bordoCella
+                                          : '#cbd5e1',
+                                      }}
+                                      onClick={() =>
+                                        apriPopupAssociaTeam(
+                                          voce.assegnazioneId,
+                                          col.numeroCampo,
+                                          voce.oraInizio
+                                        )
+                                      }
+                                      className="cursor-pointer rounded border px-2 py-1 text-[11px] text-slate-950 hover:brightness-95"
+                                    >
+                                      <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-semibold text-slate-900">
+                                        <span>{etichettaOra}</span>
+                                        {voce.associazioni.length === 0 && (
+                                          <span className="font-sans text-[10px] font-medium text-slate-600">
+                                            + Assegna
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      {voce.associazioni.length > 0 && (
+                                        <div className="mt-0.5 space-y-0.5">
+                                          {voce.associazioni.map((assocItem) => (
+                                            <div
+                                              key={assocItem.id}
+                                              className="flex items-center justify-between gap-1 font-bold text-slate-950"
+                                            >
+                                              <span className="truncate">
+                                                {assocItem.teamNome}
+                                              </span>
+                                              {assocItem.noteAllenamento && (
+                                                <span className="truncate text-[10px] font-normal text-slate-800">
+                                                  ({assocItem.noteAllenamento})
                                                 </span>
                                               )}
                                             </div>
-
-                                            {slotItem.associazioni.length > 0 && (
-                                              <div className="mt-0.5 space-y-0.5">
-                                                {slotItem.associazioni.map(
-                                                  (assocItem) => (
-                                                    <div
-                                                      key={assocItem.id}
-                                                      className="flex items-center justify-between gap-1 font-bold text-slate-950"
-                                                    >
-                                                      <span className="truncate">
-                                                        {assocItem.teamNome}
-                                                      </span>
-                                                      {assocItem.noteAllenamento && (
-                                                        <span className="truncate text-[10px] font-normal text-slate-800">
-                                                          ({assocItem.noteAllenamento})
-                                                        </span>
-                                                      )}
-                                                    </div>
-                                                  )
-                                                )}
-                                              </div>
-                                            )}
-                                          </div>
-                                        );
-                                      })}
+                                          ))}
+                                        </div>
+                                      )}
                                     </div>
-                                  )}
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-              </section>
-            </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
+      </div>
 
       {/* Popup 1: Gestione Palestre_bollate */}
       {popupSpaziPalestreAperto && (
@@ -1557,7 +2344,7 @@ export default function AllenamentiSection({
               </div>
 
               <div>
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="block text-xs font-semibold text-slate-700">
                     Colore squadra (1 colore univoco per squadra)
                   </span>
@@ -1569,52 +2356,49 @@ export default function AllenamentiSection({
                     Riallinea tutti colori univoci
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
-                    const selezionato =
-                      coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
-                    const squadreConColore =
-                      mappaColoreSquadreAssegnate.get(
-                        coloreItem.hex.toLowerCase()
-                      ) ?? [];
-                    const assegnataAdAltraSquadra = squadreConColore.some(
-                      (sq) => sq.id !== teamAssociazioneId
-                    );
-                    const etichettaSquadre = squadreConColore
-                      .map((sq) => sq.name)
-                      .join(', ');
 
-                    return (
-                      <button
-                        key={coloreItem.hex}
-                        type="button"
-                        title={
-                          etichettaSquadre
-                            ? `${coloreItem.nomeColore} · Assegnato a: ${etichettaSquadre}`
-                            : `${coloreItem.nomeColore} · Libero`
-                        }
-                        onClick={() => applicaColoreASquadra(teamAssociazioneId, coloreItem.hex)}
-                        style={{
-                          backgroundColor: coloreItem.hex,
-                          borderColor: selezionato ? '#0f172a' : coloreItem.bordo,
-                        }}
-                        className={`relative h-7 w-7 rounded border-2 transition-transform ${
-                          selezionato
-                            ? 'scale-110 ring-2 ring-slate-900 ring-offset-1'
-                            : 'opacity-90 hover:scale-105'
-                        }`}
-                      >
-                        {assegnataAdAltraSquadra && (
+                <div className="rounded border border-slate-200 bg-white px-2.5 py-2 text-[11px] text-slate-700">
+                  <div className="mb-1.5 font-semibold text-slate-800">
+                    Abbinamenti colori attuali:
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
+                      const squadreConColore =
+                        mappaColoreSquadreAssegnate.get(
+                          coloreItem.hex.toLowerCase()
+                        ) ?? [];
+                      const selezionato =
+                        coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
+                      const etichetta =
+                        squadreConColore.length > 0
+                          ? squadreConColore.map((sq) => sq.name).join(', ')
+                          : 'Libero';
+
+                      return (
+                        <button
+                          key={coloreItem.hex}
+                          type="button"
+                          onClick={() =>
+                            applicaColoreASquadra(teamAssociazioneId, coloreItem.hex)
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] transition ${
+                            selezionato
+                              ? 'border-slate-900 bg-slate-100 font-bold text-slate-950 ring-1 ring-slate-900'
+                              : 'border-slate-200 bg-white font-medium text-slate-800 hover:bg-slate-50'
+                          }`}
+                        >
                           <span
-                            aria-hidden="true"
-                            className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-800 text-[9px] font-bold text-white"
-                          >
-                            •
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                            style={{
+                              backgroundColor: coloreItem.hex,
+                              borderColor: coloreItem.bordo,
+                            }}
+                            className="h-3 w-3 shrink-0 rounded-xs border"
+                          />
+                          <span>{etichetta}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -1675,7 +2459,11 @@ export default function AllenamentiSection({
                         const fineSlotTesto =
                           assocItem.oraFineSlot ||
                           calcolaFineSlotDefault(assocItem.oraSlot, spazioCollegato);
-                        const coloreVisuale = ottieniColoreTeam(assocItem.teamId);
+                        const coloreVisuale = ottieniColoreTeam(
+                          assocItem.teamId,
+                          0,
+                          assocItem.teamNome
+                        );
 
                         return (
                           <tr key={assocItem.id}>
@@ -1725,5 +2513,3 @@ export default function AllenamentiSection({
     </>
   );
 }
-
-

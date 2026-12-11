@@ -5,6 +5,7 @@ import type {
   AssociazioneAllenamentoTeam,
   OpzioneEntita,
   PalestraDettaglio,
+  PartitaRecord,
   SezionePrincipale,
   TipoAggiuntaEntita,
 } from './types/gestionale';
@@ -22,11 +23,16 @@ import CalendarioSection from './services/CalendarioSection';
 import AllenamentiSection from './services/AllenamentiSection';
 import MagazzinoSection from './services/MagazzinoSection';
 
+function pulisciEtichettaVoce(etichetta: string): string {
+  return etichetta.replace(/^(nuov[ao]|nuov[ie])\s+/i, '').trim();
+}
+
 export default function App() {
   const [sezioneAttiva, setSezioneAttiva] = useState<SezionePrincipale>('calendario');
 
   const [listaSquadre, setListaSquadre] = useState<OpzioneEntita[]>([]);
   const [listaPalestre, setListaPalestre] = useState<PalestraDettaglio[]>([]);
+  const [partiteCampionato, setPartiteCampionato] = useState<PartitaRecord[]>([]);
 
   const [assegnazioniPalestre, setAssegnazioniPalestre] = useState<
     AssegnazioneSpazioPalestra[]
@@ -68,7 +74,7 @@ export default function App() {
   async function caricaSquadre() {
     const { data, error } = await supabase
       .from('teams')
-      .select('id, name, allenatore')
+      .select('*')
       .order('name', { ascending: true });
 
     if (error) {
@@ -80,7 +86,15 @@ export default function App() {
     const squadreCaricate: OpzioneEntita[] = righeSquadre.map((riga, idx) => ({
       id: String(riga.id ?? `team-${idx}`),
       name: String(riga.name ?? ''),
-      allenatore: riga.allenatore ? String(riga.allenatore) : '',
+      allenatore: estraiCampoTesto(riga, ['allenatore']),
+      secondoAllenatore: estraiCampoTesto(riga, [
+        'secondo_allenatore',
+        'secondoAllenatore',
+      ]),
+      dirigente: estraiCampoTesto(riga, ['dirigente']),
+      refertista: estraiCampoTesto(riga, ['refertista']),
+      dae: estraiCampoTesto(riga, ['dae']),
+      addettoArbitro: estraiCampoTesto(riga, ['addetto_arbitro', 'addettoArbitro']),
     }));
 
     setListaSquadre(squadreCaricate);
@@ -132,6 +146,7 @@ export default function App() {
         );
         const oraInizio = formattaOrario(
           estraiCampoTesto(riga, [
+            'oraInizio',
             'ora_inizio',
             'inizio',
             'orario_inizio',
@@ -139,10 +154,16 @@ export default function App() {
           ])
         );
         const oraFine = formattaOrario(
-          estraiCampoTesto(riga, ['ora_fine', 'fine', 'orario_fine', 'alle'])
+          estraiCampoTesto(riga, [
+            'oraFine',
+            'ora_fine',
+            'fine',
+            'orario_fine',
+            'alle',
+          ])
         );
         const doppioCampo = estraiBooleano(
-          riga.doppio_campo ?? riga.doppioCampo ?? riga.due_campi ?? false
+          riga.doppioCampo ?? riga.doppio_campo ?? riga.due_campi ?? false
         );
         const noteSpazio = estraiCampoTesto(riga, ['note', 'descrizione']);
 
@@ -297,7 +318,7 @@ export default function App() {
                 onClick={() => setMenuAggiunteAperto((prev) => !prev)}
                 className="inline-flex items-center gap-1.5 rounded border border-emerald-700 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
               >
-                <span>Aggiunte</span>
+                <span>Aggiunte/Modifiche</span>
                 <span aria-hidden="true" className="text-[10px]">
                   ▼
                 </span>
@@ -314,10 +335,9 @@ export default function App() {
                       type="button"
                       role="menuitem"
                       onClick={() => apriModaleAggiunta(voce.tipo)}
-                      className="flex w-full items-center justify-between px-3 py-2 text-left font-medium text-slate-800 hover:bg-emerald-50 hover:text-emerald-950"
+                      className="flex w-full items-center px-3 py-2 text-left font-medium text-slate-800 hover:bg-emerald-50 hover:text-emerald-950"
                     >
-                      <span>{voce.etichetta}</span>
-                      <span className="text-slate-400">+</span>
+                      {pulisciEtichettaVoce(voce.etichetta)}
                     </button>
                   ))}
                 </div>
@@ -423,6 +443,7 @@ export default function App() {
               onErrore={setErroreMessaggio}
               onSuccesso={setAvvisoSuccesso}
               onCambiaSezione={setSezioneAttiva}
+              onPartiteCaricate={setPartiteCampionato}
             />
           )}
 
@@ -434,6 +455,7 @@ export default function App() {
               setAssegnazioniPalestre={setAssegnazioniPalestre}
               associazioniAllenamenti={associazioniAllenamenti}
               setAssociazioniAllenamenti={setAssociazioniAllenamenti}
+              partiteCampionato={partiteCampionato}
               caricamentoAllenamenti={caricamentoAllenamenti}
               triggerPopupSpazi={triggerPopupSpazi}
               triggerPopupAssocia={triggerPopupAssocia}
