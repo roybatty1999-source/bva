@@ -84,6 +84,19 @@ interface RigaSettimanaLunDom {
   etichettaTitolo: string;
 }
 
+interface OffsetTrascinamento {
+  x: number;
+  y: number;
+}
+
+interface StatoDragPopup {
+  popup: 'spazi' | 'associa';
+  startClientX: number;
+  startClientY: number;
+  originX: number;
+  originY: number;
+}
+
 function firmaSquadreSlot(associazioni: AssociazioneAllenamentoTeam[]): string {
   if (associazioni.length === 0) return '';
   return associazioni
@@ -283,6 +296,72 @@ export default function AllenamentiSection({
     useState<boolean>(false);
   const [popupAssociaTeamAperto, setPopupAssociaTeamAperto] = useState<boolean>(false);
   const [errorePopupAllenamenti, setErrorePopupAllenamenti] = useState<string>('');
+  const [mostraTutteAssociazioniNelPopup, setMostraTutteAssociazioniNelPopup] =
+    useState<boolean>(false);
+
+  const [offsetPopupSpazi, setOffsetPopupSpazi] = useState<OffsetTrascinamento>({
+    x: 0,
+    y: 0,
+  });
+  const [offsetPopupAssocia, setOffsetPopupAssocia] = useState<OffsetTrascinamento>({
+    x: 0,
+    y: 0,
+  });
+  const dragPopupRef = useRef<StatoDragPopup | null>(null);
+
+  useEffect(() => {
+    function gestisciMouseMove(evento: MouseEvent) {
+      const drag = dragPopupRef.current;
+      if (!drag) return;
+      const dx = evento.clientX - drag.startClientX;
+      const dy = evento.clientY - drag.startClientY;
+      const prossimo = {
+        x: drag.originX + dx,
+        y: drag.originY + dy,
+      };
+      if (drag.popup === 'spazi') {
+        setOffsetPopupSpazi(prossimo);
+      } else {
+        setOffsetPopupAssocia(prossimo);
+      }
+    }
+
+    function gestisciMouseUp() {
+      if (dragPopupRef.current) {
+        dragPopupRef.current = null;
+        document.body.style.userSelect = '';
+      }
+    }
+
+    window.addEventListener('mousemove', gestisciMouseMove);
+    window.addEventListener('mouseup', gestisciMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', gestisciMouseMove);
+      window.removeEventListener('mouseup', gestisciMouseUp);
+      document.body.style.userSelect = '';
+    };
+  }, []);
+
+  function avviaTrascinamentoPopup(
+    popup: 'spazi' | 'associa',
+    evento: React.MouseEvent<HTMLDivElement>
+  ) {
+    if (evento.button !== 0) return;
+    const target = evento.target as HTMLElement | null;
+    if (target?.closest('button, input, select, textarea, a')) {
+      return;
+    }
+    evento.preventDefault();
+    document.body.style.userSelect = 'none';
+    const corrente = popup === 'spazi' ? offsetPopupSpazi : offsetPopupAssocia;
+    dragPopupRef.current = {
+      popup,
+      startClientX: evento.clientX,
+      startClientY: evento.clientY,
+      originX: corrente.x,
+      originY: corrente.y,
+    };
+  }
 
   const [spazioInModificaId, setSpazioInModificaId] = useState<string | null>(null);
   const [palestraSpazioNome, setPalestraSpazioNome] = useState<string>('');
@@ -495,38 +574,78 @@ export default function AllenamentiSection({
     setAssegnazioniPalestre(mappate);
   }
 
-  async function caricaAssociazioniAllenamentiDb() {
+  async function caricaAssociazioniAllenamentiDb(
+    fallbackAssociazioni?: AssociazioneAllenamentoTeam[]
+  ) {
     const { data, error } = await supabase.from('allenamenti_teams').select('*');
-    if (error) return;
+    if (error) {
+      if (fallbackAssociazioni) {
+        setAssociazioniAllenamenti(fallbackAssociazioni);
+      }
+      return;
+    }
 
     const righe = (data ?? []) as Record<string, unknown>[];
+    if (righe.length === 0 && fallbackAssociazioni && fallbackAssociazioni.length > 0) {
+      setAssociazioniAllenamenti(fallbackAssociazioni);
+      return;
+    }
+
     const mappate: AssociazioneAllenamentoTeam[] = righe
       .map((riga, idx) => {
         const campoVal: 1 | 2 = Number(riga.campo ?? 1) === 2 ? 2 : 1;
         const oraInizioEsatta = formattaOrario(
-          estraiCampoTesto(riga, ['ora_inizio', 'oraSlot', 'ora', 'orario'])
+          estraiCampoTesto(riga, ['oraSlot', 'ora_slot', 'ora_inizio', 'ora', 'orario'])
         );
         const oraFineEsatta = formattaOrario(
-          estraiCampoTesto(riga, ['ora_fine', 'oraFineSlot', 'fine'])
+          estraiCampoTesto(riga, ['oraFineSlot', 'ora_fine_slot', 'ora_fine', 'fine'])
         );
-        const rawColore = estraiCampoTesto(riga, ['colorePastello', 'colore', 'color']);
+        const rawColore = estraiCampoTesto(riga, [
+          'colorePastello',
+          'colore_pastello',
+          'coloreTeam',
+          'colore',
+          'color',
+        ]);
         const coloreValido =
           normalizzaColorePalette(rawColore) ??
           PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
 
+        const assegnazioneIdVal = estraiCampoTesto(riga, [
+          'assegnazioneId',
+          'assegnazione_id',
+        ]);
+        const teamIdVal = estraiCampoTesto(riga, ['teamId', 'team_id']);
+        let teamNomeVal = estraiCampoTesto(riga, [
+          'teamNome',
+          'team_nome',
+          'squadra',
+          'team',
+        ]);
+
+        if (!teamNomeVal && teamIdVal) {
+          const sqMatch = listaSquadre.find((s) => s.id === teamIdVal);
+          if (sqMatch) teamNomeVal = sqMatch.name;
+        }
+
         return {
           id: String(riga.id ?? `assoc-db-${idx}`),
-          assegnazioneId: String(riga.assegnazione_id ?? riga.assegnazioneId ?? ''),
+          assegnazioneId: assegnazioneIdVal,
           oraSlot: oraInizioEsatta,
           oraFineSlot: oraFineEsatta || undefined,
           campo: campoVal,
-          teamId: String(riga.team_id ?? riga.teamId ?? ''),
-          teamNome: estraiCampoTesto(riga, ['team_nome', 'teamNome', 'squadra', 'team']),
+          teamId: teamIdVal,
+          teamNome: teamNomeVal,
           coloreTeam: coloreValido,
           noteAllenamento: estraiCampoTesto(riga, ['note']),
         };
       })
       .filter((item) => item.assegnazioneId !== '' && item.teamNome !== '');
+
+    if (mappate.length === 0 && fallbackAssociazioni && fallbackAssociazioni.length > 0) {
+      setAssociazioniAllenamenti(fallbackAssociazioni);
+      return;
+    }
 
     setAssociazioniAllenamenti(mappate);
   }
@@ -652,15 +771,23 @@ export default function AllenamentiSection({
 
   function iniziaModificaAssociazione(assocItem: AssociazioneAllenamentoTeam) {
     setErrorePopupAllenamenti('');
+    setMostraTutteAssociazioniNelPopup(false);
     setAssociazioneInModificaId(assocItem.id);
     setAssegnazioneSceltaId(assocItem.assegnazioneId);
     setOraAssociazione(assocItem.oraSlot);
     setCampoAssociazione(assocItem.campo === 2 ? 2 : 1);
-    setTeamAssociazioneId(assocItem.teamId);
+
+    const squadraMatch =
+      listaSquadre.find((s) => s.id === assocItem.teamId) ??
+      listaSquadre.find(
+        (s) => normalizzaTesto(s.name) === normalizzaTesto(assocItem.teamNome)
+      );
+    const idSquadraEffettivo = squadraMatch?.id ?? assocItem.teamId;
+    setTeamAssociazioneId(idSquadraEffettivo);
     setNoteAssociazioneTeam(assocItem.noteAllenamento ?? '');
 
     const coloreAttuale =
-      ottieniColoreTeam(assocItem.teamId, 0, assocItem.teamNome) ||
+      ottieniColoreTeam(idSquadraEffettivo, 0, assocItem.teamNome) ||
       assocItem.coloreTeam ||
       PALETTE_COLORI_SQUADRE[0].hex;
     setColoreScelto(coloreAttuale);
@@ -669,10 +796,20 @@ export default function AllenamentiSection({
   function apriPopupAssociaTeam(
     assegnazionePreselezionataId?: string,
     campoPreselezionato?: 1 | 2,
-    oraPreselezionata?: string
+    oraPreselezionata?: string,
+    assocDaModificare?: AssociazioneAllenamentoTeam
   ) {
     setErrorePopupAllenamenti('');
+
+    if (assocDaModificare) {
+      iniziaModificaAssociazione(assocDaModificare);
+      setPopupAssociaTeamAperto(true);
+      return;
+    }
+
+    setMostraTutteAssociazioniNelPopup(false);
     setAssociazioneInModificaId(null);
+    setNoteAssociazioneTeam('');
     const primaAssegnazioneId = assegnazioniPalestre[0]?.id ?? '';
     const assegnazioneTargetId =
       assegnazionePreselezionataId || assegnazioneSceltaId || primaAssegnazioneId;
@@ -873,9 +1010,9 @@ export default function AllenamentiSection({
     const squadraScelta = listaSquadre.find((item) => item.id === teamAssociazioneId);
 
     if (!assegnazioneScelta) {
-      setErrorePopupAllenamenti(
-        'Seleziona una assegnazione di spazio da Palestre_bollate.'
-      );
+      const msg = 'Seleziona una assegnazione di spazio da Palestre_bollate.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
       return;
     }
 
@@ -885,12 +1022,16 @@ export default function AllenamentiSection({
       slotsDisponibili[0];
 
     if (!slotScelto) {
-      setErrorePopupAllenamenti('Nessuna fascia oraria valida disponibile per questo spazio.');
+      const msg = 'Nessuna fascia oraria valida disponibile per questo spazio.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
       return;
     }
 
     if (!squadraScelta) {
-      setErrorePopupAllenamenti('Seleziona una squadra valida.');
+      const msg = 'Seleziona una squadra valida.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
       return;
     }
 
@@ -898,9 +1039,10 @@ export default function AllenamentiSection({
     const teamUuid = normalizzaUuidNullable(squadraScelta.id);
 
     if (!assegnazioneUuid || !teamUuid) {
-      setErrorePopupAllenamenti(
-        'Impossibile salvare su database: assegnazioneId o teamId non è un UUID valido per la tabella allenamenti_teams.'
-      );
+      const msg =
+        'Impossibile salvare su allenamenti_teams: assegnazioneId o teamId non è un UUID valido.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
       return;
     }
 
@@ -911,30 +1053,85 @@ export default function AllenamentiSection({
 
     setSalvataggioAssociazioneInCorso(true);
 
-    const idAssociazione = `assoc-${assegnazioneUuid}-${oraEffettiva.replace(
+    const idCalcolato = `assoc-${assegnazioneUuid}-${oraEffettiva.replace(
       ':',
       ''
     )}-c${campoEffettivo}-${teamUuid}`;
 
-    const idPrecedenteInModifica = associazioneInModificaId;
+    const elementoInModifica = associazioneInModificaId
+      ? associazioniAllenamenti.find((item) => item.id === associazioneInModificaId)
+      : undefined;
 
-    if (idPrecedenteInModifica && idPrecedenteInModifica !== idAssociazione) {
+    const idDaSalvare =
+      elementoInModifica?.id && !elementoInModifica.id.startsWith('assoc-db-')
+        ? elementoInModifica.id
+        : idCalcolato;
+
+    if (elementoInModifica && elementoInModifica.id !== idDaSalvare) {
       const { error: deleteErr } = await supabase
         .from('allenamenti_teams')
         .delete()
-        .eq('id', idPrecedenteInModifica);
+        .eq('id', elementoInModifica.id);
 
       if (deleteErr) {
         setSalvataggioAssociazioneInCorso(false);
-        setErrorePopupAllenamenti(
-          `Errore aggiornamento associazione precedente: ${deleteErr.message}`
-        );
+        const msg = `Errore rimozione associazione precedente: ${deleteErr.message}`;
+        setErrorePopupAllenamenti(msg);
+        onErrore(msg);
         return;
       }
     }
 
+    const oraAdessoIso = new Date().toISOString();
+
+    const payloadCamelBase = {
+      id: idDaSalvare,
+      assegnazioneId: assegnazioneUuid,
+      teamId: teamUuid,
+      teamNome: squadraScelta.name,
+      colorePastello: coloreEffettivo,
+      note: noteAssociazioneTeam.trim() || null,
+      campo: campoEffettivo,
+      oraSlot: oraEffettiva,
+      oraFineSlot: fineOraEffettiva,
+    };
+
+    const payloadCamelConCreatedAt = {
+      ...payloadCamelBase,
+      createdAt: oraAdessoIso,
+    };
+
+    let resDb = await supabase
+      .from('allenamenti_teams')
+      .upsert([payloadCamelBase], { onConflict: 'id' })
+      .select();
+
+    if (resDb.error && resDb.error.message.toLowerCase().includes('createdat')) {
+      resDb = await supabase
+        .from('allenamenti_teams')
+        .upsert([payloadCamelConCreatedAt], { onConflict: 'id' })
+        .select();
+    }
+
+    setSalvataggioAssociazioneInCorso(false);
+
+    if (resDb.error) {
+      console.error('Errore salvataggio allenamenti_teams:', resDb.error);
+      const msg = `Commit fallito su allenamenti_teams: ${resDb.error.message}${
+        resDb.error.details ? ` (${resDb.error.details})` : ''
+      }${resDb.error.hint ? ` — hint: ${resDb.error.hint}` : ''}`;
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
+      return;
+    }
+
+    const rigaSalvata =
+      Array.isArray(resDb.data) && resDb.data[0]
+        ? (resDb.data[0] as Record<string, unknown>)
+        : null;
+
     const nuovaAssociazione: AssociazioneAllenamentoTeam = {
-      id: idAssociazione,
+      id: String(rigaSalvata?.id ?? idDaSalvare),
       assegnazioneId: assegnazioneUuid,
       oraSlot: oraEffettiva,
       oraFineSlot: fineOraEffettiva,
@@ -945,72 +1142,50 @@ export default function AllenamentiSection({
       noteAllenamento: noteAssociazioneTeam.trim(),
     };
 
-    const { error } = await supabase.from('allenamenti_teams').upsert([
-      {
-        id: nuovaAssociazione.id,
-        assegnazioneId: nuovaAssociazione.assegnazioneId,
-        oraSlot: nuovaAssociazione.oraSlot,
-        oraFineSlot: nuovaAssociazione.oraFineSlot ?? null,
-        teamId: nuovaAssociazione.teamId,
-        teamNome: nuovaAssociazione.teamNome,
-        campo: nuovaAssociazione.campo,
-        colorePastello: nuovaAssociazione.coloreTeam,
-        note: nuovaAssociazione.noteAllenamento || null,
-      },
-    ]);
-
-    setSalvataggioAssociazioneInCorso(false);
-
-    if (error) {
-      setErrorePopupAllenamenti(
-        `Errore salvataggio su database (allenamenti_teams): ${error.message}`
-      );
-      return;
-    }
-
     const etichettaCampo = assegnazioneScelta.doppioCampo
       ? ` · Campo ${campoEffettivo}`
       : '';
 
-    setAssociazioniAllenamenti((precedenti) => {
-      const senzaDuplicato = precedenti.filter(
-        (item) =>
-          item.id !== idPrecedenteInModifica &&
-          !(
-            item.assegnazioneId === assegnazioneUuid &&
-            item.oraSlot === oraEffettiva &&
-            item.campo === campoEffettivo &&
-            item.teamId === teamUuid
-          )
-      );
-      const aggiornateConColore = senzaDuplicato.map((item) => ({
+    const associazioniAggiornateLocali: AssociazioneAllenamentoTeam[] = (() => {
+      const senzaVecchie = associazioniAllenamenti.filter((item) => {
+        if (item.id === nuovaAssociazione.id) return false;
+        if (elementoInModifica && item.id === elementoInModifica.id) return false;
+        return !(
+          item.assegnazioneId === assegnazioneUuid &&
+          item.oraSlot === oraEffettiva &&
+          item.campo === campoEffettivo &&
+          item.teamId === teamUuid
+        );
+      });
+
+      const aggiornateConColore = senzaVecchie.map((item) => ({
         ...item,
         coloreTeam: coloriTeams[item.teamId] ?? item.coloreTeam,
       }));
       return [...aggiornateConColore, nuovaAssociazione];
-    });
+    })();
 
+    setAssociazioniAllenamenti(associazioniAggiornateLocali);
     setAssociazioneInModificaId(null);
     setNoteAssociazioneTeam('');
     onSuccesso(
-      idPrecedenteInModifica
-        ? `Associazione aggiornata: ${squadraScelta.name} nella fascia ${oraEffettiva}–${fineOraEffettiva} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
-        : `Squadra ${squadraScelta.name} salvata su database nella fascia ${oraEffettiva}–${fineOraEffettiva} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
+      `Salvato su DB: ${squadraScelta.name} (${oraEffettiva}–${fineOraEffettiva} · ${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
     );
-    await caricaAssociazioniAllenamentiDb();
+    await caricaAssociazioniAllenamentiDb(associazioniAggiornateLocali);
   }
 
   async function gestisciRimuoviAssociazione(idAssociazione: string) {
     setErrorePopupAllenamenti('');
+    onSuccesso('');
     const { error } = await supabase
       .from('allenamenti_teams')
       .delete()
       .eq('id', idAssociazione);
 
     if (error) {
-      setErrorePopupAllenamenti(
-        `Errore rimozione su database (allenamenti_teams): ${error.message}`
-      );
+      const msg = `Errore rimozione su database (allenamenti_teams): ${error.message}`;
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
       return;
     }
 
@@ -1022,7 +1197,38 @@ export default function AllenamentiSection({
     setAssociazioniAllenamenti((precedenti) =>
       precedenti.filter((item) => item.id !== idAssociazione)
     );
+    onSuccesso('Associazione rimossa dal database.');
   }
+
+  const associazioniFiltratePopup = useMemo(() => {
+    if (mostraTutteAssociazioniNelPopup || !teamAssociazioneId) {
+      return associazioniAllenamenti;
+    }
+    const squadraSelezionata = listaSquadre.find((s) => s.id === teamAssociazioneId);
+    const nomeSquadraNorm = squadraSelezionata
+      ? normalizzaTesto(squadraSelezionata.name)
+      : '';
+
+    return associazioniAllenamenti.filter((assocItem) => {
+      if (assocItem.teamId && assocItem.teamId === teamAssociazioneId) {
+        return true;
+      }
+      if (nomeSquadraNorm && normalizzaTesto(assocItem.teamNome) === nomeSquadraNorm) {
+        return true;
+      }
+      return false;
+    });
+  }, [
+    associazioniAllenamenti,
+    mostraTutteAssociazioniNelPopup,
+    teamAssociazioneId,
+    listaSquadre,
+  ]);
+
+  const nomeSquadraSelezionataPopup = useMemo(() => {
+    if (!teamAssociazioneId) return '';
+    return listaSquadre.find((s) => s.id === teamAssociazioneId)?.name ?? '';
+  }, [listaSquadre, teamAssociazioneId]);
 
   const gruppiPalestreGriglia = useMemo<ColonnaPalestraGruppo[]>(() => {
     const mappaPalestre = new Map<
@@ -1507,6 +1713,105 @@ export default function AllenamentiSection({
     filtroTeamGriglia,
   ]);
 
+  const allenamentiSettimanaliPerSquadra = useMemo(() => {
+    const conteggio = new Map<string, number>();
+
+    const perChiaveSessione = new Map<
+      string,
+      {
+        giorno: string;
+        palestraChiave: string;
+        campo: number;
+        teamChiave: string;
+        minutiInizio: number;
+        minutiFine: number;
+      }
+    >();
+
+    associazioniAllenamenti.forEach((assoc) => {
+      const spazio = assegnazioniPalestre.find((s) => s.id === assoc.assegnazioneId);
+      if (!spazio) return;
+
+      const giorno = normalizzaGiornoSettimana(spazio.giorno);
+      if (!giorno) return;
+
+      const slots = estraiSlotOrariSpazio(spazio);
+      const slotMatch =
+        slots.find((sl) => sl.oraInizioSlot === assoc.oraSlot) ?? slots[0];
+
+      const oraInizio = assoc.oraSlot || slotMatch?.oraInizioSlot || spazio.oraInizio;
+      const oraFine =
+        assoc.oraFineSlot ||
+        slotMatch?.oraFineSlot ||
+        calcolaFineSlotDefault(oraInizio, spazio);
+
+      const startMin = orarioInMinuti(oraInizio);
+      const endMin = orarioInMinuti(oraFine);
+      if (Number.isNaN(startMin) || Number.isNaN(endMin)) return;
+
+      const teamChiave = normalizzaTesto(assoc.teamId || assoc.teamNome);
+      if (!teamChiave) return;
+
+      const campoNum = assoc.campo === 2 ? 2 : 1;
+      const palestraChiave = normalizzaTesto(spazio.palestraNome);
+      const chiaveBase = `${giorno}|${palestraChiave}|c${campoNum}|${teamChiave}|${startMin}|${endMin}`;
+
+      perChiaveSessione.set(chiaveBase, {
+        giorno,
+        palestraChiave,
+        campo: campoNum,
+        teamChiave,
+        minutiInizio: startMin,
+        minutiFine: endMin,
+      });
+    });
+
+    const sessioniOrdinate = Array.from(perChiaveSessione.values()).sort((a, b) => {
+      if (a.giorno !== b.giorno) return a.giorno.localeCompare(b.giorno, 'it');
+      if (a.palestraChiave !== b.palestraChiave) {
+        return a.palestraChiave.localeCompare(b.palestraChiave, 'it');
+      }
+      if (a.campo !== b.campo) return a.campo - b.campo;
+      if (a.teamChiave !== b.teamChiave) {
+        return a.teamChiave.localeCompare(b.teamChiave, 'it');
+      }
+      return a.minutiInizio - b.minutiInizio;
+    });
+
+    const blocchiAccorpati: typeof sessioniOrdinate = [];
+    sessioniOrdinate.forEach((curr) => {
+      const prev = blocchiAccorpati[blocchiAccorpati.length - 1];
+      const contiguo =
+        Boolean(prev) &&
+        prev.giorno === curr.giorno &&
+        prev.palestraChiave === curr.palestraChiave &&
+        prev.campo === curr.campo &&
+        prev.teamChiave === curr.teamChiave &&
+        prev.minutiFine === curr.minutiInizio;
+
+      if (contiguo && prev) {
+        prev.minutiFine = Math.max(prev.minutiFine, curr.minutiFine);
+      } else {
+        blocchiAccorpati.push({ ...curr });
+      }
+    });
+
+    blocchiAccorpati.forEach((blocco) => {
+      conteggio.set(blocco.teamChiave, (conteggio.get(blocco.teamChiave) ?? 0) + 1);
+    });
+
+    const risultato = new Map<string, number>();
+    listaSquadre.forEach((sq) => {
+      const tot =
+        conteggio.get(normalizzaTesto(sq.id)) ??
+        conteggio.get(normalizzaTesto(sq.name)) ??
+        0;
+      risultato.set(sq.id, tot);
+    });
+
+    return risultato;
+  }, [associazioniAllenamenti, assegnazioniPalestre, listaSquadre]);
+
   const assegnazioneSelezionataObj = useMemo(
     () => assegnazioniPalestre.find((item) => item.id === assegnazioneSceltaId) ?? null,
     [assegnazioniPalestre, assegnazioneSceltaId]
@@ -1728,38 +2033,60 @@ export default function AllenamentiSection({
             </div>
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Squadre:
-            </span>
+          <div className="mt-2">
             {listaSquadre.length === 0 ? (
               <span className="text-[11px] text-slate-500">
                 Nessuna squadra presente.
               </span>
             ) : (
-              listaSquadre.map((sq, idx) => {
-                const coloreTeam = ottieniColoreTeam(sq.id, idx, sq.name);
-                const bordoTeam =
-                  PALETTE_COLORI_SQUADRE.find(
-                    (c) => c.hex.toLowerCase() === coloreTeam.toLowerCase()
-                  )?.bordo ?? '#475569';
-                return (
-                  <span
-                    key={sq.id}
-                    style={{
-                      backgroundColor: coloreTeam,
-                      borderColor: bordoTeam,
-                    }}
-                    className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold text-slate-950"
-                  >
-                    <span
-                      style={{ backgroundColor: bordoTeam }}
-                      className="h-1.5 w-1.5 rounded-full"
-                    />
-                    <span>{sq.name}</span>
-                  </span>
-                );
-              })
+              <div className="flex flex-wrap items-start gap-1.5">
+                <span className="w-16 shrink-0 pt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  All./Sett.:
+                </span>
+                <div className="flex flex-wrap items-start gap-1.5">
+                  {listaSquadre.map((sq, idx) => {
+                    const coloreTeam = ottieniColoreTeam(sq.id, idx, sq.name);
+                    const bordoTeam =
+                      PALETTE_COLORI_SQUADRE.find(
+                        (c) => c.hex.toLowerCase() === coloreTeam.toLowerCase()
+                      )?.bordo ?? '#475569';
+                    const numAllenamenti =
+                      allenamentiSettimanaliPerSquadra.get(sq.id) ?? 0;
+
+                    return (
+                      <div
+                        key={`col-sq-${sq.id}`}
+                        className="inline-flex flex-col items-stretch gap-1"
+                      >
+                        <span
+                          style={{
+                            backgroundColor: coloreTeam,
+                            borderColor: bordoTeam,
+                          }}
+                          className="inline-flex w-full items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold text-slate-950"
+                        >
+                          <span
+                            style={{ backgroundColor: bordoTeam }}
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          />
+                          <span className="whitespace-nowrap">{sq.name}</span>
+                        </span>
+
+                        <span
+                          style={{
+                            backgroundColor: coloreTeam,
+                            borderColor: bordoTeam,
+                          }}
+                          title={`${sq.name}: ${numAllenamenti} allenamenti settimanali`}
+                          className="inline-flex w-full items-center justify-center rounded border px-2 py-0.5 text-[10px] font-extrabold text-slate-950"
+                        >
+                          {numAllenamenti}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
         </section>
@@ -1969,7 +2296,8 @@ export default function AllenamentiSection({
                                         apriPopupAssociaTeam(
                                           voce.assegnazioneId,
                                           col.numeroCampo,
-                                          voce.oraInizio
+                                          voce.oraInizio,
+                                          primaAssoc
                                         )
                                       }
                                       className="cursor-pointer rounded border px-1.5 py-1 text-[10px] leading-tight text-slate-950 hover:brightness-95"
@@ -1988,6 +2316,15 @@ export default function AllenamentiSection({
                                           {voce.associazioni.map((assocItem) => (
                                             <div
                                               key={assocItem.id}
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                apriPopupAssociaTeam(
+                                                  voce.assegnazioneId,
+                                                  col.numeroCampo,
+                                                  voce.oraInizio,
+                                                  assocItem
+                                                );
+                                              }}
                                               className="break-words font-bold text-slate-950"
                                             >
                                               <span>{assocItem.teamNome}</span>
@@ -2025,8 +2362,17 @@ export default function AllenamentiSection({
           aria-labelledby="titoloPopupSpaziPalestre"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
-            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+          <div
+            style={{
+              transform: `translate3d(${offsetPopupSpazi.x}px, ${offsetPopupSpazi.y}px, 0)`,
+            }}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl"
+          >
+            <div
+              onMouseDown={(e) => avviaTrascinamentoPopup('spazi', e)}
+              title="Trascina per spostare la finestra"
+              className="mb-3 flex cursor-move items-start justify-between gap-3 border-b border-slate-200 pb-2.5"
+            >
               <div>
                 <h3
                   id="titoloPopupSpaziPalestre"
@@ -2039,16 +2385,27 @@ export default function AllenamentiSection({
                   oppure 19:30–20:30) e il flag per il doppio campo
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  resettaFormSpazio();
-                  setPopupSpaziPalestreAperto(false);
-                }}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-              >
-                Chiudi
-              </button>
+              <div className="flex items-center gap-1.5">
+                {(offsetPopupSpazi.x !== 0 || offsetPopupSpazi.y !== 0) && (
+                  <button
+                    type="button"
+                    onClick={() => setOffsetPopupSpazi({ x: 0, y: 0 })}
+                    className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
+                  >
+                    Centra
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    resettaFormSpazio();
+                    setPopupSpaziPalestreAperto(false);
+                  }}
+                  className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  Chiudi
+                </button>
+              </div>
             </div>
 
             {errorePopupAllenamenti && (
@@ -2338,8 +2695,17 @@ export default function AllenamentiSection({
           aria-labelledby="titoloPopupAssociaTeam"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
-            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+          <div
+            style={{
+              transform: `translate3d(${offsetPopupAssocia.x}px, ${offsetPopupAssocia.y}px, 0)`,
+            }}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl"
+          >
+            <div
+              onMouseDown={(e) => avviaTrascinamentoPopup('associa', e)}
+              title="Trascina per spostare la finestra"
+              className="mb-3 flex cursor-move items-start justify-between gap-3 border-b border-slate-200 pb-2.5"
+            >
               <div>
                 <h3
                   id="titoloPopupAssociaTeam"
@@ -2352,16 +2718,27 @@ export default function AllenamentiSection({
                   19:30–20:30), eventuale campo, squadra e colore
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setAssociazioneInModificaId(null);
-                  setPopupAssociaTeamAperto(false);
-                }}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-              >
-                Chiudi
-              </button>
+              <div className="flex items-center gap-1.5">
+                {(offsetPopupAssocia.x !== 0 || offsetPopupAssocia.y !== 0) && (
+                  <button
+                    type="button"
+                    onClick={() => setOffsetPopupAssocia({ x: 0, y: 0 })}
+                    className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
+                  >
+                    Centra
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAssociazioneInModificaId(null);
+                    setPopupAssociaTeamAperto(false);
+                  }}
+                  className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  Chiudi
+                </button>
+              </div>
             </div>
 
             {errorePopupAllenamenti && (
@@ -2375,18 +2752,29 @@ export default function AllenamentiSection({
               className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3.5"
             >
               {associazioneInModificaId && (
-                <div className="flex items-center justify-between rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">
                   <span>Modifica associazione selezionata</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAssociazioneInModificaId(null);
-                      setNoteAssociazioneTeam('');
-                    }}
-                    className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
-                  >
-                    Nuova associazione
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void gestisciRimuoviAssociazione(associazioneInModificaId)
+                      }
+                      className="rounded border border-red-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                    >
+                      Elimina associazione
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssociazioneInModificaId(null);
+                        setNoteAssociazioneTeam('');
+                      }}
+                      className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
+                    >
+                      Nuova associazione
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -2499,6 +2887,7 @@ export default function AllenamentiSection({
                     onChange={(evento) => {
                       const nuovoTeamId = evento.target.value;
                       setTeamAssociazioneId(nuovoTeamId);
+                      setMostraTutteAssociazioniNelPopup(false);
                       if (nuovoTeamId) {
                         setColoreScelto(ottieniColoreTeam(nuovoTeamId));
                       }
@@ -2591,47 +2980,84 @@ export default function AllenamentiSection({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-1">
-                {associazioneInModificaId && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div>
+                  {associazioneInModificaId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void gestisciRimuoviAssociazione(associazioneInModificaId)
+                      }
+                      className="rounded border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    >
+                      Elimina associazione
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  {associazioneInModificaId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssociazioneInModificaId(null);
+                        setNoteAssociazioneTeam('');
+                      }}
+                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      Annulla
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
                       setAssociazioneInModificaId(null);
-                      setNoteAssociazioneTeam('');
+                      setPopupAssociaTeamAperto(false);
                     }}
                     className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
-                    Annulla
+                    Chiudi
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAssociazioneInModificaId(null);
-                    setPopupAssociaTeamAperto(false);
-                  }}
-                  className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Chiudi
-                </button>
-                <button
-                  type="submit"
-                  disabled={salvataggioAssociazioneInCorso}
-                  className="rounded border border-violet-700 bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
-                >
-                  {salvataggioAssociazioneInCorso
-                    ? 'Salvataggio...'
-                    : associazioneInModificaId
-                    ? 'Salva modifiche'
-                    : 'Salva associazione'}
-                </button>
+                  <button
+                    type="submit"
+                    disabled={salvataggioAssociazioneInCorso}
+                    className="rounded border border-violet-700 bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+                  >
+                    {salvataggioAssociazioneInCorso
+                      ? 'Salvataggio...'
+                      : associazioneInModificaId
+                      ? 'Salva modifiche'
+                      : 'Salva associazione'}
+                  </button>
+                </div>
               </div>
             </form>
 
             <div className="mt-4">
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                Associazioni attive ({associazioniAllenamenti.length})
-              </h4>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Associazioni attive ({associazioniFiltratePopup.length}
+                  {!mostraTutteAssociazioniNelPopup && nomeSquadraSelezionataPopup
+                    ? ` · ${nomeSquadraSelezionataPopup}`
+                    : ` su ${associazioniAllenamenti.length}`}
+                  )
+                </h4>
+
+                {teamAssociazioneId && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMostraTutteAssociazioniNelPopup((prev) => !prev)
+                    }
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    {mostraTutteAssociazioniNelPopup
+                      ? `Solo ${nomeSquadraSelezionataPopup || 'squadra selezionata'}`
+                      : 'Mostra tutte le squadre'}
+                  </button>
+                )}
+              </div>
+
               <div className="max-h-52 overflow-y-auto rounded border border-slate-300">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-slate-100 font-semibold text-slate-700">
@@ -2648,7 +3074,7 @@ export default function AllenamentiSection({
                     </tr>
                   </thead>
                   <tbody className="bg-white">
-                    {associazioniAllenamenti.length === 0 ? (
+                    {associazioniFiltratePopup.length === 0 ? (
                       <tr>
                         <td
                           colSpan={5}
@@ -2658,7 +3084,7 @@ export default function AllenamentiSection({
                         </td>
                       </tr>
                     ) : (
-                      associazioniAllenamenti.map((assocItem) => {
+                      associazioniFiltratePopup.map((assocItem) => {
                         const spazioCollegato = assegnazioniPalestre.find(
                           (s) => s.id === assocItem.assegnazioneId
                         );
