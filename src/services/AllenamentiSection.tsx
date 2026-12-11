@@ -53,6 +53,8 @@ export interface AllenamentiSectionProps {
   onSuccesso: (msg: string) => void;
 }
 
+type FiltroAttivitaGriglia = 'tutti' | 'allenamenti' | 'partite';
+
 interface PartitaCasalingaNormalizzata {
   id: string;
   dataIso: string;
@@ -415,6 +417,8 @@ export default function AllenamentiSection({
 
   const [filtroGiornoGriglia, setFiltroGiornoGriglia] = useState<string>('tutti');
   const [filtroTeamGriglia, setFiltroTeamGriglia] = useState<string>('tutti');
+  const [filtroAttivitaGriglia, setFiltroAttivitaGriglia] =
+    useState<FiltroAttivitaGriglia>('tutti');
 
   const intervalloSettimanaSicuro = useMemo(
     () => calcolaIntervalloSettimanaSicuro(settimanaRiferimentoIso),
@@ -1690,14 +1694,24 @@ export default function AllenamentiSection({
           }
         );
 
-        const combinate = [...vociAllenamentoSenzaSovrapposizione, ...vociPartita].sort(
-          (a, b) => {
-            const diffInizio =
-              orarioInMinuti(a.oraInizio) - orarioInMinuti(b.oraInizio);
-            if (diffInizio !== 0) return diffInizio;
-            return orarioInMinuti(a.oraFine) - orarioInMinuti(b.oraFine);
+        const vociFiltratePerAttivita = [...vociAllenamentoSenzaSovrapposizione, ...vociPartita].filter(
+          (voce) => {
+            if (filtroAttivitaGriglia === 'partite') {
+              return voce.tipo === 'partita';
+            }
+            if (filtroAttivitaGriglia === 'allenamenti') {
+              return voce.tipo === 'allenamento';
+            }
+            return true;
           }
         );
+
+        const combinate = vociFiltratePerAttivita.sort((a, b) => {
+          const diffInizio =
+            orarioInMinuti(a.oraInizio) - orarioInMinuti(b.oraInizio);
+          if (diffInizio !== 0) return diffInizio;
+          return orarioInMinuti(a.oraFine) - orarioInMinuti(b.oraFine);
+        });
 
         mappa.set(`${giornoItem}|${col.chiaveColonna}`, combinate);
       });
@@ -1711,6 +1725,7 @@ export default function AllenamentiSection({
     associazioniAllenamenti,
     partiteCasalingheSettimana,
     filtroTeamGriglia,
+    filtroAttivitaGriglia,
   ]);
 
   const allenamentiSettimanaliPerSquadra = useMemo(() => {
@@ -2015,8 +2030,24 @@ export default function AllenamentiSection({
                 ))}
               </select>
 
+              <select
+                aria-label="Filtra griglia per allenamenti o partite"
+                value={filtroAttivitaGriglia}
+                onChange={(evento) =>
+                  setFiltroAttivitaGriglia(
+                    evento.target.value as FiltroAttivitaGriglia
+                  )
+                }
+                className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-900 focus:border-blue-600 focus:outline-none"
+              >
+                <option value="tutti">Allenamenti e partite</option>
+                <option value="allenamenti">Solo allenamenti</option>
+                <option value="partite">Solo partite</option>
+              </select>
+
               {(filtroGiornoGriglia !== 'tutti' ||
                 filtroTeamGriglia !== 'tutti' ||
+                filtroAttivitaGriglia !== 'tutti' ||
                 modalitaPeriodo !== 'settimana') && (
                 <button
                   type="button"
@@ -2024,6 +2055,7 @@ export default function AllenamentiSection({
                     setModalitaPeriodo('settimana');
                     setFiltroGiornoGriglia('tutti');
                     setFiltroTeamGriglia('tutti');
+                    setFiltroAttivitaGriglia('tutti');
                   }}
                   className="rounded border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                 >
