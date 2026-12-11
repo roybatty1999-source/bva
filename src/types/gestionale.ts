@@ -1,5 +1,3 @@
-import React from 'react';
-
 export type TipoCampoGara = 'Casa' | 'Trasferta' | 'N/A';
 export type ModalitaFiltroPeriodo = 'mese' | 'settimana' | 'giorno';
 export type SezionePrincipale = 'calendario' | 'allenamenti' | 'magazzino';
@@ -199,4 +197,5 @@ export interface CampoRicercabileProps {
   onCambioTesto: (nuovoTesto: string) => void;
   onSelezionaOpzione: (opzione: OpzioneEntita) => void;
 }
+
 
