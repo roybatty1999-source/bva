@@ -121,16 +121,6 @@ export default function AllenamentiSection({
       return {};
     }
   });
-  const [associazioniAllenamenti, setAssociazioniAllenamenti] = useState<
-    AssociazioneAllenamentoTeam[]
-  >(() => {
-    try {
-      const salvate = window.localStorage.getItem(CHIAVE_STORAGE_ASSOCIAZIONI);
-      return salvate ? (JSON.parse(salvate) as AssociazioneAllenamentoTeam[]) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const coloriTeams = useMemo(
     () => costruisciMappaColoriUnivoci(listaSquadre, coloriTeamsRaw),
