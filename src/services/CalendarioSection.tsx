@@ -120,22 +120,18 @@ export default function CalendarioSection({
   const [colonnaStaffDb, setColonnaStaffDb] = useState<string>('nome');
   const [partite, setPartite] = useState<PartitaRecord[]>([]);
   const [caricamento, setCaricamento] = useState<boolean>(false);
-  
-  const [listaStaff, setListaStaff] = useState<string[]>([]);
+    const [listaStaff, setListaStaff] = useState<string[]>([]);
   const [listaAvversari, setListaAvversari] = useState<string[]>([]);
   const [listaEventi, setListaEventi] = useState<string[]>([]);
   const [erroreModaleAggiunta, setErroreModaleAggiunta] = useState<string>('');
-
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
   const [popupStaff, setPopupStaff] = useState<InfoPopupStaff | null>(null);
   const [popupNote, setPopupNote] = useState<InfoPopupNote | null>(null);
-
   const [esitoControllo, setEsitoControllo] = useState<EsitoControlloCalendario | null>(
     null
   );
   const [mostraSoloConflitti, setMostraSoloConflitti] = useState<boolean>(false);
   const [bozzaValidazione, setBozzaValidazione] = useState<BozzaValidazione | null>(null);
-
   const [nuovaSquadraNome, setNuovaSquadraNome] = useState<string>('');
   const [nuovaSquadraAllenatore, setNuovaSquadraAllenatore] = useState<string>('');
   const [aggiuntaSquadraInCorso, setAggiuntaSquadraInCorso] = useState<boolean>(false);
@@ -146,13 +142,11 @@ export default function CalendarioSection({
     useState<boolean>(false);
   const [nuovoStaffValore, setNuovoStaffValore] = useState<string>('');
   const [aggiuntaStaffInCorso, setAggiuntaStaffInCorso] = useState<boolean>(false);
-
   const [nuovaPalestraNome, setNuovaPalestraNome] = useState<string>('');
   const [nuovaPalestraIndirizzo, setNuovaPalestraIndirizzo] = useState<string>('');
   const [nuovaPalestraComune, setNuovaPalestraComune] = useState<string>('');
   const [nuovaPalestraProvincia, setNuovaPalestraProvincia] = useState<string>('');
   const [aggiuntaPalestraInCorso, setAggiuntaPalestraInCorso] = useState<boolean>(false);
-
   const [idInModifica, setIdInModifica] = useState<string | null>(null);
   const [numeroPartita, setNumeroPartita] = useState<string>('');
   const [eventoSelezionato, setEventoSelezionato] = useState<string>('');
@@ -172,9 +166,7 @@ export default function CalendarioSection({
   const [addettoArbitroValore, setAddettoArbitroValore] = useState<string>('');
   const [arbitroValore, setArbitroValore] = useState<string>('');
   const [noteValore, setNoteValore] = useState<string>('');
-
   const inputCalendarioNascostoRef = useRef<HTMLInputElement | null>(null);
-
   const [filtroNumero, setFiltroNumero] = useState<string>('');
   const [modalitaPeriodo, setModalitaPeriodo] = useState<ModalitaFiltroPeriodo>('mese');
   const [filtroMese, setFiltroMese] = useState<string>('');
