@@ -115,6 +115,12 @@ export default function CalendarioSection({
   onErrore,
   onSuccesso,
 }: CalendarioSectionProps) {
+  const [colonnaEventoDb, setColonnaEventoDb] = useState<string>('evento');
+  const [colonnaAvversarioDb, setColonnaAvversarioDb] = useState<string>('avversario');
+  const [colonnaStaffDb, setColonnaStaffDb] = useState<string>('nome');
+  const [partite, setPartite] = useState<PartitaRecord[]>([]);
+  const [caricamento, setCaricamento] = useState<boolean>(false);
+  
   const [listaStaff, setListaStaff] = useState<string[]>([]);
   const [listaAvversari, setListaAvversari] = useState<string[]>([]);
   const [listaEventi, setListaEventi] = useState<string[]>([]);
