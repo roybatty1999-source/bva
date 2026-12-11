@@ -422,6 +422,7 @@ export default function App() {
               onRicaricaPalestre={caricaPalestre}
               onErrore={setErroreMessaggio}
               onSuccesso={setAvvisoSuccesso}
+              onCambiaSezione={setSezioneAttiva}
             />
           )}
 
