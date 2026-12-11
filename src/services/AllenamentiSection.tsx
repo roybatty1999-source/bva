@@ -284,6 +284,7 @@ export default function AllenamentiSection({
   const [popupAssociaTeamAperto, setPopupAssociaTeamAperto] = useState<boolean>(false);
   const [errorePopupAllenamenti, setErrorePopupAllenamenti] = useState<string>('');
 
+  const [spazioInModificaId, setSpazioInModificaId] = useState<string | null>(null);
   const [palestraSpazioNome, setPalestraSpazioNome] = useState<string>('');
   const [giornoSpazio, setGiornoSpazio] = useState<string>('lunedi');
   const [oraInizioSpazio, setOraInizioSpazio] = useState<string>('17:00');
@@ -293,6 +294,9 @@ export default function AllenamentiSection({
   const [salvataggioSpazioInCorso, setSalvataggioSpazioInCorso] =
     useState<boolean>(false);
 
+  const [associazioneInModificaId, setAssociazioneInModificaId] = useState<string | null>(
+    null
+  );
   const [assegnazioneSceltaId, setAssegnazioneSceltaId] = useState<string>('');
   const [oraAssociazione, setOraAssociazione] = useState<string>('');
   const [teamAssociazioneId, setTeamAssociazioneId] = useState<string>('');
@@ -619,10 +623,47 @@ export default function AllenamentiSection({
     return mappa;
   }, [listaSquadre, coloriTeams]);
 
+  function resettaFormSpazio() {
+    setSpazioInModificaId(null);
+    setPalestraSpazioNome('');
+    setGiornoSpazio('lunedi');
+    setOraInizioSpazio('17:00');
+    setOraFineSpazio('19:00');
+    setDoppioCampoSpazio(false);
+    setNoteSpazio('');
+  }
+
+  function iniziaModificaSpazio(spazio: AssegnazioneSpazioPalestra) {
+    setErrorePopupAllenamenti('');
+    setSpazioInModificaId(spazio.id);
+    setPalestraSpazioNome(spazio.palestraNome);
+    setGiornoSpazio(normalizzaGiornoSettimana(spazio.giorno) || 'lunedi');
+    setOraInizioSpazio(spazio.oraInizio);
+    setOraFineSpazio(spazio.oraFine);
+    setDoppioCampoSpazio(Boolean(spazio.doppioCampo));
+    setNoteSpazio(spazio.note ?? '');
+  }
+
   function apriPopupSpaziPalestre() {
     setErrorePopupAllenamenti('');
-    setPalestraSpazioNome('');
+    resettaFormSpazio();
     setPopupSpaziPalestreAperto(true);
+  }
+
+  function iniziaModificaAssociazione(assocItem: AssociazioneAllenamentoTeam) {
+    setErrorePopupAllenamenti('');
+    setAssociazioneInModificaId(assocItem.id);
+    setAssegnazioneSceltaId(assocItem.assegnazioneId);
+    setOraAssociazione(assocItem.oraSlot);
+    setCampoAssociazione(assocItem.campo === 2 ? 2 : 1);
+    setTeamAssociazioneId(assocItem.teamId);
+    setNoteAssociazioneTeam(assocItem.noteAllenamento ?? '');
+
+    const coloreAttuale =
+      ottieniColoreTeam(assocItem.teamId, 0, assocItem.teamNome) ||
+      assocItem.coloreTeam ||
+      PALETTE_COLORI_SQUADRE[0].hex;
+    setColoreScelto(coloreAttuale);
   }
 
   function apriPopupAssociaTeam(
@@ -631,6 +672,7 @@ export default function AllenamentiSection({
     oraPreselezionata?: string
   ) {
     setErrorePopupAllenamenti('');
+    setAssociazioneInModificaId(null);
     const primaAssegnazioneId = assegnazioniPalestre[0]?.id ?? '';
     const assegnazioneTargetId =
       assegnazionePreselezionataId || assegnazioneSceltaId || primaAssegnazioneId;
@@ -700,6 +742,42 @@ export default function AllenamentiSection({
     }
 
     setSalvataggioSpazioInCorso(true);
+
+    if (spazioInModificaId) {
+      const { error } = await supabase
+        .from('Palestre_bollate')
+        .update({
+          palestra: nomePalestraPulito,
+          giorno: giornoPulito,
+          oraInizio: inizioPulito,
+          oraFine: finePulito,
+          doppioCampo: doppioCampoSpazio,
+          note: notePulite || null,
+        })
+        .eq('id', spazioInModificaId);
+
+      setSalvataggioSpazioInCorso(false);
+
+      if (error) {
+        setErrorePopupAllenamenti(
+          `Errore aggiornamento in Palestre_bollate: ${error.message}`
+        );
+        return;
+      }
+
+      const idAggiornato = spazioInModificaId;
+      resettaFormSpazio();
+      onSuccesso(
+        `Spazio aggiornato in ${nomePalestraPulito} (${giornoPulito} ${inizioPulito}–${finePulito}${
+          doppioCampoSpazio ? ' · Doppio campo' : ''
+        }).`
+      );
+      await caricaAssegnazioniPalestreBollate();
+      setAssegnazioneSceltaId(idAggiornato);
+      setOraAssociazione(inizioPulito);
+      return;
+    }
+
     const { data, error } = await supabase
       .from('Palestre_bollate')
       .insert([
@@ -722,9 +800,7 @@ export default function AllenamentiSection({
     }
 
     const nuovoId = data?.id ? String(data.id) : `spazio-${Date.now()}`;
-    setDoppioCampoSpazio(false);
-    setNoteSpazio('');
-    setPalestraSpazioNome('');
+    resettaFormSpazio();
     onSuccesso(
       `Spazio assegnato in ${nomePalestraPulito} (${giornoPulito} ${inizioPulito}–${finePulito}${
         doppioCampoSpazio ? ' · Doppio campo' : ''
@@ -748,6 +824,10 @@ export default function AllenamentiSection({
       return;
     }
 
+    if (spazioInModificaId === spazio.id) {
+      setDoppioCampoSpazio(nuovoValore);
+    }
+
     await caricaAssegnazioniPalestreBollate();
   }
 
@@ -761,6 +841,10 @@ export default function AllenamentiSection({
     if (error) {
       setErrorePopupAllenamenti(`Errore rimozione spazio: ${error.message}`);
       return;
+    }
+
+    if (spazioInModificaId === idSpazio) {
+      resettaFormSpazio();
     }
 
     setAssociazioniAllenamenti((precedenti) =>
@@ -832,6 +916,23 @@ export default function AllenamentiSection({
       ''
     )}-c${campoEffettivo}-${teamUuid}`;
 
+    const idPrecedenteInModifica = associazioneInModificaId;
+
+    if (idPrecedenteInModifica && idPrecedenteInModifica !== idAssociazione) {
+      const { error: deleteErr } = await supabase
+        .from('allenamenti_teams')
+        .delete()
+        .eq('id', idPrecedenteInModifica);
+
+      if (deleteErr) {
+        setSalvataggioAssociazioneInCorso(false);
+        setErrorePopupAllenamenti(
+          `Errore aggiornamento associazione precedente: ${deleteErr.message}`
+        );
+        return;
+      }
+    }
+
     const nuovaAssociazione: AssociazioneAllenamentoTeam = {
       id: idAssociazione,
       assegnazioneId: assegnazioneUuid,
@@ -874,6 +975,7 @@ export default function AllenamentiSection({
     setAssociazioniAllenamenti((precedenti) => {
       const senzaDuplicato = precedenti.filter(
         (item) =>
+          item.id !== idPrecedenteInModifica &&
           !(
             item.assegnazioneId === assegnazioneUuid &&
             item.oraSlot === oraEffettiva &&
@@ -888,9 +990,12 @@ export default function AllenamentiSection({
       return [...aggiornateConColore, nuovaAssociazione];
     });
 
+    setAssociazioneInModificaId(null);
     setNoteAssociazioneTeam('');
     onSuccesso(
-      `Squadra ${squadraScelta.name} salvata su database nella fascia ${oraEffettiva}–${fineOraEffettiva} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
+      idPrecedenteInModifica
+        ? `Associazione aggiornata: ${squadraScelta.name} nella fascia ${oraEffettiva}–${fineOraEffettiva} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
+        : `Squadra ${squadraScelta.name} salvata su database nella fascia ${oraEffettiva}–${fineOraEffettiva} (${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno}).`
     );
     await caricaAssociazioniAllenamentiDb();
   }
@@ -907,6 +1012,11 @@ export default function AllenamentiSection({
         `Errore rimozione su database (allenamenti_teams): ${error.message}`
       );
       return;
+    }
+
+    if (associazioneInModificaId === idAssociazione) {
+      setAssociazioneInModificaId(null);
+      setNoteAssociazioneTeam('');
     }
 
     setAssociazioniAllenamenti((precedenti) =>
@@ -1925,13 +2035,16 @@ export default function AllenamentiSection({
                   Palestre &amp; Assegnazione Spazi
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Inserisci palestre, giorni, orari assegnati (es. 19:00–21:00 oppure
-                  19:30–20:30) e il flag per il doppio campo
+                  Inserisci o modifica palestre, giorni, orari assegnati (es. 19:00–21:00
+                  oppure 19:30–20:30) e il flag per il doppio campo
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setPopupSpaziPalestreAperto(false)}
+                onClick={() => {
+                  resettaFormSpazio();
+                  setPopupSpaziPalestreAperto(false);
+                }}
                 className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 Chiudi
@@ -1948,6 +2061,19 @@ export default function AllenamentiSection({
               onSubmit={gestisciSalvaSpazioPalestraBollate}
               className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12"
             >
+              {spazioInModificaId && (
+                <div className="flex items-center justify-between rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950 sm:col-span-12">
+                  <span>Modifica spazio selezionato</span>
+                  <button
+                    type="button"
+                    onClick={resettaFormSpazio}
+                    className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
+                  >
+                    Nuovo spazio
+                  </button>
+                </div>
+              )}
+
               <div className="sm:col-span-5">
                 <label
                   htmlFor="inputPalestraBollate"
@@ -2071,7 +2197,7 @@ export default function AllenamentiSection({
                 </label>
               </div>
 
-              <div className="sm:col-span-9">
+              <div className="sm:col-span-8">
                 <label
                   htmlFor="inputNoteSpazioBollate"
                   className="mb-1 block text-xs font-semibold text-slate-700"
@@ -2088,13 +2214,26 @@ export default function AllenamentiSection({
                 />
               </div>
 
-              <div className="flex items-end sm:col-span-3">
+              <div className="flex items-end gap-1.5 sm:col-span-4">
+                {spazioInModificaId && (
+                  <button
+                    type="button"
+                    onClick={resettaFormSpazio}
+                    className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={salvataggioSpazioInCorso}
-                  className="w-full rounded border border-blue-700 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="flex-1 rounded border border-blue-700 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {salvataggioSpazioInCorso ? 'Salvataggio...' : 'Aggiungi spazio'}
+                  {salvataggioSpazioInCorso
+                    ? 'Salvataggio...'
+                    : spazioInModificaId
+                    ? 'Salva modifiche'
+                    : 'Aggiungi spazio'}
                 </button>
               </div>
             </form>
@@ -2130,7 +2269,12 @@ export default function AllenamentiSection({
                       </tr>
                     ) : (
                       assegnazioniPalestre.map((spazio) => (
-                        <tr key={spazio.id}>
+                        <tr
+                          key={spazio.id}
+                          className={
+                            spazioInModificaId === spazio.id ? 'bg-amber-50/70' : ''
+                          }
+                        >
                           <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
                             {spazio.palestraNome}
                           </td>
@@ -2156,15 +2300,24 @@ export default function AllenamentiSection({
                             </button>
                           </td>
                           <td className="border border-slate-300 px-2 py-1 text-center">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void gestisciEliminaSpazioPalestraBollate(spazio.id)
-                              }
-                              className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
-                            >
-                              Elimina
-                            </button>
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => iniziaModificaSpazio(spazio)}
+                                className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
+                              >
+                                Modifica
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void gestisciEliminaSpazioPalestraBollate(spazio.id)
+                                }
+                                className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                              >
+                                Elimina
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -2195,13 +2348,16 @@ export default function AllenamentiSection({
                   Associa Squadra alla Singola Fascia Oraria
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Seleziona assegnazione, fascia oraria (es. 19:00–20:00 o 19:30–20:30),
-                  eventuale campo, squadra e colore
+                  Inserisci o modifica assegnazione, fascia oraria (es. 19:00–20:00 o
+                  19:30–20:30), eventuale campo, squadra e colore
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setPopupAssociaTeamAperto(false)}
+                onClick={() => {
+                  setAssociazioneInModificaId(null);
+                  setPopupAssociaTeamAperto(false);
+                }}
                 className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 Chiudi
@@ -2218,6 +2374,22 @@ export default function AllenamentiSection({
               onSubmit={gestisciSalvaAssociazioneTeam}
               className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3.5"
             >
+              {associazioneInModificaId && (
+                <div className="flex items-center justify-between rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">
+                  <span>Modifica associazione selezionata</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssociazioneInModificaId(null);
+                      setNoteAssociazioneTeam('');
+                    }}
+                    className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
+                  >
+                    Nuova associazione
+                  </button>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div className="sm:col-span-5">
                   <label
@@ -2420,9 +2592,24 @@ export default function AllenamentiSection({
               </div>
 
               <div className="flex justify-end gap-2 pt-1">
+                {associazioneInModificaId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssociazioneInModificaId(null);
+                      setNoteAssociazioneTeam('');
+                    }}
+                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setPopupAssociaTeamAperto(false)}
+                  onClick={() => {
+                    setAssociazioneInModificaId(null);
+                    setPopupAssociaTeamAperto(false);
+                  }}
                   className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                 >
                   Chiudi
@@ -2434,6 +2621,8 @@ export default function AllenamentiSection({
                 >
                   {salvataggioAssociazioneInCorso
                     ? 'Salvataggio...'
+                    : associazioneInModificaId
+                    ? 'Salva modifiche'
                     : 'Salva associazione'}
                 </button>
               </div>
@@ -2483,7 +2672,14 @@ export default function AllenamentiSection({
                         );
 
                         return (
-                          <tr key={assocItem.id}>
+                          <tr
+                            key={assocItem.id}
+                            className={
+                              associazioneInModificaId === assocItem.id
+                                ? 'bg-amber-50/70'
+                                : ''
+                            }
+                          >
                             <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
                               <span className="capitalize">{spazioCollegato?.giorno}</span>{' '}
                               · <strong>{spazioCollegato?.palestraNome}</strong>
@@ -2506,15 +2702,24 @@ export default function AllenamentiSection({
                               </span>
                             </td>
                             <td className="border border-slate-300 px-2 py-1 text-center">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void gestisciRimuoviAssociazione(assocItem.id)
-                                }
-                                className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
-                              >
-                                Rimuovi
-                              </button>
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => iniziaModificaAssociazione(assocItem)}
+                                  className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
+                                >
+                                  Modifica
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void gestisciRimuoviAssociazione(assocItem.id)
+                                  }
+                                  className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                                >
+                                  Rimuovi
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
