@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import {
@@ -178,12 +179,12 @@ export default function App() {
       .map((riga, idx) => {
         const campoVal: 1 | 2 = Number(riga.campo ?? 1) === 2 ? 2 : 1;
         const oraInizioEsatta = formattaOrario(
-          estraiCampoTesto(riga, ['ora_inizio', 'ora', 'orario'])
+          estraiCampoTesto(riga, ['ora_inizio', 'oraSlot', 'ora', 'orario'])
         );
         const oraFineEsatta = formattaOrario(
-          estraiCampoTesto(riga, ['ora_fine', 'fine'])
+          estraiCampoTesto(riga, ['ora_fine', 'oraFineSlot', 'fine'])
         );
-        const rawColore = estraiCampoTesto(riga, ['colore', 'color']);
+        const rawColore = estraiCampoTesto(riga, ['colorePastello', 'colore', 'color']);
         const coloreValido =
           normalizzaColorePalette(rawColore) ??
           PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
@@ -191,13 +192,13 @@ export default function App() {
         return {
           id: String(riga.id ?? `assoc-db-${idx}`),
           assegnazioneId: String(riga.assegnazione_id ?? riga.assegnazioneId ?? ''),
-          ora: oraInizioEsatta,
-          oraFine: oraFineEsatta || undefined,
+          oraSlot: oraInizioEsatta,
+          oraFineSlot: oraFineEsatta || undefined,
           campo: campoVal,
           teamId: String(riga.team_id ?? riga.teamId ?? ''),
-          teamNome: estraiCampoTesto(riga, ['team_nome', 'squadra', 'team']),
-          colore: coloreValido,
-          note: estraiCampoTesto(riga, ['note']),
+          teamNome: estraiCampoTesto(riga, ['team_nome', 'teamNome', 'squadra', 'team']),
+          coloreTeam: coloreValido,
+          noteAllenamento: estraiCampoTesto(riga, ['note']),
         };
       })
       .filter((item) => item.assegnazioneId !== '' && item.teamNome !== '');
