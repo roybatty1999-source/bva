@@ -1,6 +1,5 @@
 export const config = {
-  // Intercetta tutte le rotte del sito
-  matcher: '/(.*)',
+  matcher: ['/(.*)'],
 };
 
 export default function middleware(request: Request): Response {
@@ -8,13 +7,11 @@ export default function middleware(request: Request): Response {
 
   if (basicAuth) {
     const authValue = basicAuth.split(' ')[1];
-    // Decodifica "utente:password" da Base64
     const decoded = atob(authValue);
     const separatorIndex = decoded.indexOf(':');
     const user = decoded.slice(0, separatorIndex);
     const pwd = decoded.slice(separatorIndex + 1);
 
-    // Legge gli utenti autorizzati dalla variabile d'ambiente su Vercel
     const validUsers = (process.env.BASIC_AUTH_USERS || '')
       .split(',')
       .map((entry) => entry.trim())
@@ -29,7 +26,6 @@ export default function middleware(request: Request): Response {
     });
 
     if (isAuthorized) {
-      // Lascia proseguire la richiesta verso i file statici di Vite/React
       return new Response(null, {
         headers: {
           'x-middleware-next': '1',
@@ -38,7 +34,6 @@ export default function middleware(request: Request): Response {
     }
   }
 
-  // Credenziali mancanti o errate: mostra la finestra di login del browser
   return new Response('Accesso riservato - Autenticazione richiesta', {
     status: 401,
     headers: {
