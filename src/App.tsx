@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import {
@@ -454,4 +453,3 @@ export default function App() {
     </div>
   );
 }
-
