@@ -121,16 +121,6 @@ export default function AllenamentiSection({
       return {};
     }
   });
-  const [associazioniAllenamenti, setAssociazioniAllenamenti] = useState<
-    AssociazioneAllenamentoTeam[]
-  >(() => {
-    try {
-      const salvate = window.localStorage.getItem(CHIAVE_STORAGE_ASSOCIAZIONI);
-      return salvate ? (JSON.parse(salvate) as AssociazioneAllenamentoTeam[]) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const coloriTeams = useMemo(
     () => costruisciMappaColoriUnivoci(listaSquadre, coloriTeamsRaw),
@@ -195,6 +185,101 @@ export default function AllenamentiSection({
       apriPopupAssociaTeam();
     }
   }, [triggerPopupAssocia]);
+
+  async function caricaAssegnazioniPalestreBollate() {
+    const { data, error } = await supabase.from('Palestre_bollate').select('*');
+    if (error) {
+      onErrore(`Errore caricamento Palestre_bollate: ${error.message}`);
+      return;
+    }
+
+    const righe = (data ?? []) as Record<string, unknown>[];
+    const mappate: AssegnazioneSpazioPalestra[] = righe
+      .map((riga, idx) => {
+        const palestraNome = estraiCampoTesto(riga, [
+          'palestra',
+          'nome_palestra',
+          'name',
+          'impianto',
+        ]);
+        const giorno = normalizzaGiornoSettimana(
+          estraiCampoTesto(riga, ['giorno', 'day', 'giorno_settimana'])
+        );
+        const oraInizio = formattaOrario(
+          estraiCampoTesto(riga, [
+            'ora_inizio',
+            'inizio',
+            'orario_inizio',
+            'dalle',
+          ])
+        );
+        const oraFine = formattaOrario(
+          estraiCampoTesto(riga, ['ora_fine', 'fine', 'orario_fine', 'alle'])
+        );
+        const doppioCampo = estraiBooleano(
+          riga.doppio_campo ?? riga.doppioCampo ?? riga.due_campi ?? false
+        );
+        const noteSpazio = estraiCampoTesto(riga, ['note', 'descrizione']);
+
+        return {
+          id: String(riga.id ?? `spazio-${idx}`),
+          palestraNome,
+          giorno,
+          oraInizio,
+          oraFine,
+          doppioCampo,
+          note: noteSpazio,
+        };
+      })
+      .filter((item) => item.palestraNome !== '' && item.giorno !== '')
+      .sort((a, b) => {
+        const idxGiornoA = GIORNI_ALLENAMENTO_ORDINATI.indexOf(a.giorno);
+        const idxGiornoB = GIORNI_ALLENAMENTO_ORDINATI.indexOf(b.giorno);
+        if (idxGiornoA !== idxGiornoB) return idxGiornoA - idxGiornoB;
+        const cmpPalestra = a.palestraNome.localeCompare(b.palestraNome, 'it');
+        if (cmpPalestra !== 0) return cmpPalestra;
+        return a.oraInizio.localeCompare(b.oraInizio);
+      });
+
+    setAssegnazioniPalestre(mappate);
+  }
+
+  async function caricaAssociazioniAllenamentiDb() {
+    const { data, error } = await supabase.from('allenamenti_teams').select('*');
+    if (error) return;
+
+    const righe = (data ?? []) as Record<string, unknown>[];
+    const mappate: AssociazioneAllenamentoTeam[] = righe
+      .map((riga, idx) => {
+        const campoVal: 1 | 2 = Number(riga.campo ?? 1) === 2 ? 2 : 1;
+        const oraInizioEsatta = formattaOrario(
+          estraiCampoTesto(riga, ['ora_inizio', 'oraSlot', 'ora', 'orario'])
+        );
+        const oraFineEsatta = formattaOrario(
+          estraiCampoTesto(riga, ['ora_fine', 'oraFineSlot', 'fine'])
+        );
+        const rawColore = estraiCampoTesto(riga, ['colorePastello', 'colore', 'color']);
+        const coloreValido =
+          normalizzaColorePalette(rawColore) ??
+          PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
+
+        return {
+          id: String(riga.id ?? `assoc-db-${idx}`),
+          assegnazioneId: String(riga.assegnazione_id ?? riga.assegnazioneId ?? ''),
+          oraSlot: oraInizioEsatta,
+          oraFineSlot: oraFineEsatta || undefined,
+          campo: campoVal,
+          teamId: String(riga.team_id ?? riga.teamId ?? ''),
+          teamNome: estraiCampoTesto(riga, ['team_nome', 'teamNome', 'squadra', 'team']),
+          coloreTeam: coloreValido,
+          noteAllenamento: estraiCampoTesto(riga, ['note']),
+        };
+      })
+      .filter((item) => item.assegnazioneId !== '' && item.teamNome !== '');
+
+    setAssociazioniAllenamenti(mappate);
+  }
+
   function ottieniColoreTeam(teamId: string, indiceFallback = 0): string {
     if (teamId && coloriTeams[teamId]) {
       return coloriTeams[teamId];
