@@ -115,6 +115,7 @@ export default function CalendarioSection({
   onErrore,
   onSuccesso,
 }: CalendarioSectionProps) {
+  const [listaEventi, setListaEventi] = useState<string[]>([]);
   const [erroreModaleAggiunta, setErroreModaleAggiunta] = useState<string>('');
 
   const [popupPalestra, setPopupPalestra] = useState<InfoPopupPalestra | null>(null);
