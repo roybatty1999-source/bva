@@ -1357,11 +1357,32 @@ export default function AllenamentiSection({
             partita: gara,
           }));
 
-        const combinate = [...vociAllenamento, ...vociPartita].sort((a, b) => {
-          const diffInizio = orarioInMinuti(a.oraInizio) - orarioInMinuti(b.oraInizio);
-          if (diffInizio !== 0) return diffInizio;
-          return orarioInMinuti(a.oraFine) - orarioInMinuti(b.oraFine);
-        });
+        const vociAllenamentoSenzaSovrapposizione = vociAllenamento.filter(
+          (slotItem) => {
+            const slotStart = orarioInMinuti(slotItem.oraInizio);
+            const slotEnd = orarioInMinuti(slotItem.oraFine);
+            if (Number.isNaN(slotStart) || Number.isNaN(slotEnd)) return true;
+
+            const occupatoDaPartita = vociPartita.some((garaItem) => {
+              const garaStart = orarioInMinuti(garaItem.oraInizio);
+              const garaEnd = orarioInMinuti(garaItem.oraFine);
+              if (Number.isNaN(garaStart) || Number.isNaN(garaEnd)) return false;
+
+              return slotStart < garaEnd && slotEnd > garaStart;
+            });
+
+            return !occupatoDaPartita;
+          }
+        );
+
+        const combinate = [...vociAllenamentoSenzaSovrapposizione, ...vociPartita].sort(
+          (a, b) => {
+            const diffInizio =
+              orarioInMinuti(a.oraInizio) - orarioInMinuti(b.oraInizio);
+            if (diffInizio !== 0) return diffInizio;
+            return orarioInMinuti(a.oraFine) - orarioInMinuti(b.oraFine);
+          }
+        );
 
         mappa.set(`${giornoItem}|${col.chiaveColonna}`, combinate);
       });
@@ -1672,12 +1693,12 @@ export default function AllenamentiSection({
                 per aggiungere una palestra e i relativi orari.
               </div>
             ) : (
-              <table className="w-full border-collapse text-left text-xs">
+              <table className="w-full min-w-max border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-slate-800 text-[11px] font-bold text-white">
                     <th
                       rowSpan={2}
-                      className="sticky top-0 left-0 z-30 w-32 border-r-2 border-b-2 border-slate-900 bg-slate-900 px-3 py-2 text-left text-white"
+                      className="sticky top-0 left-0 z-30 w-32 min-w-[128px] border-r-2 border-b-2 border-slate-900 bg-slate-900 px-3 py-2 text-left align-middle leading-snug text-white"
                     >
                       Giorno
                     </th>
@@ -1685,9 +1706,9 @@ export default function AllenamentiSection({
                       <th
                         key={gruppo.chiavePalestra}
                         colSpan={gruppo.doppioCampo ? 2 : 1}
-                        className="sticky top-0 z-20 min-w-[180px] border-b border-r-2 border-slate-600 bg-slate-800 px-3 py-2 text-center font-bold text-white"
+                        className="sticky top-0 z-20 min-w-[200px] border-b border-r-2 border-slate-600 bg-slate-800 px-3 py-2 text-center font-bold leading-snug text-white"
                       >
-                        {gruppo.palestraNome}
+                        <span className="block break-words">{gruppo.palestraNome}</span>
                       </th>
                     ))}
                   </tr>
@@ -1701,7 +1722,7 @@ export default function AllenamentiSection({
                       return (
                         <th
                           key={col.chiaveColonna}
-                          className={`sticky top-[33px] z-20 border-b-2 border-slate-400 bg-slate-200 px-2 py-1 text-center ${
+                          className={`sticky top-[36px] z-20 min-w-[100px] border-b-2 border-slate-400 bg-slate-200 px-2 py-1 text-center leading-snug whitespace-nowrap ${
                             fineGruppo
                               ? 'border-r-2 border-r-slate-600'
                               : 'border-r border-r-slate-300'
