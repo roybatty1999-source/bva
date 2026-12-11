@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
-import {
+import type {
   TipoCampoGara,
   ModalitaFiltroPeriodo,
   SezionePrincipale,
