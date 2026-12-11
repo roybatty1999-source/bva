@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
-import {
+import type {
   AssegnazioneSpazioPalestra,
   AssociazioneAllenamentoTeam,
   OpzioneEntita,
