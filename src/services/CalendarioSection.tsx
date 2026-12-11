@@ -115,6 +115,7 @@ export default function CalendarioSection({
   onErrore,
   onSuccesso,
 }: CalendarioSectionProps) {
+  const [listaStaff, setListaStaff] = useState<string[]>([]);
   const [listaAvversari, setListaAvversari] = useState<string[]>([]);
   const [listaEventi, setListaEventi] = useState<string[]>([]);
   const [erroreModaleAggiunta, setErroreModaleAggiunta] = useState<string>('');
@@ -2850,5 +2851,3 @@ export default function CalendarioSection({
     </>
   );
 }
-
-
