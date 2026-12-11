@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type{
+import type {
   TipoCampoGara,
   ModalitaFiltroPeriodo,
   SezionePrincipale,
@@ -30,7 +30,9 @@ import type{
 export const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function normalizzaUuidNullable(valore: string | null | undefined): string | null {
+export function normalizzaUuidNullable(
+  valore: string | null | undefined
+): string | null {
   if (!valore) return null;
   const pulito = valore.trim();
   if (!pulito) return null;
@@ -68,7 +70,14 @@ export const ARTICOLI_MAGAZZINO: ArticoloMagazzino[] = [
   'Calzoncini',
 ];
 
-export const TAGLIE_MAGAZZINO: TagliaMagazzino[] = ['S', 'M', 'L', 'XL', 'XXL', 'Unica'];
+export const TAGLIE_MAGAZZINO: TagliaMagazzino[] = [
+  'S',
+  'M',
+  'L',
+  'XL',
+  'XXL',
+  'Unica',
+];
 
 export function articoloSenzaTaglia(articolo: ArticoloMagazzino): boolean {
   return articolo === 'Borse' || articolo === 'Zaini';
@@ -179,7 +188,11 @@ export function calcolaStatoConEsclusione(
   return calcolaStatoGiacenzeMagazzino(elencoValutato);
 }
 
-export const PALETTE_COLORI_SQUADRE: { nomeColore: string; hex: string; bordo: string }[] = [
+export const PALETTE_COLORI_SQUADRE: {
+  nomeColore: string;
+  hex: string;
+  bordo: string;
+}[] = [
   { nomeColore: 'Terracotta', hex: '#f4a261', bordo: '#c2591b' },
   { nomeColore: 'Turchese', hex: '#5eead4', bordo: '#0f766e' },
   { nomeColore: 'Malva', hex: '#e879f9', bordo: '#a21caf' },
@@ -323,7 +336,14 @@ export function dataGgMmAaaaValida(dataGgMmAaaa: string): boolean {
   const giorno = Number(match[1]);
   const mese = Number(match[2]);
   const anno = Number(match[3]);
-  if (mese < 1 || mese > 12 || giorno < 1 || giorno > 31 || anno < 1900 || anno > 2100) {
+  if (
+    mese < 1 ||
+    mese > 12 ||
+    giorno < 1 ||
+    giorno > 31 ||
+    anno < 1900 ||
+    anno > 2100
+  ) {
     return false;
   }
   const dataVerifica = new Date(anno, mese - 1, giorno);
@@ -494,7 +514,9 @@ export function orarioRientraInFascia(
   return minPartita >= minInizio && minPartita < minFine;
 }
 
-export function formattaIndirizzoPalestra(palestra?: PalestraDettaglio | null): string {
+export function formattaIndirizzoPalestra(
+  palestra?: PalestraDettaglio | null
+): string {
   if (!palestra) return '';
   const partiLocalita: string[] = [];
   if (palestra.comune.trim() !== '') {
@@ -509,8 +531,12 @@ export function formattaIndirizzoPalestra(palestra?: PalestraDettaglio | null): 
 }
 
 export function badgeCampoClasse(campo: TipoCampoGara): string {
-  if (campo === 'Casa') return 'bg-emerald-50 text-emerald-900 border border-emerald-200';
-  if (campo === 'Trasferta') return 'bg-sky-50 text-sky-900 border border-sky-200';
+  if (campo === 'Casa') {
+    return 'bg-emerald-50 text-emerald-900 border border-emerald-200';
+  }
+  if (campo === 'Trasferta') {
+    return 'bg-sky-50 text-sky-900 border border-sky-200';
+  }
   return 'bg-amber-50 text-amber-900 border border-amber-200';
 }
 
@@ -590,8 +616,127 @@ export function stessaPalestraConfronto(
   return nomeA !== '' && nomeA === nomeB;
 }
 
+export type ChiaveColonnaStaffStampa =
+  | 'allenatore'
+  | 'secondoAllenatore'
+  | 'dirigente'
+  | 'refertista'
+  | 'dae'
+  | 'addettoArbitro'
+  | 'arbitro';
+
+export interface EsitoSovrapposizioneStaffStampa {
+  haConflitti: boolean;
+  colonneConflitto: Record<ChiaveColonnaStaffStampa, boolean>;
+  /** Chiave `${partita.id}|${chiaveColonna}` per evidenziare in rosso il nome nella stampa */
+  celleInConflitto: Set<string>;
+  totaleSovrapposizioni: number;
+}
+
+export function estraiValoreRuoloStampa(
+  partita: PartitaRecord,
+  chiave: ChiaveColonnaStaffStampa
+): string {
+  const grezza = partita as unknown as Record<string, unknown>;
+  switch (chiave) {
+    case 'allenatore':
+      return String(partita.allenatore ?? '').trim();
+    case 'secondoAllenatore':
+      return String(
+        partita.secondoAllenatore || grezza.secondo_allenatore || ''
+      ).trim();
+    case 'dirigente':
+      return String(partita.dirigente ?? '').trim();
+    case 'refertista':
+      return String(partita.refertista ?? '').trim();
+    case 'dae':
+      return String(partita.dae ?? '').trim();
+    case 'addettoArbitro':
+      return String(
+        partita.addettoArbitro || grezza.addetto_arbitro || ''
+      ).trim();
+    case 'arbitro':
+      return String(partita.arbitro ?? '').trim();
+  }
+}
+
+export function analizzaSovrapposizioniStaffSettimana(
+  righePartite: PartitaRecord[]
+): EsitoSovrapposizioneStaffStampa {
+  const colonneConflitto: Record<ChiaveColonnaStaffStampa, boolean> = {
+    allenatore: false,
+    secondoAllenatore: false,
+    dirigente: false,
+    refertista: false,
+    dae: false,
+    addettoArbitro: false,
+    arbitro: false,
+  };
+
+  const chiaviStaff: ChiaveColonnaStaffStampa[] = [
+    'allenatore',
+    'secondoAllenatore',
+    'dirigente',
+    'refertista',
+    'dae',
+    'addettoArbitro',
+    'arbitro',
+  ];
+
+  const celleInConflitto = new Set<string>();
+  const coppieConflittoUniche = new Set<string>();
+
+  for (let i = 0; i < righePartite.length; i += 1) {
+    const garaA = righePartite[i];
+    const dataA = normalizzaDataGgMmAaaa(garaA.data);
+    const oraA = formattaOrario(garaA.orario);
+    if (!dataA || !oraA) continue;
+
+    for (let j = i + 1; j < righePartite.length; j += 1) {
+      const garaB = righePartite[j];
+      const dataB = normalizzaDataGgMmAaaa(garaB.data);
+      const oraB = formattaOrario(garaB.orario);
+      if (!dataB || !oraB) continue;
+
+      // Stesso giorno e stesso orario (anche su ruoli/funzioni differenti)
+      if (dataA !== dataB || oraA !== oraB) continue;
+
+      chiaviStaff.forEach((colA) => {
+        const personaA = estraiValoreRuoloStampa(garaA, colA);
+        if (!personaA) return;
+        const normA = normalizzaTesto(personaA);
+
+        chiaviStaff.forEach((colB) => {
+          const personaB = estraiValoreRuoloStampa(garaB, colB);
+          if (!personaB) return;
+          if (normalizzaTesto(personaB) === normA) {
+            colonneConflitto[colA] = true;
+            colonneConflitto[colB] = true;
+            celleInConflitto.add(`${garaA.id}|${colA}`);
+            celleInConflitto.add(`${garaB.id}|${colB}`);
+
+            const idMin = garaA.id < garaB.id ? garaA.id : garaB.id;
+            const idMax = garaA.id < garaB.id ? garaB.id : garaA.id;
+            coppieConflittoUniche.add(`${dataA}|${oraA}|${normA}|${idMin}|${idMax}`);
+          }
+        });
+      });
+    }
+  }
+
+  const haConflitti = chiaviStaff.some((col) => colonneConflitto[col]);
+
+  return {
+    haConflitti,
+    colonneConflitto,
+    celleInConflitto,
+    totaleSovrapposizioni: coppieConflittoUniche.size,
+  };
+}
+
 export function estraiAssegnazioniStaff(gara: {
   allenatore: string;
+  secondoAllenatore?: string;
   dirigente: string;
   refertista: string;
   dae: string;
@@ -600,6 +745,7 @@ export function estraiAssegnazioniStaff(gara: {
 }): { ruolo: string; persona: string; chiave: string }[] {
   const ruoli: { ruolo: string; valore: string }[] = [
     { ruolo: 'Allenatore', valore: gara.allenatore },
+    { ruolo: '2° Allenatore', valore: gara.secondoAllenatore ?? '' },
     { ruolo: 'Dirigente', valore: gara.dirigente },
     { ruolo: 'Refertista', valore: gara.refertista },
     { ruolo: 'DAE', valore: gara.dae },
@@ -624,6 +770,7 @@ export function estraiAssegnazioniStaff(gara: {
 export function trovaConflittiStaffGiorno(
   staffGara: {
     allenatore: string;
+    secondoAllenatore?: string;
     dirigente: string;
     refertista: string;
     dae: string;
@@ -631,16 +778,27 @@ export function trovaConflittiStaffGiorno(
     arbitro: string;
   },
   altrePartiteGiorno: PartitaRecord[],
-  dataGiorno: string
+  dataGiorno: string,
+  orarioGara?: string
 ): SegnalazioneGara[] {
   const assegnazioniA = estraiAssegnazioniStaff(staffGara);
   if (assegnazioniA.length === 0) return [];
 
+  const orarioRiferimento = orarioGara ? formattaOrario(orarioGara) : '';
   const segnalazioni: SegnalazioneGara[] = [];
   const giaSegnalate = new Set<string>();
 
   assegnazioniA.forEach((assegnazioneA) => {
     altrePartiteGiorno.forEach((garaB) => {
+      const orarioB = formattaOrario(garaB.orario);
+      if (
+        orarioRiferimento &&
+        orarioB &&
+        orarioRiferimento !== orarioB
+      ) {
+        return;
+      }
+
       const assegnazioniB = estraiAssegnazioniStaff(garaB);
       assegnazioniB.forEach((assegnazioneB) => {
         if (assegnazioneA.chiave === assegnazioneB.chiave) {
@@ -648,14 +806,13 @@ export function trovaConflittiStaffGiorno(
           if (giaSegnalate.has(chiaveUnica)) return;
           giaSegnalate.add(chiaveUnica);
 
-          const orarioB = formattaOrario(garaB.orario);
           const orarioTesto = orarioB ? ` alle ${orarioB}` : '';
           const palestraTesto = garaB.palestra ? ` presso ${garaB.palestra}` : '';
           const squadraTesto = garaB.squadra ? ` (${garaB.squadra})` : '';
 
           segnalazioni.push({
             tipo: 'stessoStaffGiorno',
-            titolo: 'Stesso membro dello staff nello stesso giorno',
+            titolo: 'Sovrapposizione membro dello staff',
             dettaglio: `${assegnazioneA.persona} (${assegnazioneA.ruolo}) è impegnato anche come ${assegnazioneB.ruolo} il ${dataGiorno}${orarioTesto}${squadraTesto}${palestraTesto}.`,
           });
         }
@@ -810,7 +967,8 @@ export function analizzaConflittiElenco(
     const segnalazioniStaff = trovaConflittiStaffGiorno(
       garaA,
       altreGareGiorno,
-      garaA.data
+      garaA.data,
+      orarioPulitoA
     );
     segnalazioniStaff.forEach((segStaff) => {
       segnalazioniA.push(segStaff);
@@ -854,14 +1012,28 @@ export function escapeHtmlStampa(valore: string): string {
 
 export function apriStampaSettimanale(
   righePartite: PartitaRecord[],
-  etichettaSettimana: string
+  etichettaSettimana: string,
+  analisiStaffOverride?: EsitoSovrapposizioneStaffStampa
 ) {
   const finestraStampa = window.open('', '_blank', 'width=1280,height=800');
   if (!finestraStampa) return;
 
+  const analisiStaff =
+    analisiStaffOverride ?? analizzaSovrapposizioniStaffSettimana(righePartite);
+
+  const colonneStaff: { chiave: ChiaveColonnaStaffStampa; etichetta: string }[] = [
+    { chiave: 'allenatore', etichetta: 'Allenatore' },
+    { chiave: 'secondoAllenatore', etichetta: '2° Allenatore' },
+    { chiave: 'dirigente', etichetta: 'Dirigente' },
+    { chiave: 'refertista', etichetta: 'Refertista' },
+    { chiave: 'dae', etichetta: 'DAE' },
+    { chiave: 'addettoArbitro', etichetta: 'Addetto Arbitro' },
+    { chiave: 'arbitro', etichetta: 'Arbitro' },
+  ];
+
   const righeTabellaHtml = righePartite
     .map((partita) => {
-      const celle = [
+      const celleBase = [
         partita.numero || '—',
         partita.evento || '—',
         normalizzaDataGgMmAaaa(partita.data) || '—',
@@ -871,16 +1043,24 @@ export function apriStampaSettimanale(
         partita.avversario || '—',
         partita.casa || '—',
         partita.palestra || '—',
-        partita.allenatore || '—',
-        partita.dirigente || '—',
-        partita.refertista || '—',
-        partita.dae || '—',
-        partita.addettoArbitro || '—',
-        partita.arbitro || '—',
-      ];
-      return `<tr>${celle
+      ]
         .map((valore) => `<td>${escapeHtmlStampa(valore)}</td>`)
-        .join('')}</tr>`;
+        .join('');
+
+      const celleStaffHtml = colonneStaff
+        .map((col) => {
+          const valore = estraiValoreRuoloStampa(partita, col.chiave) || '—';
+          const inSovrapposizione = analisiStaff.celleInConflitto.has(
+            `${partita.id}|${col.chiave}`
+          );
+          if (inSovrapposizione) {
+            return `<td class="cellaStaffConflitto">${escapeHtmlStampa(valore)}</td>`;
+          }
+          return `<td>${escapeHtmlStampa(valore)}</td>`;
+        })
+        .join('');
+
+      return `<tr>${celleBase}${celleStaffHtml}</tr>`;
     })
     .join('');
 
@@ -894,13 +1074,21 @@ export function apriStampaSettimanale(
     'Avversario',
     'Campo',
     'Palestra',
-    'Allenatore',
-    'Dirigente',
-    'Refertista',
-    'DAE',
-    'Addetto Arbitro',
-    'Arbitro',
+    ...colonneStaff.map((col) => col.etichetta),
   ];
+
+  const celleRiepilogoPrimaStaff = `<td colspan="9" class="riepilogoLabel">Stato sovrapposizioni staff</td>`;
+
+  const celleRiepilogoStaff = colonneStaff
+    .map((col) => {
+      const inConflitto = Boolean(analisiStaff.colonneConflitto[col.chiave]);
+      const classeStato = inConflitto ? 'statoRosso' : 'statoVerde';
+      const testoStato = inConflitto ? 'Sovrapposizione' : 'OK';
+      return `<td class="${classeStato}">${testoStato}</td>`;
+    })
+    .join('');
+
+  const rigaRiepilogoHtml = `<tr class="rigaRiepilogoStaff">${celleRiepilogoPrimaStaff}${celleRiepilogoStaff}</tr>`;
 
   const sottotitoloSettimana = etichettaSettimana
     ? `Settimana: ${escapeHtmlStampa(etichettaSettimana)}`
@@ -919,7 +1107,11 @@ export function apriStampaSettimanale(
     table { width: 100%; border-collapse: collapse; }
     th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: left; white-space: nowrap; }
     th { background: #e2e8f0; font-weight: 700; font-size: 10.5px; }
-    tr:nth-child(even) td { background: #f8fafc; }
+    tr:nth-child(even) td:not(.statoVerde):not(.statoRosso):not(.riepilogoLabel):not(.cellaStaffConflitto) { background: #f8fafc; }
+    .cellaStaffConflitto { background: #dc2626 !important; color: #ffffff !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .riepilogoLabel { background: #f1f5f9; font-weight: 700; text-align: right; }
+    .statoVerde { background: #16a34a !important; color: #ffffff !important; font-weight: 700; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .statoRosso { background: #dc2626 !important; color: #ffffff !important; font-weight: 700; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .barraAzioni { margin-bottom: 10px; }
     .barraAzioni button { padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
     @media print { .barraAzioni { display: none; } body { padding: 0; } }
@@ -930,7 +1122,11 @@ export function apriStampaSettimanale(
     <button type="button" onclick="window.print()">Stampa ora</button>
   </div>
   <h1>Gestione Sportiva Bollate Volley Academy 2026/27 — Partite Settimana</h1>
-  <p>${sottotitoloSettimana} · Totale gare: ${righePartite.length}</p>
+  <p>${sottotitoloSettimana} · Totale gare: ${righePartite.length}${
+    analisiStaff.haConflitti
+      ? ` · <strong>Attenzione: ${analisiStaff.totaleSovrapposizioni} sovrapposizioni staff rilevate</strong>`
+      : ' · Nessuna sovrapposizione staff rilevata'
+  }</p>
   <table>
     <thead>
       <tr>${intestazioni.map((col) => `<th>${escapeHtmlStampa(col)}</th>`).join('')}</tr>
@@ -941,6 +1137,9 @@ export function apriStampaSettimanale(
         `<tr><td colspan="${intestazioni.length}" style="text-align:center;">Nessuna partita trovata per la settimana selezionata.</td></tr>`
       }
     </tbody>
+    <tfoot>
+      ${rigaRiepilogoHtml}
+    </tfoot>
   </table>
 </body>
 </html>`);
@@ -1026,7 +1225,9 @@ export function CampoRicercabile({
       {aperto && (
         <ul className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded border border-slate-300 bg-white py-1 text-xs shadow-lg">
           {opzioniFiltrate.length === 0 ? (
-            <li className="px-2.5 py-1.5 text-slate-500">Nessun risultato trovato</li>
+            <li className="px-2.5 py-1.5 text-slate-500">
+              Nessun risultato trovato
+            </li>
           ) : (
             opzioniFiltrate.map((opzioneItem) => {
               const selezionata =
@@ -1062,5 +1263,3 @@ export function CampoRicercabile({
     </div>
   );
 }
-
-

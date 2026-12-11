@@ -23,6 +23,16 @@ import CalendarioSection from './services/CalendarioSection';
 import AllenamentiSection from './services/AllenamentiSection';
 import MagazzinoSection from './services/MagazzinoSection';
 
+type CapitoloHelp = 'copertina' | '1' | '2' | '3' | '4';
+
+const CAPITOLI_HELP: { id: CapitoloHelp; etichetta: string }[] = [
+  { id: 'copertina', etichetta: 'Intestazione' },
+  { id: '1', etichetta: '1. Calendario' },
+  { id: '2', etichetta: '2. Palestre / Allenamenti' },
+  { id: '3', etichetta: '3. Magazzino' },
+  { id: '4', etichetta: '4. Pulsanti per Servizio' },
+];
+
 function pulisciEtichettaVoce(etichetta: string): string {
   return etichetta.replace(/^(nuov[ao]|nuov[ie])\s+/i, '').trim();
 }
@@ -51,6 +61,8 @@ export default function App() {
   const contenitoreMenuAggiunteRef = useRef<HTMLDivElement | null>(null);
 
   const [mostraPartiteDisputate, setMostraPartiteDisputate] = useState<boolean>(false);
+  const [modaleHelpAperta, setModaleHelpAperta] = useState<boolean>(false);
+  const [capitoloHelpAttivo, setCapitoloHelpAttivo] = useState<CapitoloHelp>('copertina');
   const [triggerControlloCalendario, setTriggerControlloCalendario] = useState<number>(0);
   const [triggerPopupSpazi, setTriggerPopupSpazi] = useState<number>(0);
   const [triggerPopupAssocia, setTriggerPopupAssocia] = useState<number>(0);
@@ -239,6 +251,11 @@ export default function App() {
     setModaleAggiuntaAperta(tipo);
   }
 
+  function apriModaleHelp() {
+    setCapitoloHelpAttivo('copertina');
+    setModaleHelpAperta(true);
+  }
+
   const calendarioAttivo = sezioneAttiva === 'calendario';
   const allenamentiAttivo = sezioneAttiva === 'allenamenti';
   const magazzinoAttivo = sezioneAttiva === 'magazzino';
@@ -256,6 +273,14 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2">
             {calendarioAttivo && (
               <>
+                <button
+                  type="button"
+                  onClick={apriModaleHelp}
+                  className="rounded border border-slate-400 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-100"
+                >
+                  Help
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setMostraPartiteDisputate((prev) => !prev)}
@@ -473,6 +498,427 @@ export default function App() {
           )}
         </div>
       </div>
+
+      {modaleHelpAperta && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloModaleHelp"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded border border-slate-300 bg-white shadow-xl">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-3">
+              <div>
+                <p className="text-xs font-bold tracking-wide text-[#1E3A5F]">
+                  GESTIONE SPORTIVA BOLLATE VOLLEY ACADEMY
+                </p>
+                <h2
+                  id="titoloModaleHelp"
+                  className="text-sm font-semibold text-slate-700"
+                >
+                  Guida Completa alle Funzionalità per l&apos;Utente
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setModaleHelpAperta(false)}
+                className="rounded border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Chiudi
+              </button>
+            </div>
+
+            <nav
+              aria-label="Capitoli della guida"
+              className="flex flex-wrap gap-1.5 border-b border-slate-200 bg-white px-5 py-2.5"
+            >
+              {CAPITOLI_HELP.map((cap) => {
+                const attivo = capitoloHelpAttivo === cap.id;
+                return (
+                  <button
+                    key={cap.id}
+                    type="button"
+                    onClick={() => setCapitoloHelpAttivo(cap.id)}
+                    className={`rounded border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      attivo
+                        ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {cap.etichetta}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="flex-1 overflow-y-auto p-5 text-xs leading-relaxed text-slate-800">
+              {capitoloHelpAttivo === 'copertina' && (
+                <section className="flex min-h-[320px] flex-col justify-center rounded bg-[#1E3A5F] p-8 text-white">
+                  <h3 className="text-2xl font-bold tracking-tight">
+                    GESTIONE SPORTIVA BOLLATE VOLLEY ACADEMY
+                  </h3>
+                  <p className="mt-3 text-sm font-semibold text-slate-200">
+                    Guida Completa alle Funzionalità per l&apos;Utente
+                  </p>
+                  <p className="mt-5 max-w-2xl text-xs leading-relaxed text-slate-100">
+                    Questa guida raccoglie in modo semplice e chiaro tutto ciò che
+                    puoi fare con il gestionale, suddiviso nei tre servizi
+                    principali: Calendario, Palestre / Allenamenti e Magazzino,
+                    insieme all&apos;elenco completo dei pulsanti e delle loro
+                    funzionalità.
+                  </p>
+                  <p className="mt-6 text-xs text-slate-300">
+                    Servizi inclusi: Calendario · Palestre / Allenamenti ·
+                    Magazzino
+                  </p>
+                </section>
+              )}
+
+              {capitoloHelpAttivo === '1' && (
+                <section className="space-y-3">
+                  <h3 className="border-b-2 border-[#1E3A5F] pb-1.5 text-sm font-bold text-[#1E3A5F]">
+                    <span className="mr-1.5 text-[#0F766E]">1.</span>
+                    Servizio Calendario
+                  </h3>
+                  <p className="text-slate-700">
+                    Permette di organizzare tutte le partite della stagione,
+                    assegnare lo staff, individuare eventuali sovrapposizioni o
+                    conflitti e stampare il riepilogo settimanale.
+                  </p>
+                  <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                      <strong>
+                        Inserimento, modifica ed eliminazione delle partite:
+                      </strong>{' '}
+                      puoi gestire numero gara, evento, squadra, avversario, data
+                      (con selettore rapido a calendario e calcolo automatico del
+                      giorno della settimana), orario, campo (Casa, Trasferta,
+                      N/A), palestra (con visualizzazione immediata di indirizzo,
+                      comune e provincia), ruoli dello staff e note.
+                    </li>
+                    <li>
+                      <strong>Compilazione automatica dello staff:</strong> quando
+                      scegli una squadra, vengono compilati in automatico i
+                      nominativi associati ai ruoli Allenatore, 2° Allenatore,
+                      Dirigente, Refertista, DAE e Addetto Arbitro, lasciandoti
+                      la libertà di modificare i campi e inserire
+                      l&apos;Arbitro.
+                    </li>
+                    <li>
+                      <strong>Controllo conflitti e sovrapposizioni:</strong> il
+                      sistema ti avvisa in caso di criticità durante il
+                      salvataggio o la verifica del calendario:
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                        <li>
+                          <strong>Stessa squadra nello stesso giorno:</strong> se
+                          una squadra ha più partite nella stessa data.
+                        </li>
+                        <li>
+                          <strong>Stessa palestra nello stesso orario:</strong> se
+                          due partite sono previste nello stesso impianto alla
+                          stessa ora.
+                        </li>
+                        <li>
+                          <strong>Sovrapposizioni dello staff:</strong> se una
+                          stessa persona risulta impegnata nello stesso giorno e
+                          nello stesso orario su due partite, sia con lo stesso
+                          ruolo sia con ruoli diversi (ad esempio Dirigente in
+                          una gara e Refertista in un&apos;altra contemporanea).
+                        </li>
+                        <li>
+                          <strong>Coincidenza con gli allenamenti:</strong> se
+                          l&apos;orario della gara coincide con un allenamento
+                          della stessa squadra o con l&apos;occupazione della
+                          palestra.
+                        </li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>Stato variazione gara (Var):</strong> un
+                      interruttore rapido permette di segnalare le partite in
+                      variazione e metterle in evidenza.
+                    </li>
+                    <li>
+                      <strong>Dettaglio rapido su ogni partita:</strong> puoi
+                      consultare in un attimo indirizzo della palestra, staff
+                      assegnato e note della gara.
+                    </li>
+                    <li>
+                      <strong>Filtri e partite disputate:</strong> puoi filtrare
+                      le gare per numero, periodo (mese, settimana da lunedì a
+                      domenica, giorno), giorno della settimana, evento,
+                      avversario, palestra, squadra, campo o sole partite in
+                      conflitto, oltre a scegliere se mostrare o nascondere le
+                      partite già disputate.
+                    </li>
+                    <li>
+                      <strong>
+                        Stampa settimanale e segnalazione delle sovrapposizioni:
+                      </strong>{' '}
+                      quando filtri per settimana, puoi stampare il prospetto
+                      settimanale con:
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                        <li>
+                          <strong>Evidenziazione in rosso:</strong> il
+                          nominativo dello staff in sovrapposizione nello stesso
+                          giorno e orario viene evidenziato con sfondo rosso.
+                        </li>
+                        <li>
+                          <strong>Riga finale di controllo per colonna:</strong>{' '}
+                          in fondo a ciascuna colonna dello staff (da Allenatore
+                          ad Arbitro) compare una riga di riepilogo in verde o
+                          rosso a seconda della presenza di sovrapposizioni.
+                        </li>
+                        <li>
+                          <strong>Pulsante Stampa:</strong> si colora di rosso
+                          solo quando hai selezionato una settimana e in quella
+                          settimana sono presenti sovrapposizioni dello staff.
+                        </li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>Gestione archivi e anagrafiche:</strong> puoi
+                      aggiungere e aggiornare facilmente Squadre, Eventi,
+                      Avversari, Staff e Palestre.
+                    </li>
+                  </ul>
+                </section>
+              )}
+
+              {capitoloHelpAttivo === '2' && (
+                <section className="space-y-3">
+                  <h3 className="border-b-2 border-[#1E3A5F] pb-1.5 text-sm font-bold text-[#1E3A5F]">
+                    <span className="mr-1.5 text-[#0F766E]">2.</span>
+                    Servizio Palestre / Allenamenti
+                  </h3>
+                  <p className="text-slate-700">
+                    Consente di pianificare l&apos;utilizzo degli impianti
+                    sportivi e la distribuzione delle squadre nei vari giorni e
+                    fasce orarie.
+                  </p>
+                  <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                      <strong>Gestione spazi e fasce orarie:</strong> puoi
+                      organizzare giorni, fasce orarie e slot di allenamento,
+                      tenendo conto delle palestre a singolo o doppio campo.
+                    </li>
+                    <li>
+                      <strong>Associazione squadre agli allenamenti:</strong> puoi
+                      assegnare le squadre agli orari e ai campi disponibili,
+                      distinguendole visivamente tramite colori dedicati.
+                    </li>
+                    <li>
+                      <strong>Incrocio con le partite:</strong> gli allenamenti
+                      programmati vengono confrontati con il calendario gare per
+                      segnalare eventuali coincidenze.
+                    </li>
+                  </ul>
+                </section>
+              )}
+
+              {capitoloHelpAttivo === '3' && (
+                <section className="space-y-3">
+                  <h3 className="border-b-2 border-[#1E3A5F] pb-1.5 text-sm font-bold text-[#1E3A5F]">
+                    <span className="mr-1.5 text-[#0F766E]">3.</span>
+                    Servizio Magazzino
+                  </h3>
+                  <p className="text-slate-700">
+                    Permette di tenere sotto controllo l&apos;abbigliamento e il
+                    materiale sportivo, seguendo ogni movimento dalla ricezione
+                    alla consegna.
+                  </p>
+                  <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                      <strong>Articoli e taglie:</strong> gestisce Felpe, Borse,
+                      Zaini, Magliette da gara, Magliette pregara, Polo, T-shirt
+                      e Calzoncini, con le taglie S, M, L, XL, XXL e Unica
+                      (senza richiesta di taglia per Borse e Zaini).
+                    </li>
+                    <li>
+                      <strong>Movimenti di magazzino:</strong> puoi registrare
+                      nuovi arrivi (carichi), assegnazioni in attesa di consegna
+                      e consegne effettuate (distribuzioni).
+                    </li>
+                    <li>
+                      <strong>Situazione giacenze sempre aggiornata:</strong> il
+                      sistema calcola in automatico il totale presente in
+                      magazzino, quanto è assegnato in attesa di consegna, la
+                      disponibilità ancora libera e il totale già distribuito.
+                    </li>
+                  </ul>
+                </section>
+              )}
+
+              {capitoloHelpAttivo === '4' && (
+                <section className="space-y-4">
+                  <h3 className="border-b-2 border-[#1E3A5F] pb-1.5 text-sm font-bold text-[#1E3A5F]">
+                    <span className="mr-1.5 text-[#0F766E]">4.</span>
+                    Elenco dei Pulsanti e Loro Funzionalità per Servizio
+                  </h3>
+                  <p className="text-slate-700">
+                    Di seguito trovi l&apos;elenco dei principali pulsanti
+                    presenti nell&apos;applicazione e la relativa funzione,
+                    suddivisi in base ai servizi.
+                  </p>
+
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-[#1E3A5F]">
+                      4.1 Pulsanti Generali e di Navigazione
+                    </h4>
+                    <ul className="list-disc space-y-1.5 pl-5">
+                      <li>
+                        <strong>Help:</strong> apre questa guida completa con
+                        l&apos;elenco delle funzionalità e dei pulsanti dei tre
+                        servizi.
+                      </li>
+                      <li>
+                        <strong>Partite Disputate:</strong> attiva o disattiva la
+                        visualizzazione delle partite già disputate nel
+                        calendario.
+                      </li>
+                      <li>
+                        <strong>Chiudi / OK:</strong> chiude la finestra modale
+                        aperta (come questa guida o i popup di dettaglio).
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-[#1E3A5F]">
+                      4.2 Pulsanti del Servizio Calendario
+                    </h4>
+                    <ul className="list-disc space-y-1.5 pl-5">
+                      <li>
+                        <strong>Nuova Partita / Aggiungi / Salva:</strong>{' '}
+                        inserisce una nuova gara nel calendario o salva le
+                        modifiche apportate a una partita esistente.
+                      </li>
+                      <li>
+                        <strong>Modifica:</strong> apre i dati di una gara per
+                        aggiornarne data, ora, campo, palestra, squadra,
+                        avversario, staff o note.
+                      </li>
+                      <li>
+                        <strong>Elimina:</strong> rimuove una partita dal
+                        calendario.
+                      </li>
+                      <li>
+                        <strong>Controllo Calendario / Verifica Conflitti:</strong>{' '}
+                        esegue la verifica delle partite per individuare
+                        sovrapposizioni dello staff, doppie gare della stessa
+                        squadra nello stesso giorno, stessa palestra nello
+                        stesso orario o coincidenze con gli allenamenti.
+                      </li>
+                      <li>
+                        <strong>Var (On / Off):</strong> attiva o disattiva lo
+                        stato di variazione della gara, evidenziando la riga per
+                        una lettura immediata.
+                      </li>
+                      <li>
+                        <strong>Indirizzo / Staff / Note:</strong> aprono il
+                        riquadro rapido con indirizzo, comune e provincia della
+                        palestra, elenco completo dello staff assegnato o note
+                        della partita.
+                      </li>
+                      <li>
+                        <strong>Azzera Filtri / Ripristina:</strong> riporta i
+                        filtri di ricerca e periodo alla visualizzazione
+                        predefinita.
+                      </li>
+                      <li>
+                        <strong>Stampa:</strong> genera il prospetto
+                        settimanale stampabile (quando il filtro è impostato
+                        sulla settimana); diventa rosso solo se la settimana è
+                        definita e presenta sovrapposizioni dello staff.
+                      </li>
+                      <li>
+                        <strong>
+                          Pulsanti di gestione archivi (Squadre, Eventi,
+                          Avversari, Staff, Palestre):
+                        </strong>{' '}
+                        aprono la gestione rapida delle rispettive anagrafiche
+                        per aggiungere o modificare voci.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-[#1E3A5F]">
+                      4.3 Pulsanti del Servizio Palestre / Allenamenti
+                    </h4>
+                    <ul className="list-disc space-y-1.5 pl-5">
+                      <li>
+                        <strong>
+                          Aggiungi Palestra / Nuovo Orario / Nuovo Slot:
+                        </strong>{' '}
+                        crea un nuovo impianto o definisce giorni, fasce orarie
+                        e slot di allenamento (singolo o doppio campo).
+                      </li>
+                      <li>
+                        <strong>Assegna Squadra / Collega Team:</strong> associa
+                        una squadra a uno slot orario e a un campo disponibile,
+                        applicando il colore identificativo del team.
+                      </li>
+                      <li>
+                        <strong>Modifica / Rimuovi Slot:</strong> aggiorna
+                        l&apos;orario, la squadra assegnata o elimina uno slot
+                        di allenamento.
+                      </li>
+                      <li>
+                        <strong>Verifica Coincidenze Gare:</strong> controlla se
+                        gli allenamenti impostati si sovrappongono a partite in
+                        calendario.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-[#1E3A5F]">
+                      4.4 Pulsanti del Servizio Magazzino
+                    </h4>
+                    <ul className="list-disc space-y-1.5 pl-5">
+                      <li>
+                        <strong>Carico / Nuovo Carico:</strong> registra
+                        l&apos;ingresso di nuovi articoli in magazzino per
+                        tipologia e taglia (o senza taglia per borse e zaini).
+                      </li>
+                      <li>
+                        <strong>Assegna / In Attesa:</strong> registra
+                        l&apos;assegnazione di un capo o materiale in attesa di
+                        consegna.
+                      </li>
+                      <li>
+                        <strong>Distribuisci / Consegna:</strong> conferma la
+                        consegna effettiva dell&apos;articolo, aggiornando il
+                        totale distribuito e le giacenze.
+                      </li>
+                      <li>
+                        <strong>Modifica / Elimina Movimento:</strong> corregge o
+                        annulla una registrazione di carico, assegnazione o
+                        distribuzione.
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-3">
+              <span className="text-[11px] text-slate-500">
+                Calendario · Palestre e Allenamenti · Magazzino
+              </span>
+              <button
+                type="button"
+                onClick={() => setModaleHelpAperta(false)}
+                className="rounded border border-slate-800 bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-900"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

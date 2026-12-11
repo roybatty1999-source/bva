@@ -42,6 +42,7 @@ import {
   trovaConflittiStaffGiorno,
   trovaConflittiConAllenamenti,
   analizzaConflittiElenco,
+  analizzaSovrapposizioniStaffSettimana,
   descriviGaraBreve,
   apriStampaSettimanale,
   CampoRicercabile,
@@ -1279,7 +1280,8 @@ export default function CalendarioSection({
         arbitro: arbitroPulito,
       },
       partiteDelGiorno,
-      dataPulita
+      dataPulita,
+      orarioNuovoPulito
     );
     segnalazioniStaff.forEach((segStaff) => {
       segnalazioni.push(segStaff);
@@ -1605,6 +1607,15 @@ export default function CalendarioSection({
     filtroCampo,
     listaSquadre,
   ]);
+
+  const settimanaDefinita = Boolean(filtroSettimana && intervalloSettimanaCorrente);
+
+  const analisiStaffSettimana = useMemo(
+    () => analizzaSovrapposizioniStaffSettimana(partiteFiltrate),
+    [partiteFiltrate]
+  );
+
+  const pulsanteStampaRosso = settimanaDefinita && analisiStaffSettimana.haConflitti;
 
   const righeRiepilogoAudit = useMemo(() => {
     if (!esitoControllo) return [];
@@ -2142,10 +2153,20 @@ export default function CalendarioSection({
                   onClick={() =>
                     apriStampaSettimanale(
                       partiteFiltrate,
-                      intervalloSettimanaCorrente?.etichetta ?? filtroSettimana
+                      intervalloSettimanaCorrente?.etichetta ?? filtroSettimana,
+                      analisiStaffSettimana
                     )
                   }
-                  className="rounded border border-indigo-700 bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  title={
+                    pulsanteStampaRosso
+                      ? 'Attenzione: rilevate sovrapposizioni dello staff nello stesso orario'
+                      : 'Stampa partite della settimana'
+                  }
+                  className={`rounded border px-2.5 py-0.5 text-xs font-semibold text-white ${
+                    pulsanteStampaRosso
+                      ? 'border-red-700 bg-red-600 hover:bg-red-700'
+                      : 'border-indigo-700 bg-indigo-600 hover:bg-indigo-700'
+                  }`}
                 >
                   Stampa
                 </button>
