@@ -3,3 +3,4 @@ dist
 .env
 .env*.local
 avvia_vite.bat
+*.bat
