@@ -17,7 +17,6 @@ import {
   CHIAVE_STORAGE_COLORI,
   CHIAVE_STORAGE_ASSOCIAZIONI,
   normalizzaColorePalette,
-  costruisciMappaColoriUnivoci,
   normalizzaTesto,
   normalizzaGiornoSettimana,
   estraiBooleano,
@@ -56,7 +55,10 @@ type FiltroAttivitaGriglia = 'tutti' | 'allenamenti' | 'partite';
 
 type DurataAllenamentoOre = 1 | 1.5 | 2 | 2.5 | 3;
 
-type AmbitoApplicazioneSpazio = 'settimanaSingola' | 'settimaneRestanti';
+type AmbitoApplicazioneSpazio =
+  | 'settimanaSingola'
+  | 'settimaneRestanti'
+  | 'finoFineGiugno';
 
 const MATRICE_STANDARD_NOME = 'Settimana standard' as const;
 
@@ -113,9 +115,137 @@ function costruisciOpzioniOrarioConValore(valoreCorrente: string): string[] {
   return OPZIONI_ORARI_HH_MM;
 }
 
+function estraiCognomeAllenatore(nomeAllenatore?: string | null): string {
+  const pulito = (nomeAllenatore ?? '').trim();
+  if (!pulito || pulito === '/') return '/';
+
+  if (pulito.includes(',')) {
+    const cognomeVirgola = pulito.split(',')[0].trim();
+    return cognomeVirgola || '/';
+  }
+
+  const particelle = new Set([
+    'di',
+    'de',
+    'del',
+    'della',
+    'dello',
+    'dei',
+    'degli',
+    'delle',
+    'da',
+    'dal',
+    'dalla',
+    'la',
+    'lo',
+    'le',
+    'van',
+    'von',
+    'mc',
+    'mac',
+  ]);
+
+  const parti = pulito.split(/\s+/).filter(Boolean);
+  if (parti.length === 1) return parti[0];
+
+  const cognomeParti: string[] = [parti[parti.length - 1]];
+  for (let i = parti.length - 2; i >= 1; i -= 1) {
+    const tokenLower = parti[i].toLowerCase();
+    if (particelle.has(tokenLower)) {
+      cognomeParti.unshift(parti[i]);
+    } else {
+      break;
+    }
+  }
+
+  return cognomeParti.join(' ') || '/';
+}
+
+interface AllenatoreInfo {
+  chiave: string;
+  etichetta: string;
+  senzaAllenatore: boolean;
+  squadre: OpzioneEntita[];
+}
+
+function ricavaChiaveAllenatore(
+  nomeAllenatore?: string | null,
+  squadraId?: string,
+  squadraNome?: string
+): {
+  chiave: string;
+  etichetta: string;
+  senzaAllenatore: boolean;
+} {
+  const pulito = (nomeAllenatore ?? '').trim();
+  if (pulito !== '' && pulito !== '/') {
+    return {
+      chiave: `coach:${normalizzaTesto(pulito)}`,
+      etichetta: pulito,
+      senzaAllenatore: false,
+    };
+  }
+  const fallbackId = (squadraId || squadraNome || 'default').trim();
+  return {
+    chiave: `nocoach:${normalizzaTesto(fallbackId)}`,
+    etichetta: squadraNome?.trim()
+      ? `Senza allenatore (${squadraNome.trim()})`
+      : 'Senza allenatore',
+    senzaAllenatore: true,
+  };
+}
+
+function normalizzaColoreSicuro(valore: unknown): string {
+  if (typeof valore !== 'string') return '';
+  const pulito = valore.trim();
+  if (!pulito) return '';
+  try {
+    return normalizzaColorePalette(pulito) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function costruisciMappaColoriAllenatoriUnivoci(
+  elencoAllenatori: AllenatoreInfo[],
+  grezzi: Record<string, unknown>
+): Record<string, string> {
+  const risultato: Record<string, string> = {};
+  const coloriUsati = new Set<string>();
+  const paletteHex = PALETTE_COLORI_SQUADRE.map((c) => c.hex);
+
+  elencoAllenatori.forEach((coachItem) => {
+    const normalizzato = normalizzaColoreSicuro(grezzi[coachItem.chiave]);
+    if (normalizzato && !coloriUsati.has(normalizzato.toLowerCase())) {
+      risultato[coachItem.chiave] = normalizzato;
+      coloriUsati.add(normalizzato.toLowerCase());
+    }
+  });
+
+  elencoAllenatori.forEach((coachItem, idx) => {
+    if (risultato[coachItem.chiave]) return;
+    const normalizzato = normalizzaColoreSicuro(grezzi[coachItem.chiave]);
+    if (normalizzato && !coloriUsati.has(normalizzato.toLowerCase())) {
+      risultato[coachItem.chiave] = normalizzato;
+      coloriUsati.add(normalizzato.toLowerCase());
+      return;
+    }
+    const libero = paletteHex.find((hex) => !coloriUsati.has(hex.toLowerCase()));
+    if (libero) {
+      risultato[coachItem.chiave] = libero;
+      coloriUsati.add(libero.toLowerCase());
+    } else {
+      risultato[coachItem.chiave] = paletteHex[idx % paletteHex.length];
+    }
+  });
+
+  return risultato;
+}
+
 interface MetadatiProgrammazioneSpazio {
   spazioId: string;
   settimanaInizioIso: string;
+  settimanaFineIso?: string;
   ambito: AmbitoApplicazioneSpazio;
   aggiornatoIl: string;
 }
@@ -126,6 +256,7 @@ interface VoceStoricoProgrammazione {
   registratoIl: string;
   azione: 'Inserimento' | 'Modifica' | 'Eliminazione' | 'Doppio campo';
   settimanaInizioIso: string;
+  settimanaFineIso?: string;
   ambito: AmbitoApplicazioneSpazio;
   palestraNome: string;
   giorno: string;
@@ -492,6 +623,59 @@ function calcolaIntervalloSettimanaSicuro(dataRiferimentoIso: string): {
   };
 }
 
+/**
+ * Restituisce il lunedi e la domenica dell'ultima settimana di giugno
+ * per l'anno sportivo che comprende `dataRiferimentoIso` (es. set-giu).
+ * Include la settimana che contiene il 30 giugno.
+ */
+function calcolaUltimaSettimanaGiugnoSportivo(dataRiferimentoIso: string): {
+  annoFineGiugno: number;
+  lunediFineGiugnoIso: string;
+  domenicaFineGiugnoIso: string;
+} {
+  const rif = /^\d{4}-\d{2}-\d{2}$/.test(dataRiferimentoIso.slice(0, 10))
+    ? dataRiferimentoIso.slice(0, 10)
+    : ottieniOggiIsoSicuro();
+  const parti = rif.split('-').map(Number);
+  const anno = parti[0] || 2026;
+  const meseZeroBased = (parti[1] || 12) - 1;
+
+  // Da agosto/settembre a dicembre l'anno sportivo termina a giugno dell'anno successivo;
+  // da gennaio a giugno termina a giugno dell'anno corrente.
+  const annoFineGiugno = meseZeroBased >= 6 ? anno + 1 : anno;
+  const fineGiugnoIso = `${annoFineGiugno}-06-30`;
+  const intervalloFine = calcolaIntervalloSettimanaSicuro(fineGiugnoIso);
+
+  return {
+    annoFineGiugno,
+    lunediFineGiugnoIso: intervalloFine.inizioIso,
+    domenicaFineGiugnoIso: intervalloFine.fineIso,
+  };
+}
+
+/**
+ * Genera l'elenco ordinato di tutti i lunedi (ISO) da `lunediPartenzaIso`
+ * fino all'ultima settimana di giugno dell'anno sportivo (`lunediFineGiugnoIso`) inclusa.
+ */
+function elencaLunediFinoFineGiugno(
+  lunediPartenzaIso: string,
+  lunediFineGiugnoIso: string
+): string[] {
+  const partenza = calcolaIntervalloSettimanaSicuro(lunediPartenzaIso).inizioIso;
+  const fine = calcolaIntervalloSettimanaSicuro(lunediFineGiugnoIso).inizioIso;
+  if (!partenza || !fine || partenza > fine) {
+    return partenza ? [partenza] : [];
+  }
+
+  const elenco: string[] = [];
+  let cursore = partenza;
+  while (cursore <= fine) {
+    elenco.push(cursore);
+    cursore = spostaDataIsoGiorni(cursore, 7);
+  }
+  return elenco;
+}
+
 function formattaEtichettaSettimanaCalendario(inizioIso: string): string {
   if (!inizioIso || !/^\d{4}-\d{2}-\d{2}$/.test(inizioIso.slice(0, 10))) {
     return 'Settimana --, ----';
@@ -595,11 +779,9 @@ function rilevaMatriceAutomaticaDaData(
   const annoRif = Number(lunediIso.slice(0, 4)) || 2026;
   const nataleIso = `${annoRif}-12-25`;
   const capodannoIso = `${annoRif + 1}-01-01`;
-  const nataleStessoAnnoIso = `${annoRif}-12-25`;
 
   if (
     (lunediIso <= nataleIso && nataleIso <= domenicaIso) ||
-    (lunediIso <= nataleStessoAnnoIso && nataleStessoAnnoIso <= domenicaIso) ||
     (lunediIso <= capodannoIso && capodannoIso <= domenicaIso) ||
     lunediIso.slice(5, 10) === '12-22' ||
     lunediIso.slice(5, 10) === '12-29'
@@ -663,6 +845,9 @@ function normalizzaAzioneStorico(
 
 function normalizzaAmbitoStorico(raw: string): AmbitoApplicazioneSpazio {
   const pulita = normalizzaTesto(raw);
+  if (pulita.includes('giugno') || pulita.includes('fine')) {
+    return 'finoFineGiugno';
+  }
   if (pulita.includes('singol') || pulita.includes('sola') || pulita.includes('solo')) {
     return 'settimanaSingola';
   }
@@ -679,6 +864,13 @@ function spazioAttivoInSettimana(
   if (!meta) return true;
   if (meta.ambito === 'settimanaSingola') {
     return meta.settimanaInizioIso === lunediTargetIso;
+  }
+  if (meta.ambito === 'finoFineGiugno') {
+    const limiteFine =
+      meta.settimanaFineIso ||
+      calcolaUltimaSettimanaGiugnoSportivo(meta.settimanaInizioIso)
+        .lunediFineGiugnoIso;
+    return meta.settimanaInizioIso <= lunediTargetIso && lunediTargetIso <= limiteFine;
   }
   return meta.settimanaInizioIso <= lunediTargetIso;
 }
@@ -761,18 +953,69 @@ export default function AllenamentiSection({
   onErrore,
   onSuccesso,
 }: AllenamentiSectionProps) {
-  const [coloriTeamsRaw, setColoriTeamsRaw] = useState<Record<string, string>>(() => {
+  const [coloriAllenatoriRaw, setColoriAllenatoriRaw] = useState<
+    Record<string, string>
+  >(() => {
     try {
       const salvati = window.localStorage.getItem(CHIAVE_STORAGE_COLORI);
-      return salvati ? (JSON.parse(salvati) as Record<string, string>) : {};
+      if (!salvati) return {};
+      const parsed = JSON.parse(salvati) as Record<string, unknown>;
+      if (!parsed || typeof parsed !== 'object') return {};
+      const puliti: Record<string, string> = {};
+      Object.entries(parsed).forEach(([chiave, valore]) => {
+        if (typeof valore === 'string' && valore.trim() !== '') {
+          puliti[chiave] = valore.trim();
+        }
+      });
+      return puliti;
     } catch {
       return {};
     }
   });
 
-  const coloriTeams = useMemo(
-    () => costruisciMappaColoriUnivoci(listaSquadre, coloriTeamsRaw),
-    [listaSquadre, coloriTeamsRaw]
+  const elencoAllenatori = useMemo<AllenatoreInfo[]>(() => {
+    const mappa = new Map<string, AllenatoreInfo>();
+
+    listaSquadre.forEach((sq) => {
+      const infoCoach = ricavaChiaveAllenatore(sq.allenatore, sq.id, sq.name);
+      const esistente = mappa.get(infoCoach.chiave);
+      if (!esistente) {
+        mappa.set(infoCoach.chiave, {
+          chiave: infoCoach.chiave,
+          etichetta: infoCoach.etichetta,
+          senzaAllenatore: infoCoach.senzaAllenatore,
+          squadre: [sq],
+        });
+      } else {
+        esistente.squadre.push(sq);
+      }
+    });
+
+    (partiteCampionato ?? []).forEach((gara) => {
+      const allGara = (gara.allenatore ?? '').trim();
+      if (!allGara || allGara === '/') return;
+      const infoCoach = ricavaChiaveAllenatore(allGara, gara.teamId, gara.squadra);
+      if (!mappa.has(infoCoach.chiave)) {
+        mappa.set(infoCoach.chiave, {
+          chiave: infoCoach.chiave,
+          etichetta: infoCoach.etichetta,
+          senzaAllenatore: infoCoach.senzaAllenatore,
+          squadre: [],
+        });
+      }
+    });
+
+    return Array.from(mappa.values()).sort((a, b) => {
+      if (a.senzaAllenatore !== b.senzaAllenatore) {
+        return a.senzaAllenatore ? 1 : -1;
+      }
+      return a.etichetta.localeCompare(b.etichetta, 'it');
+    });
+  }, [listaSquadre, partiteCampionato]);
+
+  const coloriAllenatori = useMemo(
+    () => costruisciMappaColoriAllenatoriUnivoci(elencoAllenatori, coloriAllenatoriRaw),
+    [elencoAllenatori, coloriAllenatoriRaw]
   );
 
   const [metaSpaziProgrammazione, setMetaSpaziProgrammazione] = useState<
@@ -1019,6 +1262,11 @@ export default function AllenamentiSection({
         'settimanaInizio',
         'settimana',
       ]);
+      const settimanaFineVal = estraiCampoTesto(riga, [
+        'settimanaFineIso',
+        'settimana_fine_iso',
+        'settimanaFine',
+      ]);
       const ambitoVal = normalizzaAmbitoStorico(
         estraiCampoTesto(riga, ['ambito', 'modalita'])
       );
@@ -1033,14 +1281,23 @@ export default function AllenamentiSection({
           'created_at',
         ]) || new Date().toISOString();
 
+      const settimanaInizioEffettiva =
+        calcolaIntervalloSettimanaSicuro(settimanaVal).inizioIso ||
+        ottieniOggiIsoSicuro();
+      const settimanaFineEffettiva =
+        calcolaIntervalloSettimanaSicuro(settimanaFineVal).inizioIso ||
+        (ambitoVal === 'finoFineGiugno'
+          ? calcolaUltimaSettimanaGiugnoSportivo(settimanaInizioEffettiva)
+              .lunediFineGiugnoIso
+          : undefined);
+
       return {
         id: String(riga.id ?? `storico-db-${idx}`),
         spazioId: spazioIdVal || undefined,
         registratoIl: registratoVal,
         azione: azioneVal,
-        settimanaInizioIso:
-          calcolaIntervalloSettimanaSicuro(settimanaVal).inizioIso ||
-          ottieniOggiIsoSicuro(),
+        settimanaInizioIso: settimanaInizioEffettiva,
+        settimanaFineIso: settimanaFineEffettiva,
         ambito: ambitoVal,
         palestraNome: estraiCampoTesto(riga, [
           'palestraNome',
@@ -1072,6 +1329,7 @@ export default function AllenamentiSection({
         aggiornata[item.spazioId] = {
           spazioId: item.spazioId,
           settimanaInizioIso: item.settimanaInizioIso,
+          settimanaFineIso: item.settimanaFineIso,
           ambito: item.ambito,
           aggiornatoIl: item.registratoIl,
         };
@@ -1089,6 +1347,7 @@ export default function AllenamentiSection({
     dati: {
       spazioId?: string;
       settimanaInizioIso: string;
+      settimanaFineIso?: string;
       ambito: AmbitoApplicazioneSpazio;
       palestraNome: string;
       giorno: string;
@@ -1101,6 +1360,11 @@ export default function AllenamentiSection({
     const lunediEffettivo = intervalloSett.valida
       ? intervalloSett.inizioIso
       : ottieniOggiIsoSicuro();
+    const fineEffettiva =
+      dati.settimanaFineIso ||
+      (dati.ambito === 'finoFineGiugno'
+        ? calcolaUltimaSettimanaGiugnoSportivo(lunediEffettivo).lunediFineGiugnoIso
+        : undefined);
     const oraAdesso = new Date().toISOString();
     const idVoce = `storico-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -1110,6 +1374,7 @@ export default function AllenamentiSection({
       registratoIl: oraAdesso,
       azione,
       settimanaInizioIso: lunediEffettivo,
+      settimanaFineIso: fineEffettiva,
       ambito: dati.ambito,
       palestraNome: dati.palestraNome,
       giorno: dati.giorno,
@@ -1244,6 +1509,20 @@ export default function AllenamentiSection({
     return fallback.inizioIso;
   }, [intervalloSettimanaSicuro]);
 
+  const infoFineGiugnoCorrente = useMemo(
+    () => calcolaUltimaSettimanaGiugnoSportivo(lunediCorrenteGrigliaIso),
+    [lunediCorrenteGrigliaIso]
+  );
+
+  const settimaneRestantiFinoFineGiugno = useMemo(
+    () =>
+      elencaLunediFinoFineGiugno(
+        lunediCorrenteGrigliaIso,
+        infoFineGiugnoCorrente.lunediFineGiugnoIso
+      ),
+    [lunediCorrenteGrigliaIso, infoFineGiugnoCorrente.lunediFineGiugnoIso]
+  );
+
   useEffect(() => {
     setSettimanaOrigineDuplicaIso(lunediCorrenteGrigliaIso);
     setSettimanaDestinazioneDuplicaIso(spostaDataIsoGiorni(lunediCorrenteGrigliaIso, 7));
@@ -1287,6 +1566,29 @@ export default function AllenamentiSection({
     }));
   }
 
+  function assegnaMatriceFinoFineGiugnoNelTabellone(
+    lunediPartenzaIso: string,
+    nomeMatrice: string
+  ) {
+    const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(lunediPartenzaIso);
+    const elencoLunedi = elencaLunediFinoFineGiugno(
+      lunediPartenzaIso,
+      fineGiugnoInfo.lunediFineGiugnoIso
+    );
+    setMappaSettimaneMatrice((prev) => {
+      const aggiornata = { ...prev };
+      elencoLunedi.forEach((lIso) => {
+        aggiornata[lIso] = nomeMatrice;
+      });
+      return aggiornata;
+    });
+    onSuccesso(
+      `Matrice "${nomeMatrice}" assegnata a ${elencoLunedi.length} settimane fino all'ultima settimana di giugno (${formattaIntervalloSettimanaBreve(
+        fineGiugnoInfo.lunediFineGiugnoIso
+      )}).`
+    );
+  }
+
   const [spazioInModificaId, setSpazioInModificaId] = useState<string | null>(null);
   const [palestraSpazioNome, setPalestraSpazioNome] = useState<string>('');
   const [giornoSpazio, setGiornoSpazio] = useState<string>('lunedi');
@@ -1298,7 +1600,7 @@ export default function AllenamentiSection({
       calcolaIntervalloSettimanaSicuro(ottieniOggiIsoSicuro()).inizioIso
     );
   const [ambitoApplicazioneSpazio, setAmbitoApplicazioneSpazio] =
-    useState<AmbitoApplicazioneSpazio>('settimaneRestanti');
+    useState<AmbitoApplicazioneSpazio>('finoFineGiugno');
   const [noteSpazio, setNoteSpazio] = useState<string>('');
   const [salvataggioSpazioInCorso, setSalvataggioSpazioInCorso] =
     useState<boolean>(false);
@@ -1433,11 +1735,14 @@ export default function AllenamentiSection({
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(CHIAVE_STORAGE_COLORI, JSON.stringify(coloriTeams));
+      window.localStorage.setItem(
+        CHIAVE_STORAGE_COLORI,
+        JSON.stringify(coloriAllenatori)
+      );
     } catch {
       // ignora errori storage
     }
-  }, [coloriTeams]);
+  }, [coloriAllenatori]);
 
   useEffect(() => {
     try {
@@ -1527,6 +1832,43 @@ export default function AllenamentiSection({
     setAssegnazioniPalestre(mappate);
   }
 
+  function risolviChiaveAllenatorePerSquadra(
+    teamId: string,
+    teamNomeFallback = ''
+  ): string {
+    const squadraMatch =
+      (teamId ? listaSquadre.find((sq) => sq.id === teamId) : undefined) ??
+      (teamNomeFallback
+        ? listaSquadre.find(
+            (sq) => normalizzaTesto(sq.name) === normalizzaTesto(teamNomeFallback)
+          )
+        : undefined);
+
+    if (squadraMatch) {
+      return ricavaChiaveAllenatore(
+        squadraMatch.allenatore,
+        squadraMatch.id,
+        squadraMatch.name
+      ).chiave;
+    }
+
+    return ricavaChiaveAllenatore(undefined, teamId, teamNomeFallback).chiave;
+  }
+
+  function ottieniColoreTeam(
+    teamId: string,
+    indiceFallback = 0,
+    teamNomeFallback = ''
+  ): string {
+    const chiaveCoach = risolviChiaveAllenatorePerSquadra(teamId, teamNomeFallback);
+    if (coloriAllenatori[chiaveCoach]) {
+      return coloriAllenatori[chiaveCoach];
+    }
+    return PALETTE_COLORI_SQUADRE[
+      Math.abs(indiceFallback) % PALETTE_COLORI_SQUADRE.length
+    ].hex;
+  }
+
   async function caricaAssociazioniAllenamentiDb(
     fallbackAssociazioni?: AssociazioneAllenamentoTeam[]
   ) {
@@ -1553,17 +1895,6 @@ export default function AllenamentiSection({
         const oraFineEsatta = formattaOrario(
           estraiCampoTesto(riga, ['oraFineSlot', 'ora_fine_slot', 'ora_fine', 'fine'])
         );
-        const rawColore = estraiCampoTesto(riga, [
-          'colorePastello',
-          'colore_pastello',
-          'coloreTeam',
-          'colore',
-          'color',
-        ]);
-        const coloreValido =
-          normalizzaColorePalette(rawColore) ??
-          PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex;
-
         const assegnazioneIdVal = estraiCampoTesto(riga, [
           'assegnazioneId',
           'assegnazione_id',
@@ -1581,6 +1912,8 @@ export default function AllenamentiSection({
           if (sqMatch) teamNomeVal = sqMatch.name;
         }
 
+        const coloreEreditato = ottieniColoreTeam(teamIdVal, idx, teamNomeVal);
+
         return {
           id: String(riga.id ?? `assoc-db-${idx}`),
           assegnazioneId: assegnazioneIdVal,
@@ -1589,7 +1922,7 @@ export default function AllenamentiSection({
           campo: campoVal,
           teamId: teamIdVal,
           teamNome: teamNomeVal,
-          coloreTeam: coloreValido,
+          coloreTeam: coloreEreditato,
           noteAllenamento: estraiCampoTesto(riga, ['note']),
         };
       })
@@ -1603,114 +1936,133 @@ export default function AllenamentiSection({
     setAssociazioniAllenamenti(mappate);
   }
 
-  function ottieniColoreTeam(
+  function applicaColoreAdAllenatoreDiSquadra(
     teamId: string,
-    indiceFallback = 0,
-    teamNomeFallback = ''
-  ): string {
-    if (teamId && coloriTeams[teamId]) {
-      return coloriTeams[teamId];
-    }
-    if (teamNomeFallback) {
-      const sqMatch = listaSquadre.find(
-        (sq) => normalizzaTesto(sq.name) === normalizzaTesto(teamNomeFallback)
-      );
-      if (sqMatch && coloriTeams[sqMatch.id]) {
-        return coloriTeams[sqMatch.id];
-      }
-    }
-    return PALETTE_COLORI_SQUADRE[indiceFallback % PALETTE_COLORI_SQUADRE.length].hex;
-  }
-
-  function applicaColoreASquadra(teamId: string, nuovoColoreHex: string) {
+    nuovoColoreHex: string
+  ) {
     setColoreScelto(nuovoColoreHex);
     if (!teamId) return;
 
-    const aggiornati: Record<string, string> = { ...coloriTeamsRaw };
-    const colorePrecedenteDellaSquadra = coloriTeams[teamId];
+    const chiaveCoachTarget = risolviChiaveAllenatorePerSquadra(teamId);
+    const aggiornati: Record<string, string> = { ...coloriAllenatoriRaw };
+    const colorePrecedenteCoach = coloriAllenatori[chiaveCoachTarget];
 
-    const altraSquadraId = Object.keys(coloriTeams).find(
-      (altroId) =>
-        altroId !== teamId &&
-        coloriTeams[altroId]?.toLowerCase() === nuovoColoreHex.toLowerCase()
+    const altroCoachChiave = Object.keys(coloriAllenatori).find(
+      (altraChiave) =>
+        altraChiave !== chiaveCoachTarget &&
+        coloriAllenatori[altraChiave]?.toLowerCase() === nuovoColoreHex.toLowerCase()
     );
 
-    aggiornati[teamId] = nuovoColoreHex;
+    aggiornati[chiaveCoachTarget] = nuovoColoreHex;
 
-    if (altraSquadraId) {
+    if (altroCoachChiave) {
       if (
-        colorePrecedenteDellaSquadra &&
-        colorePrecedenteDellaSquadra.toLowerCase() !== nuovoColoreHex.toLowerCase()
+        colorePrecedenteCoach &&
+        colorePrecedenteCoach.toLowerCase() !== nuovoColoreHex.toLowerCase()
       ) {
-        aggiornati[altraSquadraId] = colorePrecedenteDellaSquadra;
+        aggiornati[altroCoachChiave] = colorePrecedenteCoach;
       } else {
         const usati = new Set(
           Object.entries(aggiornati)
-            .filter(([id]) => id !== altraSquadraId)
+            .filter(([chiave]) => chiave !== altroCoachChiave)
             .map(([, hex]) => hex.toLowerCase())
         );
         const libero = PALETTE_COLORI_SQUADRE.find(
           (c) => !usati.has(c.hex.toLowerCase())
         );
         if (libero) {
-          aggiornati[altraSquadraId] = libero.hex;
+          aggiornati[altroCoachChiave] = libero.hex;
         }
       }
     }
 
-    const univoci = costruisciMappaColoriUnivoci(listaSquadre, aggiornati);
-    setColoriTeamsRaw(univoci);
+    const univoci = costruisciMappaColoriAllenatoriUnivoci(
+      elencoAllenatori,
+      aggiornati
+    );
+    setColoriAllenatoriRaw(univoci);
 
     setAssociazioniAllenamenti((prevAssoc) =>
-      prevAssoc.map((item) => ({
-        ...item,
-        coloreTeam: univoci[item.teamId] ?? item.coloreTeam,
-      }))
+      prevAssoc.map((item) => {
+        const chiaveItem = risolviChiaveAllenatorePerSquadra(
+          item.teamId,
+          item.teamNome
+        );
+        return {
+          ...item,
+          coloreTeam: univoci[chiaveItem] ?? item.coloreTeam,
+        };
+      })
     );
   }
 
   function riassegnaTuttiColoriUnivoci() {
-    const puliti = costruisciMappaColoriUnivoci(listaSquadre, {});
-    setColoriTeamsRaw(puliti);
+    const puliti = costruisciMappaColoriAllenatoriUnivoci(elencoAllenatori, {});
+    setColoriAllenatoriRaw(puliti);
     setAssociazioniAllenamenti((prevAssoc) =>
-      prevAssoc.map((item) => ({
-        ...item,
-        coloreTeam: puliti[item.teamId] ?? item.coloreTeam,
-      }))
+      prevAssoc.map((item) => {
+        const chiaveItem = risolviChiaveAllenatorePerSquadra(
+          item.teamId,
+          item.teamNome
+        );
+        return {
+          ...item,
+          coloreTeam: puliti[chiaveItem] ?? item.coloreTeam,
+        };
+      })
     );
-    if (teamAssociazioneId && puliti[teamAssociazioneId]) {
-      setColoreScelto(puliti[teamAssociazioneId]);
+    if (teamAssociazioneId) {
+      const chiaveCorrente = risolviChiaveAllenatorePerSquadra(teamAssociazioneId);
+      if (puliti[chiaveCorrente]) {
+        setColoreScelto(puliti[chiaveCorrente]);
+      }
     }
-    onSuccesso('Colori riassegnati in modo univoco (1 colore per squadra).');
+    onSuccesso(
+      'Colori riassegnati in modo univoco per allenatore ed ereditati dalle squadre.'
+    );
   }
 
-  const mappaColoreSquadreAssegnate = useMemo(() => {
-    const mappa = new Map<string, OpzioneEntita[]>();
-    listaSquadre.forEach((sq, idx) => {
-      const colore = ottieniColoreTeam(sq.id, idx, sq.name).toLowerCase();
+  const mappaColoreAllenatoriAssegnati = useMemo(() => {
+    const mappa = new Map<string, AllenatoreInfo[]>();
+    elencoAllenatori.forEach((coachItem, idx) => {
+      const colore = (
+        coloriAllenatori[coachItem.chiave] ??
+        PALETTE_COLORI_SQUADRE[idx % PALETTE_COLORI_SQUADRE.length].hex
+      ).toLowerCase();
       const elenco = mappa.get(colore) ?? [];
-      elenco.push(sq);
+      elenco.push(coachItem);
       mappa.set(colore, elenco);
     });
     return mappa;
-  }, [listaSquadre, coloriTeams]);
+  }, [elencoAllenatori, coloriAllenatori]);
 
   const opzioniSettimaneSelezione = useMemo<RigaSettimanaLunDom[]>(() => {
     const baseLunedi = lunediCorrenteGrigliaIso || ottieniOggiIsoSicuro();
+    const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(baseLunedi);
+    const lunediInizio = spostaDataIsoGiorni(baseLunedi, -4 * 7);
+    const lunediFine =
+      fineGiugnoInfo.lunediFineGiugnoIso >= spostaDataIsoGiorni(baseLunedi, 12 * 7)
+        ? fineGiugnoInfo.lunediFineGiugnoIso
+        : spostaDataIsoGiorni(baseLunedi, 12 * 7);
+
     const elenco: RigaSettimanaLunDom[] = [];
-    for (let offset = -4; offset <= 12; offset += 1) {
-      const lunediItem = spostaDataIsoGiorni(baseLunedi, offset * 7);
-      const domenicaItem = spostaDataIsoGiorni(lunediItem, 6);
-      const [, meseL, giornoL] = lunediItem.split('-');
+    let cursore = lunediInizio;
+    while (cursore <= lunediFine) {
+      const domenicaItem = spostaDataIsoGiorni(cursore, 6);
+      const [, meseL, giornoL] = cursore.split('-');
       const [, meseD, giornoD] = domenicaItem.split('-');
+      const isUltimaGiugno = cursore === fineGiugnoInfo.lunediFineGiugnoIso;
       elenco.push({
-        inizioIso: lunediItem,
+        inizioIso: cursore,
         fineIso: domenicaItem,
-        etichettaIntervallo: `lun ${giornoL}/${meseL} – dom ${giornoD}/${meseD}`,
-        etichettaTitolo: `${formattaDataItSicura(lunediItem)} – ${formattaDataItSicura(
+        etichettaIntervallo: `lun ${giornoL}/${meseL} – dom ${giornoD}/${meseD}${
+          isUltimaGiugno ? ' · fine giugno' : ''
+        }`,
+        etichettaTitolo: `${formattaDataItSicura(cursore)} – ${formattaDataItSicura(
           domenicaItem
-        )}`,
+        )}${isUltimaGiugno ? ' (ultima settimana di giugno)' : ''}`,
       });
+      cursore = spostaDataIsoGiorni(cursore, 7);
     }
     return elenco;
   }, [lunediCorrenteGrigliaIso]);
@@ -1723,7 +2075,7 @@ export default function AllenamentiSection({
     setOraFineSpazio('19:00');
     setDoppioCampoSpazio(false);
     setSettimanaApplicazioneSpazioIso(lunediCorrenteGrigliaIso);
-    setAmbitoApplicazioneSpazio('settimaneRestanti');
+    setAmbitoApplicazioneSpazio('finoFineGiugno');
     setNoteSpazio('');
   }
 
@@ -1739,7 +2091,7 @@ export default function AllenamentiSection({
     setSettimanaApplicazioneSpazioIso(
       metaEsistente?.settimanaInizioIso || lunediCorrenteGrigliaIso
     );
-    setAmbitoApplicazioneSpazio(metaEsistente?.ambito || 'settimaneRestanti');
+    setAmbitoApplicazioneSpazio(metaEsistente?.ambito || 'finoFineGiugno');
     setNoteSpazio(spazio.note ?? '');
   }
 
@@ -1822,10 +2174,11 @@ export default function AllenamentiSection({
     setTeamAssociazioneId(idSquadraEffettivo);
     setNoteAssociazioneTeam(assocItem.noteAllenamento ?? '');
 
-    const coloreAttuale =
-      ottieniColoreTeam(idSquadraEffettivo, 0, assocItem.teamNome) ||
-      assocItem.coloreTeam ||
-      PALETTE_COLORI_SQUADRE[0].hex;
+    const coloreAttuale = ottieniColoreTeam(
+      idSquadraEffettivo,
+      0,
+      assocItem.teamNome
+    );
     setColoreScelto(coloreAttuale);
   }
 
@@ -1898,6 +2251,8 @@ export default function AllenamentiSection({
     const lunediApplicazione = intervalloSettScelta.valida
       ? intervalloSettScelta.inizioIso
       : lunediCorrenteGrigliaIso;
+    const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(lunediApplicazione);
+    const lunediFineGiugno = fineGiugnoInfo.lunediFineGiugnoIso;
 
     if (!nomePalestraPulito) {
       setErrorePopupAllenamenti('Seleziona o inserisci il nome della palestra.');
@@ -1929,6 +2284,12 @@ export default function AllenamentiSection({
     const etichettaAmbito =
       ambitoApplicazioneSpazio === 'settimanaSingola'
         ? `solo settimana ${formattaIntervalloSettimanaBreve(lunediApplicazione)}`
+        : ambitoApplicazioneSpazio === 'finoFineGiugno'
+        ? `da ${formattaIntervalloSettimanaBreve(
+            lunediApplicazione
+          )} fino all'ultima settimana di giugno (${formattaIntervalloSettimanaBreve(
+            lunediFineGiugno
+          )})`
         : `dalla settimana ${formattaIntervalloSettimanaBreve(
             lunediApplicazione
           )} in poi`;
@@ -1961,6 +2322,10 @@ export default function AllenamentiSection({
         [idAggiornato]: {
           spazioId: idAggiornato,
           settimanaInizioIso: lunediApplicazione,
+          settimanaFineIso:
+            ambitoApplicazioneSpazio === 'finoFineGiugno'
+              ? lunediFineGiugno
+              : undefined,
           ambito: ambitoApplicazioneSpazio,
           aggiornatoIl: new Date().toISOString(),
         },
@@ -1968,6 +2333,10 @@ export default function AllenamentiSection({
       await registraEventoStorico('Modifica', {
         spazioId: idAggiornato,
         settimanaInizioIso: lunediApplicazione,
+        settimanaFineIso:
+          ambitoApplicazioneSpazio === 'finoFineGiugno'
+            ? lunediFineGiugno
+            : undefined,
         ambito: ambitoApplicazioneSpazio,
         palestraNome: nomePalestraPulito,
         giorno: giornoPulito,
@@ -2013,6 +2382,10 @@ export default function AllenamentiSection({
       [nuovoId]: {
         spazioId: nuovoId,
         settimanaInizioIso: lunediApplicazione,
+        settimanaFineIso:
+          ambitoApplicazioneSpazio === 'finoFineGiugno'
+            ? lunediFineGiugno
+            : undefined,
         ambito: ambitoApplicazioneSpazio,
         aggiornatoIl: new Date().toISOString(),
       },
@@ -2020,6 +2393,10 @@ export default function AllenamentiSection({
     await registraEventoStorico('Inserimento', {
       spazioId: nuovoId,
       settimanaInizioIso: lunediApplicazione,
+      settimanaFineIso:
+        ambitoApplicazioneSpazio === 'finoFineGiugno'
+          ? lunediFineGiugno
+          : undefined,
       ambito: ambitoApplicazioneSpazio,
       palestraNome: nomePalestraPulito,
       giorno: giornoPulito,
@@ -2058,7 +2435,8 @@ export default function AllenamentiSection({
     await registraEventoStorico('Doppio campo', {
       spazioId: spazio.id,
       settimanaInizioIso: metaSp?.settimanaInizioIso || lunediCorrenteGrigliaIso,
-      ambito: metaSp?.ambito || 'settimaneRestanti',
+      settimanaFineIso: metaSp?.settimanaFineIso,
+      ambito: metaSp?.ambito || 'finoFineGiugno',
       palestraNome: spazio.palestraNome,
       giorno: spazio.giorno,
       oraInizio: spazio.oraInizio,
@@ -2088,7 +2466,8 @@ export default function AllenamentiSection({
       await registraEventoStorico('Eliminazione', {
         spazioId: idSpazio,
         settimanaInizioIso: metaSp?.settimanaInizioIso || lunediCorrenteGrigliaIso,
-        ambito: metaSp?.ambito || 'settimaneRestanti',
+        settimanaFineIso: metaSp?.settimanaFineIso,
+        ambito: metaSp?.ambito || 'finoFineGiugno',
         palestraNome: spazioEsistente.palestraNome,
         giorno: spazioEsistente.giorno,
         oraInizio: spazioEsistente.oraInizio,
@@ -2140,6 +2519,8 @@ export default function AllenamentiSection({
       const priorita = !meta
         ? 1
         : meta.ambito === 'settimanaSingola'
+        ? 4
+        : meta.ambito === 'finoFineGiugno'
         ? 3
         : 2;
       const settimanaRif = meta?.settimanaInizioIso || '0000-00-00';
@@ -2306,6 +2687,8 @@ export default function AllenamentiSection({
 
   async function inserisciVociInSettimanaTarget(
     lunediDestinazioneIso: string,
+    lunediFineAmbitoIso: string | undefined,
+    ambitoApplicato: AmbitoApplicazioneSpazio,
     vociDaInserire: VoceMatriceAllenamento[],
     sovrascriviEsistenti: boolean
   ): Promise<number> {
@@ -2338,9 +2721,10 @@ export default function AllenamentiSection({
 
       let spazioDest = mappaSpaziDest.get(chiaveSlot);
       if (!spazioDest) {
-        const nuovoSpazioId = `spazio-${Date.now()}-${i}-${Math.random()
-          .toString(36)
-          .slice(2, 6)}`;
+        const nuovoSpazioId = `spazio-${lunediDestinazioneIso.replace(
+          /-/g,
+          ''
+        )}-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`;
         spazioDest = {
           id: nuovoSpazioId,
           palestraNome: voce.palestraNome,
@@ -2369,7 +2753,8 @@ export default function AllenamentiSection({
           nuoveMetaCreate[spazioDest.id] = {
             spazioId: spazioDest.id,
             settimanaInizioIso: lunediDestinazioneIso,
-            ambito: 'settimanaSingola',
+            settimanaFineIso: lunediFineAmbitoIso,
+            ambito: ambitoApplicato,
             aggiornatoIl: new Date().toISOString(),
           };
         }
@@ -2464,6 +2849,8 @@ export default function AllenamentiSection({
     setOperazioneSettimanaInCorso(true);
     const inseriti = await inserisciVociInSettimanaTarget(
       destinazioneIso,
+      undefined,
+      'settimanaSingola',
       vociOrigine,
       sovrascriviDestinazioneDuplica
     );
@@ -2492,6 +2879,8 @@ export default function AllenamentiSection({
     setOperazioneSettimanaInCorso(true);
     const inseriti = await inserisciVociInSettimanaTarget(
       lunediCorrenteGrigliaIso,
+      undefined,
+      'settimanaSingola',
       matrice.voci,
       sovrascriviDestinazioneDuplica
     );
@@ -2508,6 +2897,70 @@ export default function AllenamentiSection({
         )}.`
       );
     }
+  }
+
+  /**
+   * Applica una matrice dalla settimana corrente/selezionata fino all'ultima settimana
+   * di giugno dell'anno sportivo in corso.
+   */
+  async function gestisciApplicaMatriceFinoFineGiugno(nomeMatrice: string) {
+    const matrice = matriciSettimanali[nomeMatrice];
+    if (!matrice || matrice.voci.length === 0) {
+      onErrore(
+        `La matrice "${nomeMatrice}" è vuota: prima salvala da una settimana con allenamenti.`
+      );
+      return;
+    }
+
+    const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(
+      lunediCorrenteGrigliaIso
+    );
+    const elencoLunedi = elencaLunediFinoFineGiugno(
+      lunediCorrenteGrigliaIso,
+      fineGiugnoInfo.lunediFineGiugnoIso
+    );
+
+    if (elencoLunedi.length === 0) {
+      onErrore('Nessuna settimana valida trovata fino a fine giugno.');
+      return;
+    }
+
+    const conferma = window.confirm(
+      `Vuoi applicare "${nomeMatrice}" (${matrice.voci.length} allenamenti) su ${
+        elencoLunedi.length
+      } settimane, da ${formattaIntervalloSettimanaBreve(
+        lunediCorrenteGrigliaIso
+      )} fino all'ultima settimana di giugno (${formattaIntervalloSettimanaBreve(
+        fineGiugnoInfo.lunediFineGiugnoIso
+      )})?`
+    );
+    if (!conferma) return;
+
+    setOperazioneSettimanaInCorso(true);
+    let totaleInseriti = 0;
+    for (const lunediSett of elencoLunedi) {
+      const inseritiSett = await inserisciVociInSettimanaTarget(
+        lunediSett,
+        fineGiugnoInfo.lunediFineGiugnoIso,
+        'finoFineGiugno',
+        matrice.voci,
+        sovrascriviDestinazioneDuplica
+      );
+      totaleInseriti += inseritiSett;
+    }
+
+    setMappaSettimaneMatrice((prev) => {
+      const aggiornata = { ...prev };
+      elencoLunedi.forEach((lIso) => {
+        aggiornata[lIso] = nomeMatrice;
+      });
+      return aggiornata;
+    });
+
+    setOperazioneSettimanaInCorso(false);
+    onSuccesso(
+      `Applicata "${nomeMatrice}" su ${elencoLunedi.length} settimane fino all'ultima di giugno (${totaleInseriti} inserimenti totali).`
+    );
   }
 
   const assegnazioneSelezionataObj = useMemo(
@@ -2872,7 +3325,11 @@ export default function AllenamentiSection({
     }
 
     const campoEffettivo: 1 | 2 = assegnazioneScelta.doppioCampo ? campoAssociazione : 1;
-    const coloreEffettivo = ottieniColoreTeam(squadraScelta.id);
+    const coloreEffettivo = ottieniColoreTeam(
+      squadraScelta.id,
+      0,
+      squadraScelta.name
+    );
 
     setSalvataggioAssociazioneInCorso(true);
 
@@ -3041,7 +3498,7 @@ export default function AllenamentiSection({
 
       const aggiornateConColore = senzaVecchie.map((item) => ({
         ...item,
-        coloreTeam: coloriTeams[item.teamId] ?? item.coloreTeam,
+        coloreTeam: ottieniColoreTeam(item.teamId, 0, item.teamNome),
       }));
       return [...aggiornateConColore, ...nuoveAssociazioniCreate];
     })();
@@ -3120,6 +3577,19 @@ export default function AllenamentiSection({
     if (!teamAssociazioneId) return '';
     return listaSquadre.find((s) => s.id === teamAssociazioneId)?.name ?? '';
   }, [listaSquadre, teamAssociazioneId]);
+
+  const allenatoreSquadraSelezionataPopup = useMemo(() => {
+    if (!teamAssociazioneId) return null;
+    const sq = listaSquadre.find((s) => s.id === teamAssociazioneId);
+    if (!sq) return null;
+    const info = ricavaChiaveAllenatore(sq.allenatore, sq.id, sq.name);
+    return elencoAllenatori.find((c) => c.chiave === info.chiave) ?? {
+      chiave: info.chiave,
+      etichetta: info.etichetta,
+      senzaAllenatore: info.senzaAllenatore,
+      squadre: [sq],
+    };
+  }, [teamAssociazioneId, listaSquadre, elencoAllenatori]);
 
   const gruppiPalestreGriglia = useMemo<ColonnaPalestraGruppo[]>(() => {
     const mappaPalestre = new Map<
@@ -4161,7 +4631,21 @@ export default function AllenamentiSection({
                 onClick={() => void gestisciApplicaMatriceASettimana(matriceSelezionata)}
                 className="rounded border border-indigo-600 bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
-                Applica matrice
+                Applica sett.
+              </button>
+
+              <button
+                type="button"
+                disabled={operazioneSettimanaInCorso}
+                onClick={() =>
+                  void gestisciApplicaMatriceFinoFineGiugno(matriceSelezionata)
+                }
+                title={`Applica "${matriceSelezionata}" su ${settimaneRestantiFinoFineGiugno.length} settimane fino all'ultima settimana di giugno (${formattaIntervalloSettimanaBreve(
+                  infoFineGiugnoCorrente.lunediFineGiugnoIso
+                )})`}
+                className="rounded border border-emerald-700 bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                Applica fino a fine giugno ({settimaneRestantiFinoFineGiugno.length} sett.)
               </button>
 
               {isMatriceStandard(matriceSelezionata) ? (
@@ -4218,7 +4702,7 @@ export default function AllenamentiSection({
             <div className="mt-2 grid grid-cols-1 gap-3 rounded border border-slate-200 bg-slate-50 p-3 text-[11px] md:grid-cols-12">
               <div className="space-y-2 md:col-span-6">
                 <div className="font-bold text-slate-900">
-                  Duplica allenamenti tra settimane
+                  Duplica allenamenti tra settimane o fino a fine giugno
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
@@ -4266,6 +4750,18 @@ export default function AllenamentiSection({
                   </div>
                 </div>
 
+                <div className="rounded border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-[10px] text-emerald-950">
+                  Fine anno sportivo: ultima settimana di giugno{' '}
+                  <strong className="font-mono">
+                    {formattaIntervalloSettimanaBreve(
+                      infoFineGiugnoCorrente.lunediFineGiugnoIso
+                    )}{' '}
+                    ({infoFineGiugnoCorrente.annoFineGiugno})
+                  </strong>{' '}
+                  · <strong>{settimaneRestantiFinoFineGiugno.length}</strong> settimane
+                  dalla settimana attiva.
+                </div>
+
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                   <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-700">
                     <input
@@ -4279,16 +4775,28 @@ export default function AllenamentiSection({
                     <span>Svuota prima la settimana di destinazione</span>
                   </label>
 
-                  <button
-                    type="button"
-                    disabled={operazioneSettimanaInCorso}
-                    onClick={() => void gestisciDuplicaSettimana()}
-                    className="rounded border border-blue-700 bg-blue-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                  >
-                    {operazioneSettimanaInCorso
-                      ? 'Elaborazione...'
-                      : 'Duplica settimana'}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={operazioneSettimanaInCorso}
+                      onClick={() => void gestisciDuplicaSettimana()}
+                      className="rounded border border-blue-700 bg-blue-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                    >
+                      {operazioneSettimanaInCorso
+                        ? 'Elaborazione...'
+                        : 'Duplica settimana'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={operazioneSettimanaInCorso}
+                      onClick={() =>
+                        void gestisciApplicaMatriceFinoFineGiugno(matriceSelezionata)
+                      }
+                      className="rounded border border-emerald-700 bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      Applica fino a fine giugno
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -4361,7 +4869,17 @@ export default function AllenamentiSection({
                             }
                             className="rounded border border-indigo-300 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-60"
                           >
-                            Applica
+                            Sett.
+                          </button>
+                          <button
+                            type="button"
+                            disabled={operazioneSettimanaInCorso}
+                            onClick={() =>
+                              void gestisciApplicaMatriceFinoFineGiugno(nomeMatrice)
+                            }
+                            className="rounded border border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 hover:bg-emerald-100 disabled:opacity-60"
+                          >
+                            Fino a giu
                           </button>
                           {standard ? (
                             <button
@@ -4402,11 +4920,12 @@ export default function AllenamentiSection({
                 </span>
                 <div className="flex flex-wrap items-start gap-1.5">
                   {listaSquadre.map((sq, idx) => {
-                    const coloreTeam = ottieniColoreTeam(sq.id, idx, sq.name);
-                    const bordoTeam =
+                    const coloreAllenatore = ottieniColoreTeam(sq.id, idx, sq.name);
+                    const bordoAllenatore =
                       PALETTE_COLORI_SQUADRE.find(
-                        (c) => c.hex.toLowerCase() === coloreTeam.toLowerCase()
+                        (c) => c.hex.toLowerCase() === coloreAllenatore.toLowerCase()
                       )?.bordo ?? '#475569';
+                    const cognomeAllenatore = estraiCognomeAllenatore(sq.allenatore);
                     const numAllenamenti =
                       allenamentiSettimanaliPerSquadra.get(sq.id) ?? 0;
 
@@ -4417,13 +4936,18 @@ export default function AllenamentiSection({
                       >
                         <span
                           style={{
-                            backgroundColor: coloreTeam,
-                            borderColor: bordoTeam,
+                            backgroundColor: coloreAllenatore,
+                            borderColor: bordoAllenatore,
                           }}
+                          title={
+                            sq.allenatore
+                              ? `${sq.name} — Allenatore: ${sq.allenatore}`
+                              : `${sq.name} — Nessun allenatore`
+                          }
                           className="inline-flex w-full items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold text-slate-950"
                         >
                           <span
-                            style={{ backgroundColor: bordoTeam }}
+                            style={{ backgroundColor: bordoAllenatore }}
                             className="h-1.5 w-1.5 shrink-0 rounded-full"
                           />
                           <span className="whitespace-nowrap">{sq.name}</span>
@@ -4431,8 +4955,23 @@ export default function AllenamentiSection({
 
                         <span
                           style={{
-                            backgroundColor: coloreTeam,
-                            borderColor: bordoTeam,
+                            backgroundColor: coloreAllenatore,
+                            borderColor: bordoAllenatore,
+                          }}
+                          title={
+                            cognomeAllenatore === '/'
+                              ? 'Allenatore non assegnato'
+                              : `Allenatore: ${sq.allenatore ?? cognomeAllenatore}`
+                          }
+                          className="inline-flex w-full items-center justify-center rounded border px-2 py-0.5 text-[10px] font-semibold text-slate-950"
+                        >
+                          <span className="whitespace-nowrap">{cognomeAllenatore}</span>
+                        </span>
+
+                        <span
+                          style={{
+                            backgroundColor: coloreAllenatore,
+                            borderColor: bordoAllenatore,
                           }}
                           title={`${sq.name}: ${numAllenamenti} allenamenti settimanali`}
                           className="inline-flex w-full items-center justify-center rounded border px-2 py-0.5 text-[10px] font-extrabold text-slate-950"
@@ -4995,12 +5534,28 @@ export default function AllenamentiSection({
                   Giugno
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Clicca su un riquadro settimanale per aprire subito quella settimana
-                  nella griglia; l&apos;etichetta proviene dalla matrice settimanale
-                  selezionata
+                  Clicca su un riquadro settimanale per aprire quella settimana nella
+                  griglia oppure applica una matrice fino all&apos;ultima settimana di
+                  giugno ({formattaIntervalloSettimanaBreve(
+                    infoFineGiugnoCorrente.lunediFineGiugnoIso
+                  )}
+                  )
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    assegnaMatriceFinoFineGiugnoNelTabellone(
+                      lunediCorrenteGrigliaIso,
+                      matriceSelezionata
+                    )
+                  }
+                  className="rounded border border-emerald-600 bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                >
+                  Assegna &quot;{ottieniEtichettaMatriceBreve(matriceSelezionata)}&quot;
+                  fino a fine giugno
+                </button>
                 {(offsetPopupTabellone.x !== 0 || offsetPopupTabellone.y !== 0) && (
                   <button
                     type="button"
@@ -5040,9 +5595,11 @@ export default function AllenamentiSection({
                 </span>
               </div>
               <div className="text-slate-600">
-                Settimana attiva in griglia:{' '}
+                Chiusura anno sportivo:{' '}
                 <strong className="font-mono text-slate-900">
-                  {formattaIntervalloSettimanaBreve(lunediCorrenteGrigliaIso)}
+                  {formattaIntervalloSettimanaBreve(
+                    infoFineGiugnoCorrente.lunediFineGiugnoIso
+                  )}
                 </strong>
               </div>
             </div>
@@ -5076,6 +5633,9 @@ export default function AllenamentiSection({
                       const isAttivaInGriglia =
                         modalitaPeriodo === 'settimana' &&
                         lunediCorrenteGrigliaIso === settItem.inizioIso;
+                      const isUltimaGiugno =
+                        settItem.inizioIso ===
+                        infoFineGiugnoCorrente.lunediFineGiugnoIso;
 
                       const isNatale =
                         normalizzaTesto(matriceSett).includes('natale');
@@ -5128,10 +5688,17 @@ export default function AllenamentiSection({
                             </span>
                           </div>
 
-                          <div className="mt-1.5 font-mono text-[10px] font-bold text-slate-900">
-                            {settItem.etichettaIntervallo.replace(
-                              /^lun\s+|\s+–\s+dom\s+/g,
-                              (m) => (m.includes('lun') ? '' : '–')
+                          <div className="mt-1.5 flex items-center justify-between gap-1 font-mono text-[10px] font-bold text-slate-900">
+                            <span>
+                              {settItem.etichettaIntervallo.replace(
+                                /^lun\s+|\s+–\s+dom\s+/g,
+                                (m) => (m.includes('lun') ? '' : '–')
+                              )}
+                            </span>
+                            {isUltimaGiugno && (
+                              <span className="rounded-xs bg-emerald-700 px-1 py-0.5 font-sans text-[8px] font-extrabold uppercase text-white">
+                                Fine anno
+                              </span>
                             )}
                           </div>
 
@@ -5196,7 +5763,7 @@ export default function AllenamentiSection({
                 </h3>
                 <p className="text-xs text-slate-500">
                   Inserisci o modifica palestre, giorni, orari, settimana di applicazione,
-                  ambito temporale e storico programmazione
+                  ambito fino a fine giugno e storico programmazione
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -5376,11 +5943,14 @@ export default function AllenamentiSection({
                   }
                   className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                 >
+                  <option value="finoFineGiugno">
+                    Fino a fine anno sportivo (ultima settimana di giugno)
+                  </option>
                   <option value="settimanaSingola">
                     Solo questa settimana selezionata
                   </option>
                   <option value="settimaneRestanti">
-                    Da questa settimana in poi (settimane restanti)
+                    Da questa settimana in poi (senza scadenza a giugno)
                   </option>
                 </select>
               </div>
@@ -5498,7 +6068,11 @@ export default function AllenamentiSection({
                       assegnazioniPalestre.map((spazio) => {
                         const meta = metaSpaziProgrammazione[spazio.id];
                         const settRif = meta?.settimanaInizioIso || lunediCorrenteGrigliaIso;
-                        const ambitoRif = meta?.ambito || 'settimaneRestanti';
+                        const ambitoRif = meta?.ambito || 'finoFineGiugno';
+                        const fineRif =
+                          meta?.settimanaFineIso ||
+                          calcolaUltimaSettimanaGiugnoSportivo(settRif)
+                            .lunediFineGiugnoIso;
 
                         return (
                           <tr
@@ -5523,6 +6097,8 @@ export default function AllenamentiSection({
                               <div className="text-[10px] text-slate-500">
                                 {ambitoRif === 'settimanaSingola'
                                   ? 'Solo questa sett.'
+                                  : ambitoRif === 'finoFineGiugno'
+                                  ? `Fino a ${formattaIntervalloSettimanaBreve(fineRif)}`
                                   : 'Sett. restanti'}
                               </div>
                             </td>
@@ -5555,7 +6131,7 @@ export default function AllenamentiSection({
                                   onClick={() =>
                                     void gestisciEliminaSpazioPalestraBollate(spazio.id)
                                   }
-                                  className="rounded border border-red-300 bg-white px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-50"
+                                  className="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-100"
                                 >
                                   Elimina
                                 </button>
@@ -5571,83 +6147,89 @@ export default function AllenamentiSection({
             </div>
 
             <div className="mt-4 border-t border-slate-200 pt-3">
-              <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="mb-2 flex items-center justify-between">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Storico programmazione ({storicoProgrammazione.length})
+                  Storico programmazione spazi ({storicoProgrammazione.length})
                 </h4>
-                {storicoProgrammazione.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setStoricoProgrammazione([])}
-                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
-                  >
-                    Svuota vista locale
-                  </button>
-                )}
+                <span className="text-[11px] text-slate-500">
+                  Settimane, fine anno sportivo e modifiche
+                </span>
               </div>
 
-              <div className="max-h-40 overflow-y-auto rounded border border-slate-300">
-                <table className="w-full border-collapse text-left text-[11px]">
-                  <thead className="bg-slate-100 font-semibold text-slate-700">
-                    <tr>
-                      <th className="border border-slate-300 px-2 py-1">Azione</th>
-                      <th className="border border-slate-300 px-2 py-1">Settimana</th>
-                      <th className="border border-slate-300 px-2 py-1">Ambito</th>
-                      <th className="border border-slate-300 px-2 py-1">
-                        Palestra · Giorno · Ora
-                      </th>
-                      <th className="border border-slate-300 px-2 py-1">Registrato</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white">
-                    {storicoProgrammazione.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="border border-slate-300 px-3 py-3 text-center text-slate-500"
+              <div className="max-h-40 overflow-y-auto rounded border border-slate-200 bg-slate-50">
+                {storicoProgrammazione.length === 0 ? (
+                  <div className="px-3 py-3 text-center text-xs text-slate-500">
+                    Nessun evento registrato nello storico.
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-slate-200 text-xs">
+                    {storicoProgrammazione.map((voce) => {
+                      const badgeColore =
+                        voce.azione === 'Inserimento'
+                          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                          : voce.azione === 'Modifica'
+                          ? 'bg-amber-100 text-amber-900 border-amber-300'
+                          : voce.azione === 'Eliminazione'
+                          ? 'bg-red-100 text-red-900 border-red-300'
+                          : 'bg-indigo-100 text-indigo-900 border-indigo-300';
+
+                      const testoAmbito =
+                        voce.ambito === 'settimanaSingola'
+                          ? 'solo settimana'
+                          : voce.ambito === 'finoFineGiugno'
+                          ? `fino a fine giugno (${formattaIntervalloSettimanaBreve(
+                              voce.settimanaFineIso ||
+                                calcolaUltimaSettimanaGiugnoSportivo(
+                                  voce.settimanaInizioIso
+                                ).lunediFineGiugnoIso
+                            )})`
+                          : 'settimane restanti';
+
+                      return (
+                        <li
+                          key={voce.id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5"
                         >
-                          Nessuna modifica registrata nello storico.
-                        </td>
-                      </tr>
-                    ) : (
-                      storicoProgrammazione.map((voceStorico) => (
-                        <tr key={voceStorico.id}>
-                          <td className="border border-slate-300 px-2 py-1 font-semibold text-slate-900">
-                            {voceStorico.azione}
-                          </td>
-                          <td className="whitespace-nowrap border border-slate-300 px-2 py-1 font-mono text-slate-800">
-                            {formattaIntervalloSettimanaBreve(
-                              voceStorico.settimanaInizioIso
-                            )}
-                          </td>
-                          <td className="border border-slate-300 px-2 py-1 text-slate-700">
-                            {voceStorico.ambito === 'settimanaSingola'
-                              ? 'Solo questa settimana'
-                              : 'Settimane restanti'}
-                          </td>
-                          <td className="border border-slate-300 px-2 py-1 text-slate-800">
-                            <strong>{voceStorico.palestraNome}</strong> ·{' '}
-                            <span className="capitalize">{voceStorico.giorno}</span> ·{' '}
-                            <span className="font-mono">
-                              {voceStorico.oraInizio}–{voceStorico.oraFine}
+                          <div className="flex flex-wrap items-center gap-1.5 text-slate-800">
+                            <span
+                              className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${badgeColore}`}
+                            >
+                              {voce.azione}
                             </span>
-                          </td>
-                          <td className="whitespace-nowrap border border-slate-300 px-2 py-1 font-mono text-[10px] text-slate-500">
-                            {formattaDataItSicura(voceStorico.registratoIl)}{' '}
-                            {voceStorico.registratoIl.slice(11, 16)}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                            <span className="font-semibold text-slate-900">
+                              {voce.palestraNome}
+                            </span>
+                            <span className="capitalize text-slate-600">
+                              · {voce.giorno}
+                            </span>
+                            <span className="font-mono text-[11px] text-slate-700">
+                              {voce.oraInizio}–{voce.oraFine}
+                            </span>
+                            <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700 border border-slate-200">
+                              Sett. {formattaIntervalloSettimanaBreve(voce.settimanaInizioIso)}{' '}
+                              ({testoAmbito})
+                            </span>
+                            {voce.doppioCampo && (
+                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">
+                                2 campi
+                              </span>
+                            )}
+                          </div>
+                          <span className="font-mono text-[10px] text-slate-500">
+                            {formattaDataItSicura(voce.registratoIl)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Popup 2: Associazione Squadra con Settimana + Ora Inizio + Durata */}
+      {/* Popup 2: Associa Squadra a Spazio & Colore */}
       {popupAssociaTeamAperto && (
         <div
           role="dialog"
@@ -5671,11 +6253,13 @@ export default function AllenamentiSection({
                   id="titoloPopupAssociaTeam"
                   className="text-base font-bold text-slate-900"
                 >
-                  Associa Squadra alla Fascia Oraria
+                  {associazioneInModificaId
+                    ? 'Modifica Allenamento Squadra'
+                    : 'Associa Squadra a Spazio & Colore'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Scegli settimana, spazio, orario di inizio e durata (1h, 1,5h, 2h,
-                  2,5h, 3h): il sistema controlla le sovrapposizioni sulla settimana scelta
+                  Scegli spazio, settimana, ora di inizio e durata (1h – 3h) e salva su
+                  database
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -5692,6 +6276,7 @@ export default function AllenamentiSection({
                   type="button"
                   onClick={() => {
                     setAssociazioneInModificaId(null);
+                    setErrorePopupAllenamenti('');
                     setPopupAssociaTeamAperto(false);
                   }}
                   className="rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
@@ -5707,83 +6292,50 @@ export default function AllenamentiSection({
               </div>
             )}
 
-            {calcoloAnteprimaAssociazione.eccedePalestra && (
+            {calcoloAnteprimaAssociazione.haAvviso && (
               <div
                 role="alert"
-                className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-900"
+                className="mb-3 space-y-2 rounded border border-amber-400 bg-amber-50 px-3 py-2.5 text-xs text-amber-950"
               >
-                {calcoloAnteprimaAssociazione.messaggioEccedePalestra}
-              </div>
-            )}
-
-            {calcoloAnteprimaAssociazione.haAccavallamento && (
-              <div
-                role="alert"
-                className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold">
-                    {calcoloAnteprimaAssociazione.messaggioAccavallamento}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={
-                      rimozioneConflittoInCorso || salvataggioAssociazioneInCorso
-                    }
-                    onClick={() => void gestisciCancellaConflittiEInserisciNuovo()}
-                    className="rounded border border-red-700 bg-red-600 px-3 py-1 text-[11px] font-bold text-white shadow-2xs hover:bg-red-700 disabled:opacity-60"
-                  >
-                    {rimozioneConflittoInCorso || salvataggioAssociazioneInCorso
-                      ? 'Elaborazione...'
-                      : 'Cancella vecchio e inserisci nuovo'}
-                  </button>
+                <div className="font-bold text-amber-950">
+                  Attenzione su orario o sovrapposizione squadra:
                 </div>
-
-                {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati.length >
-                  0 && (
-                  <div className="mt-2 space-y-1.5 border-t border-amber-300/80 pt-2">
-                    {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati.map(
-                      (conflitto, idxConf) => (
-                        <div
-                          key={`${conflitto.idsAssociazione.join('-')}-${idxConf}`}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-white/90 px-2.5 py-1.5 text-[11px]"
-                        >
-                          <div>
-                            <strong className="text-slate-900">
-                              {conflitto.teamNome}
-                            </strong>{' '}
-                            · <span className="capitalize">{conflitto.giorno}</span> ·{' '}
-                            <strong>{conflitto.palestraNome}</strong> (
-                            {conflitto.campoLabel}) ·{' '}
-                            <span className="font-mono font-semibold">
-                              {conflitto.oraInizio}–{conflitto.oraFine}
-                            </span>{' '}
-                            <span className="text-slate-500">
-                              · {conflitto.settimanaLabel}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={rimozioneConflittoInCorso}
-                            onClick={() => {
-                              setRimozioneConflittoInCorso(true);
-                              void eliminaAssociazioniInConflitto(
-                                conflitto.idsAssociazione
-                              ).then((ok) => {
-                                setRimozioneConflittoInCorso(false);
-                                if (ok) {
-                                  onSuccesso(
-                                    `Rimosso allenamento di ${conflitto.teamNome} (${conflitto.oraInizio}–${conflitto.oraFine}). Ora puoi salvare il nuovo allenamento.`
-                                  );
-                                }
-                              });
-                            }}
-                            className="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
-                          >
-                            Cancella questo
-                          </button>
+                {calcoloAnteprimaAssociazione.eccedePalestra && (
+                  <div>• {calcoloAnteprimaAssociazione.messaggioEccedePalestra}</div>
+                )}
+                {calcoloAnteprimaAssociazione.haAccavallamento && (
+                  <div className="space-y-2">
+                    <div>• {calcoloAnteprimaAssociazione.messaggioAccavallamento}</div>
+                    {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati.length >
+                      0 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-white/90 px-2.5 py-1.5">
+                        <div className="text-[11px] text-slate-800">
+                          Vuoi rimuovere{' '}
+                          <strong>
+                            {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati
+                              .map(
+                                (c) =>
+                                  `${c.teamNome} (${c.oraInizio}–${c.oraFine}, ${c.campoLabel})`
+                              )
+                              .join(' e ')}
+                          </strong>{' '}
+                          e inserire il nuovo allenamento?
                         </div>
-                      )
+                        <button
+                          type="button"
+                          disabled={
+                            rimozioneConflittoInCorso || salvataggioAssociazioneInCorso
+                          }
+                          onClick={() =>
+                            void gestisciCancellaConflittiEInserisciNuovo()
+                          }
+                          className="shrink-0 rounded border border-red-700 bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                        >
+                          {rimozioneConflittoInCorso
+                            ? 'Rimozione in corso...'
+                            : 'Cancella allenamento e inserisci nuovo'}
+                        </button>
+                      </div>
                     )}
                   </div>
                 )}
@@ -5792,336 +6344,368 @@ export default function AllenamentiSection({
 
             <form
               onSubmit={gestisciSalvaAssociazioneTeam}
-              className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3.5"
+              className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12"
             >
               {associazioneInModificaId && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">
-                  <span>Modifica associazione selezionata</span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void gestisciRimuoviAssociazione(associazioneInModificaId)
-                      }
-                      className="rounded border border-red-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
-                    >
-                      Elimina associazione
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAssociazioneInModificaId(null);
-                        setNoteAssociazioneTeam('');
-                      }}
-                      className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
-                    >
-                      Nuova associazione
-                    </button>
-                  </div>
+                <div className="flex items-center justify-between rounded border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-950 sm:col-span-12">
+                  <span>
+                    Stai modificando l&apos;allenamento di{' '}
+                    <strong>{nomeSquadraSelezionataPopup || 'squadra'}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssociazioneInModificaId(null);
+                      setNoteAssociazioneTeam('');
+                      setErrorePopupAllenamenti('');
+                    }}
+                    className="rounded border border-blue-400 bg-white px-2 py-0.5 text-[11px] font-medium text-blue-900 hover:bg-blue-100"
+                  >
+                    Nuova associazione
+                  </button>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                <div className="sm:col-span-6">
-                  <label
-                    htmlFor="selectSettimanaAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Settimana di riferimento *
-                  </label>
-                  <select
-                    id="selectSettimanaAssociazione"
-                    value={settimanaRiferimentoAssociazioneIso}
-                    onChange={(evento) =>
-                      setSettimanaRiferimentoAssociazioneIso(evento.target.value)
+              <div className="sm:col-span-7">
+                <label
+                  htmlFor="selectSpazioAssociazione"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Spazio palestra assegnato *
+                </label>
+                <select
+                  id="selectSpazioAssociazione"
+                  value={assegnazioneSceltaId}
+                  onChange={(evento) => {
+                    const nuovoId = evento.target.value;
+                    setAssegnazioneSceltaId(nuovoId);
+                    setErrorePopupAllenamenti('');
+                    const spazioObj = assegnazioniPalestre.find(
+                      (s) => s.id === nuovoId
+                    );
+                    if (spazioObj && !spazioObj.doppioCampo) {
+                      setCampoAssociazione(1);
                     }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
-                  >
-                    {opzioniSettimaneSelezione.map((sett) => (
-                      <option key={sett.inizioIso} value={sett.inizioIso}>
-                        {sett.etichettaIntervallo} ({sett.inizioIso})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-6">
-                  <label
-                    htmlFor="selectAssegnazioneSpazio"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Assegnazione spazio *
-                  </label>
-                  <select
-                    id="selectAssegnazioneSpazio"
-                    value={assegnazioneSceltaId}
-                    onChange={(evento) => {
-                      const nuovoId = evento.target.value;
-                      setAssegnazioneSceltaId(nuovoId);
-                      const spazioTrovato = assegnazioniPalestre.find(
-                        (s) => s.id === nuovoId
-                      );
-                      if (!spazioTrovato?.doppioCampo) {
-                        setCampoAssociazione(1);
-                      }
-                      const metaSp = metaSpaziProgrammazione[nuovoId];
-                      if (metaSp?.settimanaInizioIso) {
-                        setSettimanaRiferimentoAssociazioneIso(
-                          metaSp.settimanaInizioIso
-                        );
-                      }
-                      if (
-                        spazioTrovato &&
-                        orarioHhMmValido(formattaOrario(spazioTrovato.oraInizio))
-                      ) {
-                        setOraInizioAssociazione(
-                          formattaOrario(spazioTrovato.oraInizio)
-                        );
-                      }
-                    }}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
-                  >
-                    <option value="">Seleziona assegnazione...</option>
-                    {assegnazioniPalestre.map((spazio) => (
+                    if (spazioObj && orarioHhMmValido(formattaOrario(spazioObj.oraInizio))) {
+                      setOraInizioAssociazione(formattaOrario(spazioObj.oraInizio));
+                    }
+                  }}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  {assegnazioniPalestre.length === 0 ? (
+                    <option value="">
+                      Nessuno spazio disponibile (aggiungilo prima)
+                    </option>
+                  ) : (
+                    assegnazioniPalestre.map((spazio) => (
                       <option key={spazio.id} value={spazio.id}>
-                        {spazio.giorno} · {spazio.palestraNome} ({spazio.oraInizio}–
-                        {spazio.oraFine}
-                        {spazio.doppioCampo ? ' · 2 campi' : ''})
+                        {spazio.palestraNome} — {spazio.giorno} ({spazio.oraInizio}–
+                        {spazio.oraFine})
+                        {spazio.doppioCampo ? ' · Doppio campo' : ' · Campo unico'}
                       </option>
-                    ))}
-                  </select>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              <div className="sm:col-span-5">
+                <label
+                  htmlFor="selectSettimanaAssociazione"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Settimana di riferimento *
+                </label>
+                <select
+                  id="selectSettimanaAssociazione"
+                  value={settimanaRiferimentoAssociazioneIso}
+                  onChange={(evento) =>
+                    setSettimanaRiferimentoAssociazioneIso(evento.target.value)
+                  }
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  {opzioniSettimaneSelezione.map((sett) => (
+                    <option key={sett.inizioIso} value={sett.inizioIso}>
+                      {sett.etichettaIntervallo} ({sett.inizioIso})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="inputOraInizioAssociazione"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Ora inizio (hh:mm) *
+                </label>
+                <input
+                  id="inputOraInizioAssociazione"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="es. 18:00"
+                  value={oraInizioAssociazione}
+                  onChange={(evento) => {
+                    setOraInizioAssociazione(evento.target.value);
+                    setErrorePopupAllenamenti('');
+                  }}
+                  onBlur={() => {
+                    const formattata = formattaOrario(oraInizioAssociazione);
+                    if (orarioHhMmValido(formattata)) {
+                      setOraInizioAssociazione(formattata);
+                    }
+                  }}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-5">
+                <span className="mb-1 block text-xs font-semibold text-slate-700">
+                  Durata allenamento *
+                </span>
+                <div
+                  role="group"
+                  aria-label="Durata allenamento"
+                  className="grid grid-cols-5 gap-1"
+                >
+                  {OPZIONI_DURATA_ALLENAMENTO.map((opzDurata) => {
+                    const attiva = durataAssociazioneOre === opzDurata.valore;
+                    return (
+                      <button
+                        key={opzDurata.valore}
+                        type="button"
+                        onClick={() => {
+                          setDurataAssociazioneOre(opzDurata.valore);
+                          setErrorePopupAllenamenti('');
+                        }}
+                        className={`rounded border px-1.5 py-1.5 text-center font-mono text-[11px] font-bold transition ${
+                          attiva
+                            ? 'border-blue-700 bg-blue-600 text-white shadow-2xs'
+                            : 'border-slate-300 bg-white text-slate-800 hover:bg-blue-50'
+                        }`}
+                      >
+                        {opzDurata.etichetta}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                <div className="sm:col-span-3">
-                  <label
-                    htmlFor="selectOraInizioAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Inizio *
-                  </label>
-                  <select
-                    id="selectOraInizioAssociazione"
-                    required
-                    value={oraInizioAssociazione}
-                    onChange={(evento) => setOraInizioAssociazione(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
-                  >
-                    {costruisciOpzioniOrarioConValore(oraInizioAssociazione).map(
-                      (oraItem) => (
-                        <option key={oraItem} value={oraItem}>
-                          {oraItem}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-4">
-                  <label
-                    htmlFor="selectDurataAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Durata *
-                  </label>
-                  <select
-                    id="selectDurataAssociazione"
-                    value={durataAssociazioneOre}
-                    onChange={(evento) =>
-                      setDurataAssociazioneOre(
-                        Number(evento.target.value) as DurataAllenamentoOre
-                      )
+              <div className="sm:col-span-4">
+                <span className="mb-1 block text-xs font-semibold text-slate-700">
+                  Fascia oraria calcolata
+                </span>
+                <div className="flex h-[30px] items-center justify-between rounded border border-slate-300 bg-white px-2.5 font-mono text-xs font-bold text-slate-900">
+                  <span>
+                    {calcoloAnteprimaAssociazione.inizioValido
+                      ? `${calcoloAnteprimaAssociazione.inizioPulito} – ${calcoloAnteprimaAssociazione.oraFineCalcolata}`
+                      : '--:-- – --:--'}
+                  </span>
+                  <span className="font-sans text-[10px] font-semibold text-blue-700">
+                    {
+                      OPZIONI_DURATA_ALLENAMENTO.find(
+                        (o) => o.valore === durataAssociazioneOre
+                      )?.etichetta
                     }
-                    className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
-                  >
-                    {OPZIONI_DURATA_ALLENAMENTO.map((opz) => (
-                      <option key={opz.valore} value={opz.valore}>
-                        {opz.etichetta}
-                      </option>
-                    ))}
-                  </select>
+                  </span>
                 </div>
+              </div>
 
-                <div className="sm:col-span-5">
+              <div className="sm:col-span-6">
+                <label
+                  htmlFor="selectTeamAssociazione"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Squadra *
+                </label>
+                <select
+                  id="selectTeamAssociazione"
+                  value={teamAssociazioneId}
+                  onChange={(evento) => {
+                    const nuovoTeamId = evento.target.value;
+                    setTeamAssociazioneId(nuovoTeamId);
+                    setErrorePopupAllenamenti('');
+                    if (nuovoTeamId) {
+                      setColoreScelto(ottieniColoreTeam(nuovoTeamId));
+                    }
+                  }}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  {listaSquadre.length === 0 ? (
+                    <option value="">Nessuna squadra disponibile</option>
+                  ) : (
+                    listaSquadre.map((sq) => (
+                      <option key={sq.id} value={sq.id}>
+                        {sq.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              {assegnazioneSelezionataObj?.doppioCampo && (
+                <div className="sm:col-span-6">
                   <label
                     htmlFor="selectCampoAssociazione"
                     className="mb-1 block text-xs font-semibold text-slate-700"
                   >
-                    Campo
+                    Campo (spazio doppio campo) *
                   </label>
                   <select
                     id="selectCampoAssociazione"
                     value={campoAssociazione}
-                    disabled={!assegnazioneSelezionataObj?.doppioCampo}
-                    onChange={(evento) =>
-                      setCampoAssociazione(Number(evento.target.value) === 2 ? 2 : 1)
-                    }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 disabled:bg-slate-100 disabled:text-slate-500 focus:border-violet-600 focus:outline-none"
-                  >
-                    {assegnazioneSelezionataObj?.doppioCampo ? (
-                      <>
-                        <option value={1}>Campo 1</option>
-                        <option value={2}>Campo 2</option>
-                      </>
-                    ) : (
-                      <option value={1}>Campo unico</option>
-                    )}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-700">
-                <div>
-                  Settimana:{' '}
-                  <strong className="font-mono text-slate-950">
-                    {formattaIntervalloSettimanaBreve(
-                      calcoloAnteprimaAssociazione.lunediTargetIso
-                    )}
-                  </strong>{' '}
-                  · Orario:{' '}
-                  <strong className="font-mono text-slate-950">
-                    {calcoloAnteprimaAssociazione.inizioValido
-                      ? `${calcoloAnteprimaAssociazione.inizioPulito} – ${calcoloAnteprimaAssociazione.oraFineCalcolata}`
-                      : 'Seleziona ora inizio (hh:mm)'}
-                  </strong>
-                </div>
-                {assegnazioneSelezionataObj && (
-                  <div className="text-[10px] text-slate-500">
-                    Spazio palestra:{' '}
-                    <span className="font-mono font-semibold text-slate-700">
-                      {assegnazioneSelezionataObj.oraInizio}–
-                      {assegnazioneSelezionataObj.oraFine}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                <div className="sm:col-span-6">
-                  <label
-                    htmlFor="selectTeamAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Squadra *
-                  </label>
-                  <select
-                    id="selectTeamAssociazione"
-                    value={teamAssociazioneId}
                     onChange={(evento) => {
-                      const nuovoTeamId = evento.target.value;
-                      setTeamAssociazioneId(nuovoTeamId);
-                      setMostraTutteAssociazioniNelPopup(false);
-                      if (nuovoTeamId) {
-                        setColoreScelto(ottieniColoreTeam(nuovoTeamId));
-                      }
+                      setCampoAssociazione(Number(evento.target.value) === 2 ? 2 : 1);
+                      setErrorePopupAllenamenti('');
                     }}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
-                    <option value="">Seleziona squadra...</option>
-                    {listaSquadre.map((sq) => (
-                      <option key={sq.id} value={sq.id}>
-                        {sq.name}
-                      </option>
-                    ))}
+                    <option value={1}>Campo 1</option>
+                    <option value={2}>Campo 2</option>
                   </select>
                 </div>
+              )}
 
-                <div className="sm:col-span-6">
-                  <label
-                    htmlFor="inputNoteAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Nota allenamento (opzionale)
-                  </label>
-                  <input
-                    id="inputNoteAssociazione"
-                    type="text"
-                    placeholder="es. Tecnica + atletica"
-                    value={noteAssociazioneTeam}
-                    onChange={(evento) => setNoteAssociazioneTeam(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
+              <div className="sm:col-span-12">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="block text-xs font-semibold text-slate-700">
-                    Colore squadra (1 colore univoco per squadra)
+                  <span className="text-xs font-semibold text-slate-700">
+                    Colore allenatore (ereditato da tutte le squadre dello stesso
+                    allenatore)
                   </span>
                   <button
                     type="button"
                     onClick={riassegnaTuttiColoriUnivoci}
                     className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                   >
-                    Riallinea tutti colori univoci
+                    Riassegna tutti univoci
                   </button>
                 </div>
 
-                <div className="rounded border border-slate-200 bg-white px-2.5 py-2 text-[11px] text-slate-700">
-                  <div className="mb-1.5 font-semibold text-slate-800">
-                    Abbinamenti colori attuali:
+                {allenatoreSquadraSelezionataPopup && (
+                  <div className="mb-2 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-700">
+                    Allenatore:{' '}
+                    <strong className="text-slate-900">
+                      {allenatoreSquadraSelezionataPopup.etichetta}
+                    </strong>
+                    {allenatoreSquadraSelezionataPopup.squadre.length > 0 && (
+                      <span>
+                        {' '}
+                        · Squadre collegate:{' '}
+                        <strong>
+                          {allenatoreSquadraSelezionataPopup.squadre
+                            .map((s) => s.name)
+                            .join(', ')}
+                        </strong>
+                      </span>
+                    )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
-                      const squadreConColore =
-                        mappaColoreSquadreAssegnate.get(
-                          coloreItem.hex.toLowerCase()
-                        ) ?? [];
-                      const selezionato =
-                        coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
-                      const etichetta =
-                        squadreConColore.length > 0
-                          ? squadreConColore.map((sq) => sq.name).join(', ')
-                          : 'Libero';
+                )}
 
-                      return (
-                        <button
-                          key={coloreItem.hex}
-                          type="button"
-                          onClick={() =>
-                            applicaColoreASquadra(teamAssociazioneId, coloreItem.hex)
-                          }
-                          className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] transition ${
-                            selezionato
-                              ? 'border-slate-900 bg-slate-100 font-bold text-slate-950 ring-1 ring-slate-900'
-                              : 'border-slate-200 bg-white font-medium text-slate-800 hover:bg-slate-50'
+                <div className="flex flex-wrap items-center gap-2">
+                  {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
+                    const selezionato =
+                      coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
+                    const coachesConColore =
+                      mappaColoreAllenatoriAssegnati.get(
+                        coloreItem.hex.toLowerCase()
+                      ) ?? [];
+                    const etichettaCoach =
+                      coachesConColore.length > 0
+                        ? coachesConColore.map((c) => c.etichetta).join(', ')
+                        : 'Libero';
+                    const isAltroCoach =
+                      coachesConColore.length > 0 &&
+                      (!allenatoreSquadraSelezionataPopup ||
+                        !coachesConColore.some(
+                          (c) => c.chiave === allenatoreSquadraSelezionataPopup.chiave
+                        ));
+
+                    return (
+                      <button
+                        key={coloreItem.hex}
+                        type="button"
+                        onClick={() =>
+                          applicaColoreAdAllenatoreDiSquadra(
+                            teamAssociazioneId,
+                            coloreItem.hex
+                          )
+                        }
+                        title={`${coloreItem.nome} — ${etichettaCoach}`}
+                        style={{
+                          backgroundColor: coloreItem.hex,
+                          borderColor: selezionato ? '#0f172a' : coloreItem.bordo,
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-semibold text-slate-900 ${
+                          selezionato
+                            ? 'ring-2 ring-slate-900 ring-offset-1'
+                            : 'opacity-90 hover:opacity-100'
+                        }`}
+                      >
+                        <span
+                          style={{ backgroundColor: coloreItem.bordo }}
+                          className="h-2.5 w-2.5 rounded-full"
+                        />
+                        <span>{coloreItem.nome}</span>
+                        <span
+                          className={`max-w-[120px] truncate rounded px-1 py-0.2 text-[10px] ${
+                            isAltroCoach
+                              ? 'bg-amber-100/95 font-bold text-amber-950'
+                              : 'bg-white/75 text-slate-800'
                           }`}
                         >
-                          <span
-                            style={{
-                              backgroundColor: coloreItem.hex,
-                              borderColor: coloreItem.bordo,
-                            }}
-                            className="h-3.5 w-3.5 shrink-0 rounded-xs border"
-                          />
-                          <span className="font-semibold text-slate-900">
-                            {coloreItem.nome}:
-                          </span>
-                          <span className="text-slate-700">{etichetta}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                          {etichettaCoach}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="sm:col-span-8">
+                <label
+                  htmlFor="inputNoteAssociazioneTeam"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Note allenamento (opzionale)
+                </label>
+                <input
+                  id="inputNoteAssociazioneTeam"
+                  type="text"
+                  placeholder="es. Rifinitura / Seduta atletica"
+                  value={noteAssociazioneTeam}
+                  onChange={(evento) => setNoteAssociazioneTeam(evento.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-end gap-1.5 sm:col-span-4">
+                {associazioneInModificaId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssociazioneInModificaId(null);
+                      setNoteAssociazioneTeam('');
+                      setErrorePopupAllenamenti('');
+                    }}
+                    className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={
                     salvataggioAssociazioneInCorso ||
-                    calcoloAnteprimaAssociazione.eccedePalestra ||
-                    calcoloAnteprimaAssociazione.haAccavallamento
+                    rimozioneConflittoInCorso ||
+                    assegnazioniPalestre.length === 0 ||
+                    listaSquadre.length === 0
                   }
-                  className="rounded border border-violet-700 bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex-1 rounded border border-blue-700 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                 >
                   {salvataggioAssociazioneInCorso
-                    ? 'Salvataggio...'
+                    ? 'Salvataggio su DB...'
                     : associazioneInModificaId
-                    ? 'Aggiorna associazione'
-                    : 'Salva associazione squadra'}
+                    ? 'Salva modifica su DB'
+                    : 'Salva su DB'}
                 </button>
               </div>
             </form>
@@ -6129,12 +6713,12 @@ export default function AllenamentiSection({
             <div className="mt-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                  {!mostraTutteAssociazioniNelPopup && nomeSquadraSelezionataPopup
-                    ? `Associazioni di ${nomeSquadraSelezionataPopup} (${associazioniFiltratePopup.length})`
-                    : `Tutte le associazioni attive (${associazioniFiltratePopup.length})`}
+                  {mostraTutteAssociazioniNelPopup || !nomeSquadraSelezionataPopup
+                    ? `Tutte le associazioni salvate (${associazioniFiltratePopup.length})`
+                    : `Allenamenti di ${nomeSquadraSelezionataPopup} (${associazioniFiltratePopup.length} su ${associazioniAllenamenti.length})`}
                 </h4>
 
-                {teamAssociazioneId && associazioniAllenamenti.length > 0 && (
+                {nomeSquadraSelezionataPopup && (
                   <button
                     type="button"
                     onClick={() =>
@@ -6143,90 +6727,125 @@ export default function AllenamentiSection({
                     className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                   >
                     {mostraTutteAssociazioniNelPopup
-                      ? `Filtra solo ${nomeSquadraSelezionataPopup || 'squadra'}`
+                      ? `Solo ${nomeSquadraSelezionataPopup}`
                       : `Mostra tutte (${associazioniAllenamenti.length})`}
                   </button>
                 )}
               </div>
 
-              {associazioniFiltratePopup.length === 0 ? (
-                <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                  {!mostraTutteAssociazioniNelPopup && nomeSquadraSelezionataPopup
-                    ? `Nessuna associazione trovata per ${nomeSquadraSelezionataPopup}.`
-                    : 'Nessuna squadra ancora associata.'}
-                </p>
-              ) : (
-                <div className="max-h-48 space-y-1.5 overflow-y-auto">
-                  {associazioniFiltratePopup.map((assocItem) => {
-                    const spazioRef = assegnazioniPalestre.find(
-                      (s) => s.id === assocItem.assegnazioneId
-                    );
-                    const coloreAssoc = ottieniColoreTeam(
-                      assocItem.teamId,
-                      0,
-                      assocItem.teamNome
-                    );
-                    const oraFineDisplay =
-                      assocItem.oraFineSlot ||
-                      calcolaFineSlotDefault(assocItem.oraSlot, spazioRef);
-                    const isInModifica = associazioneInModificaId === assocItem.id;
-
-                    return (
-                      <div
-                        key={assocItem.id}
-                        style={{ backgroundColor: coloreAssoc }}
-                        onClick={() => iniziaModificaAssociazione(assocItem)}
-                        title="Clicca per modificare questa associazione"
-                        className={`flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-xs text-slate-950 transition hover:brightness-95 ${
-                          isInModifica
-                            ? 'border-slate-900 ring-2 ring-slate-900'
-                            : 'border-slate-300'
-                        }`}
-                      >
-                        <div>
-                          <span className="font-bold">{assocItem.teamNome}</span>
-                          {spazioRef && (
-                            <span className="ml-1.5 text-slate-800">
-                              — {spazioRef.giorno} · {spazioRef.palestraNome} (
-                              {assocItem.oraSlot}–{oraFineDisplay}
-                              {spazioRef.doppioCampo
-                                ? ` · Campo ${assocItem.campo}`
-                                : ''}
-                              )
-                            </span>
-                          )}
-                          {assocItem.noteAllenamento && (
-                            <span className="ml-1.5 italic text-slate-800">
-                              [{assocItem.noteAllenamento}]
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          className="flex items-center gap-1"
-                          onClick={(e) => e.stopPropagation()}
+              <div className="max-h-48 overflow-y-auto rounded border border-slate-300">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="bg-slate-100 font-semibold text-slate-700">
+                    <tr>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Squadra</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Spazio</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5">Orario</th>
+                      <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                        Colore
+                      </th>
+                      <th className="border border-slate-300 px-2.5 py-1.5 text-center">
+                        Azioni
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white">
+                    {associazioniFiltratePopup.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="border border-slate-300 px-3 py-4 text-center text-slate-500"
                         >
-                          <button
-                            type="button"
-                            onClick={() => iniziaModificaAssociazione(assocItem)}
-                            className="rounded border border-slate-400 bg-white/90 px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-white"
-                          >
-                            Modifica
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void gestisciRimuoviAssociazione(assocItem.id)
+                          {nomeSquadraSelezionataPopup &&
+                          !mostraTutteAssociazioniNelPopup
+                            ? `Nessun allenamento associato a ${nomeSquadraSelezionataPopup}.`
+                            : 'Nessuna associazione squadra-spazio presente.'}
+                        </td>
+                      </tr>
+                    ) : (
+                      associazioniFiltratePopup.map((assocItem) => {
+                        const spazioCollegato = assegnazioniPalestre.find(
+                          (s) => s.id === assocItem.assegnazioneId
+                        );
+                        const etichettaSpazio = spazioCollegato
+                          ? `${spazioCollegato.palestraNome} (${
+                              spazioCollegato.giorno
+                            }${
+                              spazioCollegato.doppioCampo
+                                ? ` · Campo ${assocItem.campo === 2 ? 2 : 1}`
+                                : ''
+                            })`
+                          : assocItem.assegnazioneId;
+                        const oraInizioCard =
+                          assocItem.oraSlot || spazioCollegato?.oraInizio || '—';
+                        const oraFineCard =
+                          assocItem.oraFineSlot ||
+                          (spazioCollegato
+                            ? calcolaFineSlotDefault(oraInizioCard, spazioCollegato)
+                            : '');
+                        const coloreCard = ottieniColoreTeam(
+                          assocItem.teamId,
+                          0,
+                          assocItem.teamNome
+                        );
+
+                        return (
+                          <tr
+                            key={assocItem.id}
+                            className={
+                              associazioneInModificaId === assocItem.id
+                                ? 'bg-blue-50/70'
+                                : ''
                             }
-                            className="rounded border border-red-300 bg-white/90 px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-white"
                           >
-                            Rimuovi
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                            <td className="border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900">
+                              <div>{assocItem.teamNome}</div>
+                              {assocItem.noteAllenamento && (
+                                <div className="text-[10px] font-normal text-slate-500">
+                                  {assocItem.noteAllenamento}
+                                </div>
+                              )}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-slate-800">
+                              {etichettaSpazio}
+                            </td>
+                            <td className="whitespace-nowrap border border-slate-300 px-2.5 py-1.5 font-mono text-slate-900">
+                              {oraFineCard
+                                ? `${oraInizioCard}–${oraFineCard}`
+                                : oraInizioCard}
+                            </td>
+                            <td className="border border-slate-300 px-2.5 py-1.5 text-center">
+                              <span
+                                style={{ backgroundColor: coloreCard }}
+                                className="inline-block h-4 w-8 rounded border border-slate-400 align-middle"
+                              />
+                            </td>
+                            <td className="border border-slate-300 px-2 py-1 text-center">
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => iniziaModificaAssociazione(assocItem)}
+                                  className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
+                                >
+                                  Modifica
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void gestisciRimuoviAssociazione(assocItem.id)
+                                  }
+                                  className="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-100"
+                                >
+                                  Rimuovi
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
