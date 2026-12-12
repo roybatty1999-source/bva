@@ -6,11 +6,11 @@ export interface GuidaFunzionalitaHelpProps {
 }
 
 const CAPITOLI = [
-  { id: 'copertina', titolo: 'Copertina' },
-  { id: '1', titolo: '1. Servizio Calendario' },
-  { id: '2', titolo: '2. Servizio Palestre / Allenamenti' },
-  { id: '3', titolo: '3. Servizio Magazzino' },
-  { id: '4', titolo: '4. Elenco Pulsanti per Servizio' },
+  { id: 'copertina', titolo: 'Intestazione' },
+  { id: '1', titolo: '1. Calendario' },
+  { id: '2', titolo: '2. Palestre / Allenamenti' },
+  { id: '3', titolo: '3. Magazzino' },
+  { id: '4', titolo: '4. Pulsanti per Servizio' },
 ] as const;
 
 export default function GuidaFunzionalitaHelp({
@@ -215,23 +215,119 @@ export default function GuidaFunzionalitaHelp({
               </h3>
               <p className="text-slate-700">
                 Consente di pianificare l&apos;utilizzo degli impianti sportivi e
-                la distribuzione delle squadre nei vari giorni e fasce orarie.
+                la distribuzione delle squadre nei vari giorni, fasce orarie e
+                settimane della stagione, appoggiandosi allo storico della
+                programmazione, alla propagazione temporale, alle matrici
+                settimanali e al tabellone annuale (settembre–giugno).
               </p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  <strong>Gestione spazi e fasce orarie:</strong> puoi
-                  organizzare giorni, fasce orarie e slot di allenamento,
-                  tenendo conto delle palestre a singolo o doppio campo.
+                  <strong>Gestione spazi, fasce orarie e campi:</strong> puoi
+                  organizzare giorni e fasce orarie su ciascuna palestra,
+                  distinguendo impianti a campo unico o doppio campo (con Campo 1
+                  e Campo 2 affiancati al 50% / 50% della larghezza) e
+                  associando le squadre con colori univoci, orario di inizio,
+                  durata (da 1h a 3h con passi da 30 minuti) e note, con
+                  controllo di sforamento rispetto all&apos;orario assegnato alla
+                  palestra e risoluzione guidata delle sovrapposizioni.
                 </li>
                 <li>
-                  <strong>Associazione squadre agli allenamenti:</strong> puoi
-                  assegnare le squadre agli orari e ai campi disponibili,
-                  distinguendole visivamente tramite colori dedicati.
+                  <strong>Propagazione temporale e storico di programmazione:</strong>{' '}
+                  quando inserisci, modifichi o elimini uno spazio palestra (o
+                  commuti il doppio campo), indichi la{' '}
+                  <em>Settimana di applicazione</em> e la{' '}
+                  <em>Durata validità nella programmazione</em>:
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                    <li>
+                      <strong>Solo questa settimana selezionata:</strong>{' '}
+                      propaga/applica la regola unicamente a quella specifica
+                      settimana (lunedì–domenica), utile per variazioni o
+                      eccezioni puntuali senza alterare le altre settimane.
+                    </li>
+                    <li>
+                      <strong>Da questa settimana in poi (settimane restanti):</strong>{' '}
+                      propaga lo spazio dalla settimana scelta verso le
+                      settimane successive; in caso di più regole sullo stesso
+                      slot prevalgono quelle con priorità maggiore (es.
+                      eccezione su singola settimana) o con settimana di
+                      riferimento più recente.
+                    </li>
+                    <li>
+                      <strong>Storico programmazione:</strong> registra ogni
+                      operazione (Inserimento, Modifica, Doppio campo,
+                      Eliminazione) con settimana, ambito, palestra, giorno,
+                      orario e data/ora, permettendoti di consultarlo nel popup{' '}
+                      <em>Palestre &amp; Spazi</em> o svuotarne la vista locale.
+                    </li>
+                  </ul>
                 </li>
                 <li>
-                  <strong>Incrocio con le partite:</strong> gli allenamenti
-                  programmati vengono confrontati con il calendario gare per
-                  segnalare eventuali coincidenze.
+                  <strong>Matrici delle settimane (creazione, salvataggio, applicazione, svuotamento e cancellazione):</strong>{' '}
+                  le matrici sono modelli settimanali riutilizzabili che
+                  registrano gli allenamenti (palestra, giorno, fascia/slot,
+                  campo, squadra, colore e note):
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                    <li>
+                      <strong>Salvare e applicare:</strong>{' '}
+                      <em>Salva sett. in matrice</em> acquisisce gli allenamenti
+                      della settimana visibile in griglia nella matrice
+                      selezionata (aggiornando il contatore);{' '}
+                      <em>Applica matrice</em> inserisce le voci della matrice
+                      selezionata nella settimana attualmente visualizzata in
+                      griglia (creando gli spazi mancanti come regole su
+                      singola settimana e rispettando l&apos;eventuale svuotamento
+                      preventivo se spuntato).
+                    </li>
+                    <li>
+                      <strong>Creazione:</strong> dal pannello{' '}
+                      <em>Duplica / Matrici</em> puoi creare nuove matrici
+                      personalizzate (es. per periodi di torneo o festività),
+                      che diventano subito selezionabili nella barra e nel
+                      tabellone stagionale.
+                    </li>
+                    <li>
+                      <strong>Regola su Settimana standard vs matrici personalizzate:</strong>{' '}
+                      la matrice <em>Settimana standard</em> è sempre presente e{' '}
+                      <strong>incancellabile</strong> — può essere solo{' '}
+                      <strong>svuotata</strong> tramite <em>Svuota standard</em>{' '}
+                      / <em>Svuota</em>. Le matrici personalizzate invece
+                      possono essere <strong>cancellate</strong>; se elimini la
+                      matrice attualmente selezionata o assegnata a delle
+                      settimane, il sistema torna automaticamente a{' '}
+                      <em>Settimana standard</em>.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>Duplicazione tra settimane e cancellazione della settimana:</strong>{' '}
+                  nel pannello <em>Duplica / Matrici</em> puoi copiare gli
+                  allenamenti da una <em>Settimana origine</em> a una{' '}
+                  <em>Settimana destinazione</em> (diversa dall&apos;origine),
+                  spuntando <em>Svuota prima la settimana di destinazione</em> se
+                  vuoi ripulire la destinazione prima di copiare; al termine la
+                  vista si posiziona sulla settimana di destinazione. Con{' '}
+                  <em>Cancella settimana</em>, invece, elimini gli allenamenti
+                  della settimana attualmente visualizzata in griglia e gli
+                  eventuali spazi espliciti creati per quella specifica
+                  settimana.
+                </li>
+                <li>
+                  <strong>Tabellone annuale / stagionale (Settembre–Giugno):</strong>{' '}
+                  aprendo <em>Tabellone Set–Giu</em> compare la mappa completa
+                  della stagione da settembre a giugno divisa per mesi e
+                  settimane (lunedì–domenica). Ogni riquadro settimanale mostra
+                  il badge della matrice attiva (rilevata automaticamente per
+                  periodi come Natale o Pasqua oppure assegnata manualmente), il
+                  numero di allenamenti della settimana e un menu a tendina per
+                  assegnare o cambiare la matrice di quella settimana; cliccando
+                  sul riquadro apri direttamente quella settimana nella griglia
+                  principale.
+                </li>
+                <li>
+                  <strong>Incrocio con le partite casalinghe:</strong> le gare
+                  casalinghe (sempre a campo unico) vengono mostrate nella
+                  griglia per il periodo selezionato in modo da evitare
+                  sovrapposizioni con gli allenamenti.
                 </li>
               </ul>
             </section>
@@ -368,24 +464,67 @@ export default function GuidaFunzionalitaHelp({
                 </h4>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    <strong>Aggiungi Palestra / Nuovo Orario / Nuovo Slot:</strong>{' '}
-                    crea un nuovo impianto o definisce giorni, fasce orarie e
-                    slot di allenamento (singolo o doppio campo).
+                    <strong>Palestre &amp; Spazi:</strong> apre la finestra per
+                    aggiungere, modificare o eliminare spazi palestra,
+                    impostare la settimana di applicazione e la propagazione (
+                    <em>Solo questa settimana selezionata</em> o{' '}
+                    <em>Da questa settimana in poi</em>), gestire il doppio
+                    campo e consultare lo storico di programmazione.
                   </li>
                   <li>
-                    <strong>Assegna Squadra / Collega Team:</strong> associa una
-                    squadra a uno slot orario e a un campo disponibile,
-                    applicando il colore identificativo del team.
+                    <strong>Tabellone Set–Giu:</strong> apre il tabellone
+                    annuale/stagionale da settembre a giugno per controllare il
+                    numero di allenamenti per settimana, assegnare o cambiare la
+                    matrice di ciascuna settimana e aprire direttamente la
+                    settimana scelta in griglia.
                   </li>
                   <li>
-                    <strong>Modifica / Rimuovi Slot:</strong> aggiorna
-                    l&apos;orario, la squadra assegnata o elimina uno slot di
-                    allenamento.
+                    <strong>Selettore MATRICE:</strong> seleziona la matrice
+                    attiva (mostrando il numero di allenamenti salvati), tra{' '}
+                    <em>Settimana standard</em> e le matrici personalizzate.
                   </li>
                   <li>
-                    <strong>Verifica Coincidenze Gare:</strong> controlla se gli
-                    allenamenti impostati si sovrappongono a partite in
-                    calendario.
+                    <strong>Salva sett. in matrice:</strong> salva gli
+                    allenamenti della settimana attualmente visibile in griglia
+                    dentro la matrice selezionata.
+                  </li>
+                  <li>
+                    <strong>Applica matrice:</strong> applica gli allenamenti
+                    salvati nella matrice selezionata alla settimana attiva in
+                    griglia (rispettando l&apos;eventuale spunta per svuotare
+                    prima la destinazione).
+                  </li>
+                  <li>
+                    <strong>Svuota standard / Cancella matrice:</strong>{' '}
+                    svuota la matrice <em>Settimana standard</em> (che non può
+                    essere cancellata) oppure cancella definitivamente una
+                    matrice personalizzata selezionata.
+                  </li>
+                  <li>
+                    <strong>Duplica / Matrici:</strong> apre o chiude il
+                    pannello per duplicare gli allenamenti tra settimane,
+                    creare nuove matrici (<strong>+ Crea matrice</strong>) e
+                    gestire l&apos;elenco delle matrici salvate (
+                    <em>Salva</em>, <em>Applica</em>, <em>Svuota</em> /{' '}
+                    <em>Cancella</em>).
+                  </li>
+                  <li>
+                    <strong>Duplica settimana:</strong> copia gli allenamenti
+                    dalla <em>Settimana origine</em> alla{' '}
+                    <em>Settimana destinazione</em>, con opzione per svuotare
+                    prima la destinazione.
+                  </li>
+                  <li>
+                    <strong>Cancella settimana:</strong> elimina gli allenamenti
+                    e gli spazi espliciti relativi alla settimana attualmente
+                    visualizzata in griglia.
+                  </li>
+                  <li>
+                    <strong>Assegna Squadra / Modifica / Rimuovi:</strong>{' '}
+                    associa o modifica un allenamento (settimana, spazio, ora
+                    inizio, durata, campo, squadra, colore e note) o lo
+                    rimuove, con controllo e risoluzione rapida delle
+                    sovrapposizioni.
                   </li>
                 </ul>
               </div>

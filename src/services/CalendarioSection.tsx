@@ -645,15 +645,179 @@ export default function CalendarioSection({
     setOrarioPartita(formattaMascheraOrario(valoreInput));
   }
 
+  const intervalloSettimanaCorrente = useMemo(() => {
+    if (!filtroSettimana) return null;
+    return calcolaIntervalloSettimanaIso(filtroSettimana);
+  }, [filtroSettimana]);
+
+  const opzioniEventiFiltro = useMemo(() => {
+    const mappa = new Map<string, string>();
+    recordEventiDb.forEach((ev) => {
+      if (ev.valore.trim() !== '')
+        mappa.set(normalizzaTesto(ev.valore), ev.valore.trim());
+    });
+    partite.forEach((p) => {
+      if (p.evento.trim() !== '') {
+        const chiave = normalizzaTesto(p.evento);
+        if (!mappa.has(chiave)) mappa.set(chiave, p.evento.trim());
+      }
+    });
+    return Array.from(mappa.values()).sort((a, b) => a.localeCompare(b, 'it'));
+  }, [recordEventiDb, partite]);
+
+  const opzioniAvversariFiltro = useMemo(() => {
+    const mappa = new Map<string, string>();
+    recordAvversariDb.forEach((av) => {
+      if (av.valore.trim() !== '')
+        mappa.set(normalizzaTesto(av.valore), av.valore.trim());
+    });
+    partite.forEach((p) => {
+      if (p.avversario.trim() !== '') {
+        const chiave = normalizzaTesto(p.avversario);
+        if (!mappa.has(chiave)) mappa.set(chiave, p.avversario.trim());
+      }
+    });
+    return Array.from(mappa.values()).sort((a, b) => a.localeCompare(b, 'it'));
+  }, [recordAvversariDb, partite]);
+
+  const opzioniPalestreFiltro = useMemo(() => {
+    const mappaNomi = new Map<string, string>();
+
+    listaPalestre.forEach((item) => {
+      if (item.name.trim() !== '') {
+        mappaNomi.set(normalizzaTesto(item.name), item.name.trim());
+      }
+    });
+
+    partite.forEach((item) => {
+      if (item.palestra.trim() !== '') {
+        const chiave = normalizzaTesto(item.palestra);
+        if (!mappaNomi.has(chiave)) {
+          mappaNomi.set(chiave, item.palestra.trim());
+        }
+      }
+    });
+
+    return Array.from(mappaNomi.values()).sort((a, b) => a.localeCompare(b, 'it'));
+  }, [listaPalestre, partite]);
+
+  const partiteFiltrate = useMemo(() => {
+    const dataOggiIso = ottieniDataOggiIso();
+
+    return partite.filter((item) => {
+      const dataPartitaIsoItem = dataGgMmAaaaInIso(item.data);
+
+      if (!mostraPartiteDisputate) {
+        if (!dataPartitaIsoItem || dataPartitaIsoItem < dataOggiIso) {
+          return false;
+        }
+      }
+
+      if (mostraSoloConflitti && esitoControllo) {
+        if (!esitoControllo.partiteCoinvolteIds.has(item.id)) {
+          return false;
+        }
+      }
+
+      if (filtroNumero.trim() !== '') {
+        const numeroCercato = normalizzaTesto(filtroNumero);
+        if (!normalizzaTesto(item.numero).includes(numeroCercato)) {
+          return false;
+        }
+      }
+
+      if (modalitaPeriodo === 'mese' && filtroMese) {
+        if (!dataPartitaIsoItem.startsWith(filtroMese)) {
+          return false;
+        }
+      }
+
+      if (modalitaPeriodo === 'settimana' && intervalloSettimanaCorrente) {
+        if (
+          !dataPartitaIsoItem ||
+          dataPartitaIsoItem < intervalloSettimanaCorrente.lunediIso ||
+          dataPartitaIsoItem > intervalloSettimanaCorrente.domenicaIso
+        ) {
+          return false;
+        }
+      }
+
+      if (modalitaPeriodo === 'giorno' && filtroDataGiorno) {
+        if (dataPartitaIsoItem !== filtroDataGiorno) {
+          return false;
+        }
+      }
+
+      if (
+        filtroGiorno !== 'tutti' &&
+        normalizzaTesto(item.giorno) !== normalizzaTesto(filtroGiorno)
+      ) {
+        return false;
+      }
+      if (
+        filtroEvento !== 'tutti' &&
+        normalizzaTesto(item.evento) !== normalizzaTesto(filtroEvento)
+      ) {
+        return false;
+      }
+      if (
+        filtroAvversario !== 'tutti' &&
+        normalizzaTesto(item.avversario) !== normalizzaTesto(filtroAvversario)
+      ) {
+        return false;
+      }
+      if (
+        filtroPalestra !== 'tutte' &&
+        normalizzaTesto(item.palestra) !== normalizzaTesto(filtroPalestra)
+      ) {
+        return false;
+      }
+      if (filtroSquadra !== 'tutte') {
+        const corrispondeId = item.teamId === filtroSquadra;
+        const squadraFiltroObj = listaSquadre.find((sq) => sq.id === filtroSquadra);
+        const corrispondeNome =
+          squadraFiltroObj &&
+          normalizzaTesto(item.squadra) === normalizzaTesto(squadraFiltroObj.name);
+        if (!corrispondeId && !corrispondeNome) {
+          return false;
+        }
+      }
+      if (filtroCampo !== 'tutti' && item.casa !== filtroCampo) {
+        return false;
+      }
+      return true;
+    });
+  }, [
+    partite,
+    mostraPartiteDisputate,
+    mostraSoloConflitti,
+    esitoControllo,
+    filtroNumero,
+    modalitaPeriodo,
+    filtroMese,
+    intervalloSettimanaCorrente,
+    filtroDataGiorno,
+    filtroGiorno,
+    filtroEvento,
+    filtroAvversario,
+    filtroPalestra,
+    filtroSquadra,
+    filtroCampo,
+    listaSquadre,
+  ]);
+
+  const rifPartiteFiltrate = useRef<PartitaRecord[]>(partiteFiltrate);
+  rifPartiteFiltrate.current = partiteFiltrate;
+
   function eseguiControlloCalendario() {
     const dataOggiIso = ottieniDataOggiIso();
-    const partiteDaDisputare = partite.filter((gara) => {
+    const partiteFiltrateDaDisputare = rifPartiteFiltrate.current.filter((gara) => {
       const dataIsoGara = dataGgMmAaaaInIso(gara.data);
       return Boolean(dataIsoGara && dataIsoGara >= dataOggiIso);
     });
 
     const analisi = analizzaConflittiElenco(
-      partiteDaDisputare,
+      partiteFiltrateDaDisputare,
       assegnazioniPalestre,
       associazioniAllenamenti,
       listaSquadre
@@ -666,7 +830,7 @@ export default function CalendarioSection({
 
     setEsitoControllo({
       eseguitoIl: oraAttuale,
-      totalePartiteAnalizzate: partiteDaDisputare.length,
+      totalePartiteAnalizzate: partiteFiltrateDaDisputare.length,
       partiteCoinvolteIds: analisi.partiteCoinvolteIds,
       dettaglioPerPartita: analisi.dettaglioPerPartita,
     });
@@ -1447,167 +1611,6 @@ export default function CalendarioSection({
     );
   }
 
-  const intervalloSettimanaCorrente = useMemo(() => {
-    if (!filtroSettimana) return null;
-    return calcolaIntervalloSettimanaIso(filtroSettimana);
-  }, [filtroSettimana]);
-
-  const opzioniEventiFiltro = useMemo(() => {
-    const mappa = new Map<string, string>();
-    recordEventiDb.forEach((ev) => {
-      if (ev.valore.trim() !== '')
-        mappa.set(normalizzaTesto(ev.valore), ev.valore.trim());
-    });
-    partite.forEach((p) => {
-      if (p.evento.trim() !== '') {
-        const chiave = normalizzaTesto(p.evento);
-        if (!mappa.has(chiave)) mappa.set(chiave, p.evento.trim());
-      }
-    });
-    return Array.from(mappa.values()).sort((a, b) => a.localeCompare(b, 'it'));
-  }, [recordEventiDb, partite]);
-
-  const opzioniAvversariFiltro = useMemo(() => {
-    const mappa = new Map<string, string>();
-    recordAvversariDb.forEach((av) => {
-      if (av.valore.trim() !== '')
-        mappa.set(normalizzaTesto(av.valore), av.valore.trim());
-    });
-    partite.forEach((p) => {
-      if (p.avversario.trim() !== '') {
-        const chiave = normalizzaTesto(p.avversario);
-        if (!mappa.has(chiave)) mappa.set(chiave, p.avversario.trim());
-      }
-    });
-    return Array.from(mappa.values()).sort((a, b) => a.localeCompare(b, 'it'));
-  }, [recordAvversariDb, partite]);
-
-  const opzioniPalestreFiltro = useMemo(() => {
-    const mappaNomi = new Map<string, string>();
-
-    listaPalestre.forEach((item) => {
-      if (item.name.trim() !== '') {
-        mappaNomi.set(normalizzaTesto(item.name), item.name.trim());
-      }
-    });
-
-    partite.forEach((item) => {
-      if (item.palestra.trim() !== '') {
-        const chiave = normalizzaTesto(item.palestra);
-        if (!mappaNomi.has(chiave)) {
-          mappaNomi.set(chiave, item.palestra.trim());
-        }
-      }
-    });
-
-    return Array.from(mappaNomi.values()).sort((a, b) => a.localeCompare(b, 'it'));
-  }, [listaPalestre, partite]);
-
-  const partiteFiltrate = useMemo(() => {
-    const dataOggiIso = ottieniDataOggiIso();
-
-    return partite.filter((item) => {
-      const dataPartitaIsoItem = dataGgMmAaaaInIso(item.data);
-
-      if (!mostraPartiteDisputate) {
-        if (!dataPartitaIsoItem || dataPartitaIsoItem < dataOggiIso) {
-          return false;
-        }
-      }
-
-      if (mostraSoloConflitti && esitoControllo) {
-        if (!esitoControllo.partiteCoinvolteIds.has(item.id)) {
-          return false;
-        }
-      }
-
-      if (filtroNumero.trim() !== '') {
-        const numeroCercato = normalizzaTesto(filtroNumero);
-        if (!normalizzaTesto(item.numero).includes(numeroCercato)) {
-          return false;
-        }
-      }
-
-      if (modalitaPeriodo === 'mese' && filtroMese) {
-        if (!dataPartitaIsoItem.startsWith(filtroMese)) {
-          return false;
-        }
-      }
-
-      if (modalitaPeriodo === 'settimana' && intervalloSettimanaCorrente) {
-        if (
-          !dataPartitaIsoItem ||
-          dataPartitaIsoItem < intervalloSettimanaCorrente.lunediIso ||
-          dataPartitaIsoItem > intervalloSettimanaCorrente.domenicaIso
-        ) {
-          return false;
-        }
-      }
-
-      if (modalitaPeriodo === 'giorno' && filtroDataGiorno) {
-        if (dataPartitaIsoItem !== filtroDataGiorno) {
-          return false;
-        }
-      }
-
-      if (
-        filtroGiorno !== 'tutti' &&
-        normalizzaTesto(item.giorno) !== normalizzaTesto(filtroGiorno)
-      ) {
-        return false;
-      }
-      if (
-        filtroEvento !== 'tutti' &&
-        normalizzaTesto(item.evento) !== normalizzaTesto(filtroEvento)
-      ) {
-        return false;
-      }
-      if (
-        filtroAvversario !== 'tutti' &&
-        normalizzaTesto(item.avversario) !== normalizzaTesto(filtroAvversario)
-      ) {
-        return false;
-      }
-      if (
-        filtroPalestra !== 'tutte' &&
-        normalizzaTesto(item.palestra) !== normalizzaTesto(filtroPalestra)
-      ) {
-        return false;
-      }
-      if (filtroSquadra !== 'tutte') {
-        const corrispondeId = item.teamId === filtroSquadra;
-        const squadraFiltroObj = listaSquadre.find((sq) => sq.id === filtroSquadra);
-        const corrispondeNome =
-          squadraFiltroObj &&
-          normalizzaTesto(item.squadra) === normalizzaTesto(squadraFiltroObj.name);
-        if (!corrispondeId && !corrispondeNome) {
-          return false;
-        }
-      }
-      if (filtroCampo !== 'tutti' && item.casa !== filtroCampo) {
-        return false;
-      }
-      return true;
-    });
-  }, [
-    partite,
-    mostraPartiteDisputate,
-    mostraSoloConflitti,
-    esitoControllo,
-    filtroNumero,
-    modalitaPeriodo,
-    filtroMese,
-    intervalloSettimanaCorrente,
-    filtroDataGiorno,
-    filtroGiorno,
-    filtroEvento,
-    filtroAvversario,
-    filtroPalestra,
-    filtroSquadra,
-    filtroCampo,
-    listaSquadre,
-  ]);
-
   const settimanaDefinita = Boolean(filtroSettimana && intervalloSettimanaCorrente);
 
   const analisiStaffSettimana = useMemo(
@@ -1619,8 +1622,10 @@ export default function CalendarioSection({
 
   const righeRiepilogoAudit = useMemo(() => {
     if (!esitoControllo) return [];
-    return partite.filter((gara) => esitoControllo.partiteCoinvolteIds.has(gara.id));
-  }, [esitoControllo, partite]);
+    return partiteFiltrate.filter((gara) =>
+      esitoControllo.partiteCoinvolteIds.has(gara.id)
+    );
+  }, [esitoControllo, partiteFiltrate]);
 
   const haFiltriAttivi =
     filtroNumero.trim() !== '' ||
@@ -1648,7 +1653,7 @@ export default function CalendarioSection({
                 <p className="mt-0.5 text-xs text-slate-600">
                   Analizzate{' '}
                   <strong>{esitoControllo.totalePartiteAnalizzate}</strong> partite da
-                  disputare · Partite con segnalazioni:{' '}
+                  giocare (filtro attivo) · Partite con segnalazioni:{' '}
                   <strong>{esitoControllo.partiteCoinvolteIds.size}</strong>
                 </p>
               </div>
@@ -1686,7 +1691,7 @@ export default function CalendarioSection({
               <div className="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
                 Nessuna concomitanza di squadra, sovrapposizione di palestra, doppio
                 impegno dello staff o coincidenza con allenamenti rilevata tra le
-                partite da disputare.
+                partite da giocare filtrate.
               </div>
             ) : (
               <div className="mt-3 space-y-2">
