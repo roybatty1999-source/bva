@@ -1149,6 +1149,8 @@ export default function AllenamentiSection({
   );
   const [filtroPalestraSpaziLiberi, setFiltroPalestraSpaziLiberi] =
     useState<string>('tutte');
+  const [filtroGiornoSpaziLiberi, setFiltroGiornoSpaziLiberi] =
+    useState<string>('tutti');
   const [settimanaOrigineDuplicaIso, setSettimanaOrigineDuplicaIso] =
     useState<string>(() =>
       calcolaIntervalloSettimanaSicuro(ottieniOggiIsoSicuro()).inizioIso
@@ -1628,40 +1630,24 @@ export default function AllenamentiSection({
     const dateMese = elencaDateDelMeseIso(meseSpaziLiberi);
     if (dateMese.length === 0) return [];
 
-    const mappaPalestre = new Map<
-      string,
-      { palestraNome: string; doppioCampo: boolean }
-    >();
+    const mappaPalestre = new Map<string, string>();
 
     assegnazioniPalestre.forEach((sp) => {
       const chiaveP = normalizzaTesto(sp.palestraNome);
-      if (!chiaveP) return;
-      const attuale = mappaPalestre.get(chiaveP);
-      if (!attuale) {
-        mappaPalestre.set(chiaveP, {
-          palestraNome: sp.palestraNome,
-          doppioCampo: Boolean(sp.doppioCampo),
-        });
-      } else if (sp.doppioCampo) {
-        mappaPalestre.set(chiaveP, {
-          palestraNome: attuale.palestraNome,
-          doppioCampo: true,
-        });
+      if (chiaveP && !mappaPalestre.has(chiaveP)) {
+        mappaPalestre.set(chiaveP, sp.palestraNome);
       }
     });
 
     listaPalestre.forEach((pal) => {
       const chiaveP = normalizzaTesto(pal.name);
       if (chiaveP && !mappaPalestre.has(chiaveP)) {
-        mappaPalestre.set(chiaveP, {
-          palestraNome: pal.name,
-          doppioCampo: false,
-        });
+        mappaPalestre.set(chiaveP, pal.name);
       }
     });
 
     const elencoPalestreOrdinate = Array.from(mappaPalestre.entries())
-      .map(([chiaveP, info]) => ({ chiaveP, ...info }))
+      .map(([chiaveP, palestraNome]) => ({ chiaveP, palestraNome }))
       .sort((a, b) => a.palestraNome.localeCompare(b.palestraNome, 'it'));
 
     const risultati: SpazioLiberoGiorno[] = [];
@@ -1748,17 +1734,6 @@ export default function AllenamentiSection({
           );
         });
 
-        const fasceDisponibili: IntervalloMinuti[] = [];
-        spaziPalestraGiorno.forEach((sp) => {
-          const sMin = orarioInMinuti(sp.oraInizio);
-          const eMin = orarioInMinuti(sp.oraFine);
-          if (!Number.isNaN(sMin) && !Number.isNaN(eMin) && eMin > sMin) {
-            fasceDisponibili.push({ inizioMin: sMin, fineMin: eMin });
-          }
-        });
-
-        if (fasceDisponibili.length === 0) return;
-
         const occupazioniGare: IntervalloMinuti[] = [];
         garePalestraGiorno.forEach((garaRaw) => {
           const gara = garaRaw as Record<string, unknown>;
@@ -1771,29 +1746,27 @@ export default function AllenamentiSection({
           }
         });
 
-        const haDoppioCampo =
-          palItem.doppioCampo || spaziPalestraGiorno.some((s) => s.doppioCampo);
-        const campiDaVerificare: { num: 1 | 2; label: string }[] = haDoppioCampo
-          ? [
-              { num: 1, label: 'Campo 1' },
-              { num: 2, label: 'Campo 2' },
-            ]
-          : [{ num: 1, label: 'Campo unico' }];
+        spaziPalestraGiorno.forEach((sp) => {
+          const sMin = orarioInMinuti(sp.oraInizio);
+          const eMin = orarioInMinuti(sp.oraFine);
+          if (Number.isNaN(sMin) || Number.isNaN(eMin) || eMin <= sMin) return;
 
-        campiDaVerificare.forEach((campoInfo) => {
-          const occupazioniCampo: IntervalloMinuti[] = [...occupazioniGare];
+          const fasciaBase: IntervalloMinuti = { inizioMin: sMin, fineMin: eMin };
+          const campiSpazio: { num: 1 | 2; label: string }[] = sp.doppioCampo
+            ? [
+                { num: 1, label: 'Campo 1' },
+                { num: 2, label: 'Campo 2' },
+              ]
+            : [{ num: 1, label: 'Campo unico' }];
 
-          spaziPalestraGiorno.forEach((sp) => {
-            if (campoInfo.num === 2 && !sp.doppioCampo) return;
+          campiSpazio.forEach((campoInfo) => {
+            const occupazioniCampo: IntervalloMinuti[] = [...occupazioniGare];
 
-            const assocCampo = associazioniAllenamenti.filter((assocItem) => {
-              if (assocItem.assegnazioneId !== sp.id) return false;
+            associazioniAllenamenti.forEach((assocItem) => {
+              if (assocItem.assegnazioneId !== sp.id) return;
               const cAssoc = assocItem.campo === 2 ? 2 : 1;
-              if (sp.doppioCampo && cAssoc !== campoInfo.num) return false;
-              return true;
-            });
+              if (sp.doppioCampo && cAssoc !== campoInfo.num) return;
 
-            assocCampo.forEach((assocItem) => {
               const aStart = orarioInMinuti(assocItem.oraSlot);
               const fineStr =
                 assocItem.oraFineSlot ||
@@ -1803,9 +1776,7 @@ export default function AllenamentiSection({
                 occupazioniCampo.push({ inizioMin: aStart, fineMin: aEnd });
               }
             });
-          });
 
-          fasceDisponibili.forEach((fasciaBase) => {
             const finestreLibere = sottraiIntervalliOccupati(
               fasciaBase,
               occupazioniCampo
@@ -4898,6 +4869,7 @@ export default function AllenamentiSection({
                     (lunediCorrenteGrigliaIso || ottieniOggiIsoSicuro()).slice(0, 7)
                   );
                   setFiltroPalestraSpaziLiberi('tutte');
+                  setFiltroGiornoSpaziLiberi('tutti');
                   setPopupSpaziLiberiAperto(true);
                 }}
                 className="rounded border border-teal-300 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100"
@@ -5810,7 +5782,7 @@ export default function AllenamentiSection({
         </section>
       </div>
 
-      {/* Popup Spazi Liberi Palestre per Mese */}
+      {/* Popup Spazi Liberi Palestre per Mese e Giorno */}
       {popupSpaziLiberiAperto && (
         <div
           role="dialog"
@@ -5834,11 +5806,11 @@ export default function AllenamentiSection({
                   id="titoloPopupSpaziLiberi"
                   className="text-base font-bold text-slate-900"
                 >
-                  Spazi Liberi Palestre · Scelta Mese
+                  Spazi Liberi Palestre · Scelta Mese e Giorno
                 </h3>
                 <p className="text-xs text-slate-500">
                   Finestre orarie libere da allenamenti e partite su tutte le palestre
-                  per il mese selezionato
+                  per il mese e il giorno selezionati
                 </p>
               </div>
 
@@ -5858,6 +5830,24 @@ export default function AllenamentiSection({
                   }}
                   className="rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-900 focus:border-teal-600 focus:outline-none"
                 />
+
+                <select
+                  aria-label="Filtra spazi liberi per giorno della settimana"
+                  value={filtroGiornoSpaziLiberi}
+                  onChange={(e) => setFiltroGiornoSpaziLiberi(e.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium capitalize text-slate-900 focus:border-teal-600 focus:outline-none"
+                >
+                  <option value="tutti">Tutti i giorni</option>
+                  {GIORNI_ALLENAMENTO_ORDINATI.map((giornoItem) => (
+                    <option
+                      key={giornoItem}
+                      value={giornoItem}
+                      className="capitalize"
+                    >
+                      {giornoItem}
+                    </option>
+                  ))}
+                </select>
 
                 <select
                   aria-label="Filtra spazi liberi per palestra"
@@ -5900,19 +5890,39 @@ export default function AllenamentiSection({
             </div>
 
             {(() => {
-              const filtrati =
-                filtroPalestraSpaziLiberi === 'tutte'
-                  ? spaziLiberiMeseSelezionato
-                  : spaziLiberiMeseSelezionato.filter(
-                      (item) => item.palestraNome === filtroPalestraSpaziLiberi
-                    );
+              const filtrati = spaziLiberiMeseSelezionato.filter((item) => {
+                const matchPalestra =
+                  filtroPalestraSpaziLiberi === 'tutte' ||
+                  item.palestraNome === filtroPalestraSpaziLiberi;
+                const matchGiorno =
+                  filtroGiornoSpaziLiberi === 'tutti' ||
+                  normalizzaGiornoSettimana(item.giorno) ===
+                    normalizzaGiornoSettimana(filtroGiornoSpaziLiberi);
+                return matchPalestra && matchGiorno;
+              });
 
               return (
                 <>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950">
                     <span>
-                      Mese selezionato:{' '}
+                      Mese:{' '}
                       <strong className="font-mono">{meseSpaziLiberi}</strong>
+                      {filtroGiornoSpaziLiberi !== 'tutti' && (
+                        <>
+                          {' '}
+                          · Giorno:{' '}
+                          <strong className="capitalize">
+                            {filtroGiornoSpaziLiberi}
+                          </strong>
+                        </>
+                      )}
+                      {filtroPalestraSpaziLiberi !== 'tutte' && (
+                        <>
+                          {' '}
+                          · Palestra:{' '}
+                          <strong>{filtroPalestraSpaziLiberi}</strong>
+                        </>
+                      )}
                     </span>
                     <span>
                       Spazi liberi trovati: <strong>{filtrati.length}</strong>
@@ -5921,8 +5931,8 @@ export default function AllenamentiSection({
 
                   {filtrati.length === 0 ? (
                     <div className="rounded border border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">
-                      Nessuno spazio libero trovato per il mese selezionato con i
-                      filtri attivi.
+                      Nessuno spazio libero trovato per il mese e i filtri
+                      selezionati.
                     </div>
                   ) : (
                     <div className="max-h-[60vh] overflow-y-auto rounded border border-slate-300">
@@ -6173,25 +6183,20 @@ export default function AllenamentiSection({
                           </div>
 
                           <div className="mt-1.5 flex items-center justify-between gap-1 font-mono text-[10px] font-bold text-slate-900">
-                            <span>
-                              {settItem.etichettaIntervallo.replace(
-                                /^lun\s+|\s+–\s+dom\s+/g,
-                                (m) => (m.includes('lun') ? '' : '–')
-                              )}
-                            </span>
+                            <span>{settItem.etichettaIntervallo}</span>
                             {isUltimaGiugno && (
-                              <span className="rounded-xs bg-emerald-700 px-1 py-0.5 font-sans text-[8px] font-extrabold uppercase text-white">
-                                Fine anno
+                              <span className="rounded-xs bg-emerald-700 px-1 py-0.5 font-sans text-[8px] font-bold text-white">
+                                FINE GIU
                               </span>
                             )}
                           </div>
 
                           <div
-                            onClick={(e) => e.stopPropagation()}
                             className="mt-1.5"
+                            onClick={(e) => e.stopPropagation()}
                           >
                             <select
-                              aria-label={`Matrice settimana ${settItem.etichettaIntervallo}`}
+                              aria-label={`Assegna matrice alla settimana ${settItem.etichettaIntervallo}`}
                               value={matriceSett}
                               onChange={(e) =>
                                 assegnaMatriceASettimanaTabellone(
@@ -6199,11 +6204,11 @@ export default function AllenamentiSection({
                                   e.target.value
                                 )
                               }
-                              className="w-full rounded border border-slate-300 bg-white/95 px-1 py-0.5 text-[9px] font-semibold text-slate-800 focus:border-blue-600 focus:outline-none"
+                              className="w-full rounded border border-slate-300 bg-white/95 px-1.5 py-0.5 text-[10px] font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
                             >
-                              {nomiMatriciDisponibili.map((tipoM) => (
-                                <option key={tipoM} value={tipoM}>
-                                  {ottieniEtichettaMatriceBreve(tipoM)}
+                              {nomiMatriciDisponibili.map((nomeM) => (
+                                <option key={nomeM} value={nomeM}>
+                                  {ottieniEtichettaMatriceBreve(nomeM)}
                                 </option>
                               ))}
                             </select>
@@ -6219,7 +6224,7 @@ export default function AllenamentiSection({
         </div>
       )}
 
-      {/* Popup 1: Gestione Palestre & Assegnazione Spazi + Storico */}
+      {/* Popup Palestre & Spazi */}
       {popupSpaziPalestreAperto && (
         <div
           role="dialog"
@@ -6231,12 +6236,12 @@ export default function AllenamentiSection({
             style={{
               transform: `translate3d(${offsetPopupSpazi.x}px, ${offsetPopupSpazi.y}px, 0)`,
             }}
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl"
           >
             <div
               onMouseDown={(e) => avviaTrascinamentoPopup('spazi', e)}
               title="Trascina per spostare la finestra"
-              className="mb-3 flex cursor-move items-center justify-between border-b border-slate-200 pb-2"
+              className="mb-3 flex cursor-move items-start justify-between gap-3 border-b border-slate-200 pb-2.5"
             >
               <div>
                 <h3
@@ -6244,15 +6249,25 @@ export default function AllenamentiSection({
                   className="text-base font-bold text-slate-900"
                 >
                   {spazioInModificaId
-                    ? 'Modifica Assegnazione Palestra (Palestre_bollate)'
-                    : 'Palestre & Assegnazione Spazi (Palestre_bollate)'}
+                    ? 'Modifica Palestra & Spazio (Palestre_bollate)'
+                    : 'Assegna Palestre & Spazi (Palestre_bollate)'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Configura palestra, giorno, orario, doppio campo e applicazione
-                  temporale
+                  Configura la palestra, la settimana di applicazione e l&apos;ambito
+                  (singola settimana, settimane restanti o fino all&apos;ultima
+                  settimana di giugno)
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
+                {spazioInModificaId && (
+                  <button
+                    type="button"
+                    onClick={resettaFormSpazio}
+                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Annulla modifica
+                  </button>
+                )}
                 {(offsetPopupSpazi.x !== 0 || offsetPopupSpazi.y !== 0) && (
                   <button
                     type="button"
@@ -6265,8 +6280,8 @@ export default function AllenamentiSection({
                 <button
                   type="button"
                   onClick={() => {
-                    resettaFormSpazio();
                     setPopupSpaziPalestreAperto(false);
+                    resettaFormSpazio();
                   }}
                   className="rounded border border-slate-300 px-2.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
@@ -6285,23 +6300,21 @@ export default function AllenamentiSection({
               onSubmit={gestisciSalvaSpazioPalestraBollate}
               className="space-y-3"
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="selectPalestraBollate"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    htmlFor="selectPalestraBollata"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
                     Palestra
                   </label>
                   <select
-                    id="selectPalestraBollate"
+                    id="selectPalestraBollata"
                     value={palestraSpazioNome}
-                    onChange={(evento) =>
-                      setPalestraSpazioNome(evento.target.value)
-                    }
+                    onChange={(evento) => setPalestraSpazioNome(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
-                    <option value="">-- Seleziona palestra --</option>
+                    <option value="">Seleziona palestra...</option>
                     {listaPalestre.map((pal) => (
                       <option key={pal.id} value={pal.name}>
                         {pal.name}
@@ -6312,13 +6325,13 @@ export default function AllenamentiSection({
 
                 <div>
                   <label
-                    htmlFor="selectGiornoBollate"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    htmlFor="selectGiornoBollato"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
                     Giorno
                   </label>
                   <select
-                    id="selectGiornoBollate"
+                    id="selectGiornoBollato"
                     value={giornoSpazio}
                     onChange={(evento) => setGiornoSpazio(evento.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
@@ -6330,65 +6343,21 @@ export default function AllenamentiSection({
                     ))}
                   </select>
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="inputOraInizioBollate"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Ora inizio
-                  </label>
-                  <select
-                    id="inputOraInizioBollate"
-                    value={oraInizioSpazio}
-                    onChange={(evento) =>
-                      gestisciCambioOraInizioSpazio(evento.target.value)
-                    }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  >
-                    {opzioniOraInizioSpazio.map((oraOpz) => (
-                      <option key={`start-${oraOpz}`} value={oraOpz}>
-                        {oraOpz}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="inputOraFineBollate"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Ora fine
-                  </label>
-                  <select
-                    id="inputOraFineBollate"
-                    value={oraFineSpazio}
-                    onChange={(evento) => setOraFineSpazio(evento.target.value)}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  >
-                    {opzioniOraFineSpazio.map((oraOpz) => (
-                      <option key={`end-${oraOpz}`} value={oraOpz}>
-                        {oraOpz}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-slate-50 p-3 sm:grid-cols-12">
-                <div className="sm:col-span-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
                   <label
                     htmlFor="selectSettimanaApplicazioneSpazio"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
                     Settimana di applicazione
                   </label>
                   <select
                     id="selectSettimanaApplicazioneSpazio"
                     value={settimanaApplicazioneSpazioIso}
-                    onChange={(e) =>
-                      setSettimanaApplicazioneSpazioIso(e.target.value)
+                    onChange={(evento) =>
+                      setSettimanaApplicazioneSpazioIso(evento.target.value)
                     }
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
@@ -6400,195 +6369,210 @@ export default function AllenamentiSection({
                   </select>
                 </div>
 
-                <div className="sm:col-span-7">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
-                    Ambito temporale
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAmbitoApplicazioneSpazio('settimanaSingola')
-                      }
-                      className={`rounded border px-2.5 py-1 text-xs font-semibold ${
-                        ambitoApplicazioneSpazio === 'settimanaSingola'
-                          ? 'border-blue-600 bg-blue-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Solo settimana scelta
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAmbitoApplicazioneSpazio('finoFineGiugno')
-                      }
-                      className={`rounded border px-2.5 py-1 text-xs font-semibold ${
-                        ambitoApplicazioneSpazio === 'finoFineGiugno'
-                          ? 'border-emerald-700 bg-emerald-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Fino ultima sett. giugno (
+                <div>
+                  <label
+                    htmlFor="selectAmbitoApplicazioneSpazio"
+                    className="mb-1 block text-xs font-medium text-slate-700"
+                  >
+                    Validità / Ripetizione spazio
+                  </label>
+                  <select
+                    id="selectAmbitoApplicazioneSpazio"
+                    value={ambitoApplicazioneSpazio}
+                    onChange={(evento) =>
+                      setAmbitoApplicazioneSpazio(
+                        evento.target.value as AmbitoApplicazioneSpazio
+                      )
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    <option value="finoFineGiugno">
+                      Fino all&apos;ultima settimana di giugno (
                       {formattaIntervalloSettimanaBreve(
-                        calcolaUltimaSettimanaGiugnoSportivo(
-                          settimanaApplicazioneSpazioIso || lunediCorrenteGrigliaIso
-                        ).lunediFineGiugnoIso
+                        infoFineGiugnoCorrente.lunediFineGiugnoIso
                       )}
                       )
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAmbitoApplicazioneSpazio('settimaneRestanti')
-                      }
-                      className={`rounded border px-2.5 py-1 text-xs font-semibold ${
-                        ambitoApplicazioneSpazio === 'settimaneRestanti'
-                          ? 'border-indigo-600 bg-indigo-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Da qui in avanti
-                    </button>
-                  </div>
+                    </option>
+                    <option value="settimanaSingola">
+                      Solo settimana selezionata
+                    </option>
+                    <option value="settimaneRestanti">
+                      Dalla settimana selezionata in poi
+                    </option>
+                  </select>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-4">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-800">
-                    <input
-                      type="checkbox"
-                      checked={doppioCampoSpazio}
-                      onChange={(evento) =>
-                        setDoppioCampoSpazio(evento.target.checked)
-                      }
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span>Doppio campo (Campo 1 e Campo 2)</span>
-                  </label>
-
-                  <div className="min-w-[200px]">
-                    <label
-                      htmlFor="inputNoteSpazio"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Note spazio (opzionale)
-                    </label>
-                    <input
-                      id="inputNoteSpazio"
-                      type="text"
-                      placeholder="Es. solo metà campo o evento..."
-                      value={noteSpazio}
-                      onChange={(e) => setNoteSpazio(e.target.value)}
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {spazioInModificaId && (
-                    <button
-                      type="button"
-                      onClick={resettaFormSpazio}
-                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      Annulla modifica
-                    </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={salvataggioSpazioInCorso}
-                    className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="selectOraInizioBollata"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
-                    {salvataggioSpazioInCorso
-                      ? 'Salvataggio...'
-                      : spazioInModificaId
-                      ? 'Salva modifiche spazio'
-                      : 'Assegna spazio'}
-                  </button>
+                    Ora inizio (hh:mm)
+                  </label>
+                  <select
+                    id="selectOraInizioBollata"
+                    value={formattaOrario(oraInizioSpazio)}
+                    onChange={(evento) =>
+                      gestisciCambioOraInizioSpazio(evento.target.value)
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    {opzioniOraInizioSpazio.map((oraOpz) => (
+                      <option key={oraOpz} value={oraOpz}>
+                        {oraOpz}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+
+                <div>
+                  <label
+                    htmlFor="selectOraFineBollata"
+                    className="mb-1 block text-xs font-medium text-slate-700"
+                  >
+                    Ora fine (hh:mm)
+                  </label>
+                  <select
+                    id="selectOraFineBollata"
+                    value={formattaOrario(oraFineSpazio)}
+                    onChange={(evento) => setOraFineSpazio(evento.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    {opzioniOraFineSpazio.map((oraOpz) => (
+                      <option key={oraOpz} value={oraOpz}>
+                        {oraOpz}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="inputNoteSpazio"
+                  className="mb-1 block text-xs font-medium text-slate-700"
+                >
+                  Note spazio (opzionale)
+                </label>
+                <input
+                  id="inputNoteSpazio"
+                  type="text"
+                  placeholder="Es. solo campo centrale, torneo..."
+                  value={noteSpazio}
+                  onChange={(evento) => setNoteSpazio(evento.target.value)}
+                  className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={doppioCampoSpazio}
+                    onChange={(evento) =>
+                      setDoppioCampoSpazio(evento.target.checked)
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>Doppio campo (2 campi attivi in griglia)</span>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={salvataggioSpazioInCorso}
+                  className="rounded border border-blue-700 bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {salvataggioSpazioInCorso
+                    ? 'Salvataggio...'
+                    : spazioInModificaId
+                    ? 'Salva modifiche spazio'
+                    : 'Assegna spazio'}
+                </button>
               </div>
             </form>
 
             <div className="mt-4 border-t border-slate-200 pt-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">
-                  Spazi assegnati ({assegnazioniPalestre.length})
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700">
+                  Spazi configurati ({assegnazioniPalestre.length})
                 </span>
               </div>
 
               {assegnazioniPalestre.length === 0 ? (
                 <p className="text-xs text-slate-500">
-                  Nessuno spazio assegnato in Palestre_bollate.
+                  Nessuno spazio configurato in Palestre_bollate.
                 </p>
               ) : (
-                <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
+                <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
                   {assegnazioniPalestre.map((spazio) => {
                     const metaSp = metaSpaziProgrammazione[spazio.id];
-                    const etichettaAmbito = !metaSp
-                      ? 'Tutti i periodi'
-                      : metaSp.ambito === 'settimanaSingola'
-                      ? `Solo sett. ${formattaIntervalloSettimanaBreve(
-                          metaSp.settimanaInizioIso
-                        )}`
-                      : metaSp.ambito === 'finoFineGiugno'
-                      ? `Fino fine giugno (${formattaIntervalloSettimanaBreve(
-                          metaSp.settimanaFineIso ||
-                            calcolaUltimaSettimanaGiugnoSportivo(
-                              metaSp.settimanaInizioIso
-                            ).lunediFineGiugnoIso
-                        )})`
-                      : `Da sett. ${formattaIntervalloSettimanaBreve(
-                          metaSp.settimanaInizioIso
-                        )}`;
+                    const etichettaMeta = metaSp
+                      ? metaSp.ambito === 'settimanaSingola'
+                        ? `Solo ${formattaIntervalloSettimanaBreve(
+                            metaSp.settimanaInizioIso
+                          )}`
+                        : metaSp.ambito === 'finoFineGiugno'
+                        ? `${formattaIntervalloSettimanaBreve(
+                            metaSp.settimanaInizioIso
+                          )} → fine giu`
+                        : `Da ${formattaIntervalloSettimanaBreve(
+                            metaSp.settimanaInizioIso
+                          )}`
+                      : 'Tutte le settimane';
 
                     return (
                       <div
                         key={spazio.id}
-                        className={`flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-xs ${
+                        className={`flex flex-wrap items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-xs ${
                           spazioInModificaId === spazio.id
-                            ? 'border-blue-400 bg-blue-50/70'
+                            ? 'border-blue-500 bg-blue-50/50'
                             : 'border-slate-200 bg-slate-50'
                         }`}
                       >
                         <div className="min-w-0">
-                          <span className="font-bold text-slate-900">
+                          <span className="font-semibold text-slate-900">
                             {spazio.palestraNome}
                           </span>{' '}
-                          <span className="capitalize text-slate-700">
-                            · {spazio.giorno}
-                          </span>{' '}
-                          <span className="font-mono text-slate-800">
-                            · {spazio.oraInizio}–{spazio.oraFine}
-                          </span>{' '}
-                          <span className="rounded-xs bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                            {etichettaAmbito}
+                          <span className="text-slate-600">
+                            · {spazio.giorno} ·{' '}
+                            <span className="font-mono">
+                              {spazio.oraInizio}–{spazio.oraFine}
+                            </span>
                           </span>
-                          {spazio.note && (
-                            <span className="ml-1 text-[11px] italic text-slate-600">
-                              — {spazio.note}
+                          <span className="ml-1.5 rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                            {etichettaMeta}
+                          </span>
+                          {spazio.doppioCampo && (
+                            <span className="ml-1.5 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">
+                              Doppio campo
                             </span>
                           )}
+                          {spazio.note && (
+                            <div className="mt-0.5 text-[11px] text-slate-500">
+                              {spazio.note}
+                            </div>
+                          )}
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => iniziaModificaSpazio(spazio)}
-                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
                           >
                             Modifica
                           </button>
                           <button
                             type="button"
-                            onClick={() => void gestisciToggleDoppioCampoSpazio(spazio)}
-                            className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${
-                              spazio.doppioCampo
-                                ? 'border-indigo-300 bg-indigo-100 text-indigo-900'
-                                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                            }`}
+                            onClick={() =>
+                              void gestisciToggleDoppioCampoSpazio(spazio)
+                            }
+                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                           >
-                            {spazio.doppioCampo ? 'Doppio campo: ON' : 'Doppio campo: OFF'}
+                            {spazio.doppioCampo
+                              ? 'Campo singolo'
+                              : 'Attiva doppio campo'}
                           </button>
                           <button
                             type="button"
@@ -6597,7 +6581,7 @@ export default function AllenamentiSection({
                             }
                             className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-100"
                           >
-                            Rimuovi
+                            Elimina
                           </button>
                         </div>
                       </div>
@@ -6608,42 +6592,48 @@ export default function AllenamentiSection({
             </div>
 
             <div className="mt-4 border-t border-slate-200 pt-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700">
                   Storico programmazione spazi ({storicoProgrammazione.length})
                 </span>
               </div>
 
               {storicoProgrammazione.length === 0 ? (
                 <p className="text-xs text-slate-500">
-                  Nessuna modifica registrata nello storico.
+                  Nessuna operazione registrata nello storico.
                 </p>
               ) : (
-                <div className="max-h-36 space-y-1 overflow-y-auto pr-1 text-[11px]">
-                  {storicoProgrammazione.map((voceSt) => (
+                <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
+                  {storicoProgrammazione.slice(0, 20).map((ev) => (
                     <div
-                      key={voceSt.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50/80 px-2.5 py-1"
+                      key={ev.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px]"
                     >
                       <div className="min-w-0">
-                        <span className="rounded-xs bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                          {voceSt.azione}
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {ev.azione}
                         </span>{' '}
                         <span className="font-semibold text-slate-900">
-                          {voceSt.palestraNome}
-                        </span>{' '}
-                        <span className="capitalize text-slate-700">
-                          · {voceSt.giorno}
-                        </span>{' '}
-                        <span className="font-mono text-slate-800">
-                          · {voceSt.oraInizio}–{voceSt.oraFine}
+                          {ev.palestraNome}
                         </span>{' '}
                         <span className="text-slate-600">
-                          · sett. {formattaIntervalloSettimanaBreve(voceSt.settimanaInizioIso)}
+                          · {ev.giorno}{' '}
+                          <span className="font-mono">
+                            {ev.oraInizio}–{ev.oraFine}
+                          </span>
+                        </span>
+                        <span className="ml-1.5 text-[10px] text-slate-500">
+                          · sett. {formattaIntervalloSettimanaBreve(ev.settimanaInizioIso)}
+                          {ev.ambito === 'finoFineGiugno'
+                            ? ' → fine giugno'
+                            : ev.ambito === 'settimanaSingola'
+                            ? ' (singola)'
+                            : ' (in poi)'}
+                          {ev.doppioCampo ? ' · 2 campi' : ''}
                         </span>
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] text-slate-500">
-                        {formattaDataItSicura(voceSt.registratoIl)}
+                      <span className="font-mono text-[10px] text-slate-400">
+                        {formattaDataItSicura(ev.registratoIl)}
                       </span>
                     </div>
                   ))}
@@ -6654,7 +6644,7 @@ export default function AllenamentiSection({
         </div>
       )}
 
-      {/* Popup 2: Associa Squadra a Spazio & Colore Coach */}
+      {/* Popup Associa Squadra & Colore */}
       {popupAssociaTeamAperto && (
         <div
           role="dialog"
@@ -6671,7 +6661,7 @@ export default function AllenamentiSection({
             <div
               onMouseDown={(e) => avviaTrascinamentoPopup('associa', e)}
               title="Trascina per spostare la finestra"
-              className="mb-3 flex cursor-move items-center justify-between border-b border-slate-200 pb-2"
+              className="mb-3 flex cursor-move items-start justify-between gap-3 border-b border-slate-200 pb-2.5"
             >
               <div>
                 <h3
@@ -6679,15 +6669,28 @@ export default function AllenamentiSection({
                   className="text-base font-bold text-slate-900"
                 >
                   {associazioneInModificaId
-                    ? 'Modifica Associazione Squadra'
-                    : 'Associa Squadra a Spazio'}
+                    ? 'Modifica Associazione Squadra & Orario'
+                    : 'Associa Squadra, Orario & Colore Allenatore'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Collega una squadra a uno spazio orario, scegli la durata e imposta il
-                  colore dell&apos;allenatore
+                  Scegli la squadra, la settimana, l&apos;ora d&apos;inizio, la durata
+                  e il colore (associato all&apos;allenatore ed ereditato da tutte le
+                  sue squadre)
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
+                {associazioneInModificaId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssociazioneInModificaId(null);
+                      setNoteAssociazioneTeam('');
+                    }}
+                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Nuovo inserimento
+                  </button>
+                )}
                 {(offsetPopupAssocia.x !== 0 || offsetPopupAssocia.y !== 0) && (
                   <button
                     type="button"
@@ -6700,8 +6703,8 @@ export default function AllenamentiSection({
                 <button
                   type="button"
                   onClick={() => {
-                    setAssociazioneInModificaId(null);
                     setPopupAssociaTeamAperto(false);
+                    setAssociazioneInModificaId(null);
                   }}
                   className="rounded border border-slate-300 px-2.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
@@ -6716,14 +6719,17 @@ export default function AllenamentiSection({
               </div>
             )}
 
-            <form onSubmit={gestisciSalvaAssociazioneTeam} className="space-y-3">
+            <form
+              onSubmit={gestisciSalvaAssociazioneTeam}
+              className="space-y-3"
+            >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="selectSpazioAssegnato"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
-                    Spazio assegnato (Palestre_bollate)
+                    Spazio palestra assegnato
                   </label>
                   <select
                     id="selectSpazioAssegnato"
@@ -6731,22 +6737,23 @@ export default function AllenamentiSection({
                     onChange={(evento) => {
                       const nuovoId = evento.target.value;
                       setAssegnazioneSceltaId(nuovoId);
-                      const sp = assegnazioniPalestre.find((s) => s.id === nuovoId);
-                      if (sp && !sp.doppioCampo) {
+                      const spazio = assegnazioniPalestre.find(
+                        (s) => s.id === nuovoId
+                      );
+                      if (!spazio?.doppioCampo) {
                         setCampoAssociazione(1);
                       }
-                      if (sp && orarioHhMmValido(formattaOrario(sp.oraInizio))) {
-                        setOraInizioAssociazione(formattaOrario(sp.oraInizio));
+                      if (spazio && orarioHhMmValido(formattaOrario(spazio.oraInizio))) {
+                        setOraInizioAssociazione(formattaOrario(spazio.oraInizio));
                       }
                     }}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
-                    <option value="">-- Seleziona spazio --</option>
+                    <option value="">Seleziona spazio...</option>
                     {assegnazioniPalestre.map((spazio) => (
                       <option key={spazio.id} value={spazio.id}>
-                        {spazio.palestraNome} · {spazio.giorno} ({spazio.oraInizio}–
-                        {spazio.oraFine})
-                        {spazio.doppioCampo ? ' · Doppio campo' : ''}
+                        {spazio.palestraNome} — {spazio.giorno} ({spazio.oraInizio}–
+                        {spazio.oraFine}){spazio.doppioCampo ? ' · 2 campi' : ''}
                       </option>
                     ))}
                   </select>
@@ -6754,8 +6761,33 @@ export default function AllenamentiSection({
 
                 <div>
                   <label
+                    htmlFor="selectSettimanaAssociazione"
+                    className="mb-1 block text-xs font-medium text-slate-700"
+                  >
+                    Settimana di riferimento
+                  </label>
+                  <select
+                    id="selectSettimanaAssociazione"
+                    value={settimanaRiferimentoAssociazioneIso}
+                    onChange={(evento) =>
+                      setSettimanaRiferimentoAssociazioneIso(evento.target.value)
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    {opzioniSettimaneSelezione.map((sett) => (
+                      <option key={sett.inizioIso} value={sett.inizioIso}>
+                        {sett.etichettaIntervallo} ({sett.inizioIso})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
                     htmlFor="selectTeamAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
                     Squadra
                   </label>
@@ -6763,61 +6795,65 @@ export default function AllenamentiSection({
                     id="selectTeamAssociazione"
                     value={teamAssociazioneId}
                     onChange={(evento) => {
-                      const nuovoTeamId = evento.target.value;
-                      setTeamAssociazioneId(nuovoTeamId);
-                      if (nuovoTeamId) {
-                        setColoreScelto(ottieniColoreTeam(nuovoTeamId));
-                      }
+                      const nuovoId = evento.target.value;
+                      setTeamAssociazioneId(nuovoId);
+                      setColoreScelto(ottieniColoreTeam(nuovoId));
                     }}
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
-                    <option value="">-- Seleziona squadra --</option>
+                    <option value="">Seleziona squadra...</option>
                     {listaSquadre.map((sq) => (
                       <option key={sq.id} value={sq.id}>
                         {sq.name}
-                        {sq.allenatore ? ` (${sq.allenatore})` : ''}
                       </option>
                     ))}
                   </select>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label
                     htmlFor="inputOraInizioAssociazione"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700"
                   >
-                    Ora inizio allenamento
+                    Ora inizio allenamento (hh:mm)
                   </label>
                   <input
                     id="inputOraInizioAssociazione"
-                    type="time"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="es. 18:00"
                     value={oraInizioAssociazione}
-                    onChange={(evento) => setOraInizioAssociazione(evento.target.value)}
+                    onChange={(evento) =>
+                      setOraInizioAssociazione(evento.target.value)
+                    }
+                    onBlur={(evento) =>
+                      setOraInizioAssociazione(formattaOrario(evento.target.value))
+                    }
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
+              </div>
 
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
+                  <span className="mb-1 block text-xs font-medium text-slate-700">
                     Durata allenamento
                   </span>
-                  <div className="flex flex-wrap gap-1">
-                    {OPZIONI_DURATA_ALLENAMENTO.map((opzDurata) => {
-                      const attiva = durataAssociazioneOre === opzDurata.valore;
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {OPZIONI_DURATA_ALLENAMENTO.map((opz) => {
+                      const selezionata = durataAssociazioneOre === opz.valore;
                       return (
                         <button
-                          key={opzDurata.valore}
+                          key={opz.valore}
                           type="button"
-                          onClick={() => setDurataAssociazioneOre(opzDurata.valore)}
-                          className={`rounded border px-2 py-1 text-[11px] font-bold ${
-                            attiva
-                              ? 'border-blue-700 bg-blue-600 text-white'
+                          onClick={() => setDurataAssociazioneOre(opz.valore)}
+                          className={`rounded border px-2 py-1.5 font-mono text-xs font-bold transition ${
+                            selezionata
+                              ? 'border-blue-700 bg-blue-600 text-white shadow-2xs'
                               : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                           }`}
                         >
-                          {opzDurata.etichetta}
+                          {opz.etichetta}
                         </button>
                       );
                     })}
@@ -6825,30 +6861,126 @@ export default function AllenamentiSection({
                 </div>
 
                 <div>
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
-                    Intervallo calcolato
-                  </span>
-                  <div className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-bold text-slate-900">
-                    {calcoloAnteprimaAssociazione.inizioValido
-                      ? `${calcoloAnteprimaAssociazione.inizioPulito} – ${calcoloAnteprimaAssociazione.oraFineCalcolata}`
-                      : '--:-- – --:--'}
-                  </div>
+                  <label
+                    htmlFor="inputNoteAssociazione"
+                    className="mb-1 block text-xs font-medium text-slate-700"
+                  >
+                    Note allenamento (opzionale)
+                  </label>
+                  <input
+                    id="inputNoteAssociazione"
+                    type="text"
+                    placeholder="Es. solo metà campo, seduta atletica..."
+                    value={noteAssociazioneTeam}
+                    onChange={(evento) =>
+                      setNoteAssociazioneTeam(evento.target.value)
+                    }
+                    className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
                 </div>
               </div>
 
+              {assegnazioneSelezionataObj && calcoloAnteprimaAssociazione.inizioValido && (
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      Fascia allenamento:{' '}
+                      <strong className="font-mono">
+                        {calcoloAnteprimaAssociazione.inizioPulito}–
+                        {calcoloAnteprimaAssociazione.oraFineCalcolata}
+                      </strong>{' '}
+                      (
+                      <strong>
+                        {OPZIONI_DURATA_ALLENAMENTO.find(
+                          (o) => o.valore === durataAssociazioneOre
+                        )?.etichetta ?? `${durataAssociazioneOre}h`}
+                      </strong>
+                      ) · Settimana:{' '}
+                      <strong className="font-mono">
+                        {formattaIntervalloSettimanaBreve(
+                          calcoloAnteprimaAssociazione.lunediTargetIso
+                        )}
+                      </strong>
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      Spazio palestra: {assegnazioneSelezionataObj.oraInizio}–
+                      {assegnazioneSelezionataObj.oraFine}
+                    </span>
+                  </div>
+
+                  {calcoloAnteprimaAssociazione.eccedePalestra && (
+                    <div className="mt-1.5 rounded border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700">
+                      {calcoloAnteprimaAssociazione.messaggioEccedePalestra}
+                    </div>
+                  )}
+
+                  {calcoloAnteprimaAssociazione.haAccavallamento && (
+                    <div className="mt-1.5 space-y-2 rounded border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs font-medium text-amber-900">
+                      <div>
+                        {calcoloAnteprimaAssociazione.messaggioAccavallamento}
+                      </div>
+
+                      {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati
+                        .length > 0 && (
+                        <div className="space-y-1.5 border-t border-amber-200 pt-2">
+                          <div className="text-[11px] font-bold text-amber-950">
+                            Allenamenti in sovrapposizione nella settimana{' '}
+                            {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati[0]
+                              .settimanaLabel}
+                            :
+                          </div>
+                          {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati.map(
+                            (conf, idxConf) => (
+                              <div
+                                key={`${conf.teamNome}-${conf.oraInizio}-${idxConf}`}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-white px-2.5 py-1.5 text-[11px] text-slate-900"
+                              >
+                                <div>
+                                  <strong>{conf.teamNome}</strong> ·{' '}
+                                  <span className="capitalize">{conf.giorno}</span> ·{' '}
+                                  {conf.palestraNome} ({conf.campoLabel}) ·{' '}
+                                  <span className="font-mono font-semibold">
+                                    {conf.oraInizio}–{conf.oraFine}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  disabled={
+                                    rimozioneConflittoInCorso ||
+                                    salvataggioAssociazioneInCorso
+                                  }
+                                  onClick={() =>
+                                    void gestisciCancellaConflittiEInserisciNuovo()
+                                  }
+                                  className="rounded border border-red-700 bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                                >
+                                  {rimozioneConflittoInCorso
+                                    ? 'Rimozione e salvataggio...'
+                                    : 'Cancella allenamento in conflitto e inserisci nuovo'}
+                                </button>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {assegnazioneSelezionataObj?.doppioCampo && (
                 <div>
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
-                    Campo (spazio a doppio campo)
+                  <span className="mb-1 block text-xs font-medium text-slate-700">
+                    Campo (spazio con doppio campo)
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="inline-flex rounded border border-slate-300 bg-slate-50 p-0.5">
                     <button
                       type="button"
                       onClick={() => setCampoAssociazione(1)}
-                      className={`rounded border px-3 py-1 text-xs font-semibold ${
+                      className={`rounded px-3 py-1 text-xs font-medium ${
                         campoAssociazione === 1
-                          ? 'border-indigo-700 bg-indigo-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                          ? 'bg-blue-600 text-white'
+                          : 'text-slate-700 hover:bg-white'
                       }`}
                     >
                       Campo 1
@@ -6856,10 +6988,10 @@ export default function AllenamentiSection({
                     <button
                       type="button"
                       onClick={() => setCampoAssociazione(2)}
-                      className={`rounded border px-3 py-1 text-xs font-semibold ${
+                      className={`rounded px-3 py-1 text-xs font-medium ${
                         campoAssociazione === 2
-                          ? 'border-indigo-700 bg-indigo-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                          ? 'bg-blue-600 text-white'
+                          : 'text-slate-700 hover:bg-white'
                       }`}
                     >
                       Campo 2
@@ -6868,120 +7000,88 @@ export default function AllenamentiSection({
                 </div>
               )}
 
-              {calcoloAnteprimaAssociazione.eccedePalestra && (
-                <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
-                  {calcoloAnteprimaAssociazione.messaggioEccedePalestra}
-                </div>
-              )}
-
-              {calcoloAnteprimaAssociazione.haAccavallamento && (
-                <div className="space-y-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900">
-                  <div className="font-semibold">
-                    {calcoloAnteprimaAssociazione.messaggioAccavallamento}
-                  </div>
-                  {calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati.length >
-                    0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-red-200 pt-2">
-                      <span className="text-[11px] text-red-800">
-                        Vuoi rimuovere l&apos;allenamento in sovrapposizione e
-                        inserire questo nuovo?
-                      </span>
-                      <button
-                        type="button"
-                        disabled={
-                          rimozioneConflittoInCorso || salvataggioAssociazioneInCorso
-                        }
-                        onClick={() => void gestisciCancellaConflittiEInserisciNuovo()}
-                        className="rounded border border-red-800 bg-red-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-800 disabled:opacity-60"
-                      >
-                        {rimozioneConflittoInCorso
-                          ? 'Rimozione e salvataggio...'
-                          : 'Rimuovi conflitto e inserisci nuovo'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="rounded border border-slate-200 bg-slate-50/70 p-3">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs text-slate-700">
-                    Colore allenatore per{' '}
-                    <strong className="text-slate-900">
-                      {allenatoreSquadraSelezionataPopup?.etichetta ??
-                        (nomeSquadraSelezionataPopup || 'squadra selezionata')}
-                    </strong>
-                    {allenatoreSquadraSelezionataPopup &&
-                      allenatoreSquadraSelezionataPopup.squadre.length > 1 && (
-                        <span className="ml-1 text-[11px] text-slate-500">
-                          (condiviso con{' '}
-                          {allenatoreSquadraSelezionataPopup.squadre
-                            .map((s) => s.name)
-                            .join(', ')}
-                          )
-                        </span>
-                      )}
-                  </div>
+              <div>
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                  <span className="block text-xs font-medium text-slate-700">
+                    Colore allenatore (ereditato da tutte le squadre del coach)
+                  </span>
                   <button
                     type="button"
                     onClick={riassegnaTuttiColoriUnivoci}
-                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                   >
-                    Colori univoci automatici
+                    Riassegna tutti univoci
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {PALETTE_COLORI_SQUADRE.map((coloreOpz) => {
+                {allenatoreSquadraSelezionataPopup && (
+                  <div className="mb-2 rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700">
+                    <span>
+                      Allenatore:{' '}
+                      <strong className="text-slate-900">
+                        {allenatoreSquadraSelezionataPopup.etichetta}
+                      </strong>
+                    </span>
+                    {allenatoreSquadraSelezionataPopup.squadre.length > 0 && (
+                      <span className="ml-2 text-slate-500">
+                        · Squadre collegate:{' '}
+                        <strong className="text-slate-800">
+                          {allenatoreSquadraSelezionataPopup.squadre
+                            .map((s) => s.name)
+                            .join(', ')}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  {PALETTE_COLORI_SQUADRE.map((coloreItem) => {
                     const isSelezionato =
-                      coloreScelto.toLowerCase() === coloreOpz.hex.toLowerCase();
-                    const coachConColore =
+                      coloreScelto.toLowerCase() === coloreItem.hex.toLowerCase();
+                    const coachesConColore =
                       mappaColoreAllenatoriAssegnati.get(
-                        coloreOpz.hex.toLowerCase()
+                        coloreItem.hex.toLowerCase()
                       ) ?? [];
-                    const etichettaCoach = coachConColore
-                      .map((c) => c.etichetta)
-                      .join(', ');
+                    const etichettaTooltip =
+                      coachesConColore.length > 0
+                        ? `${coloreItem.nome} — Allenatore: ${coachesConColore
+                            .map((c) => c.etichetta)
+                            .join(', ')}`
+                        : `${coloreItem.nome} (colore libero)`;
 
                     return (
                       <button
-                        key={coloreOpz.hex}
+                        key={coloreItem.hex}
                         type="button"
                         onClick={() =>
                           applicaColoreAdAllenatoreDiSquadra(
                             teamAssociazioneId,
-                            coloreOpz.hex
+                            coloreItem.hex
                           )
                         }
-                        title={
-                          etichettaCoach
-                            ? `${coloreOpz.nome} — Assegnato a: ${etichettaCoach}`
-                            : `${coloreOpz.nome} — Libero`
-                        }
-                        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium ${
+                        title={etichettaTooltip}
+                        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium text-slate-900 ${
                           isSelezionato
-                            ? 'border-slate-900 bg-white font-bold text-slate-950 ring-2 ring-slate-900'
-                            : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                            ? 'border-slate-900 ring-2 ring-blue-500'
+                            : 'border-slate-300 hover:border-slate-500'
                         }`}
+                        style={{ backgroundColor: coloreItem.hex }}
                       >
                         <span
-                          style={{
-                            backgroundColor: coloreOpz.hex,
-                            borderColor: coloreOpz.bordo,
-                          }}
-                          className="h-3.5 w-3.5 rounded-full border"
+                          className="h-3 w-3 rounded-full border border-black/20"
+                          style={{ backgroundColor: coloreItem.bordo }}
                         />
-                        <span>{coloreOpz.nome}</span>
-                        {etichettaCoach && (
-                          <span className="max-w-[110px] truncate rounded-xs bg-slate-100 px-1 py-0.5 text-[10px] font-semibold text-slate-700">
-                            {coachConColore.length === 1
-                              ? coachConColore[0].senzaAllenatore
-                                ? coachConColore[0].squadre[0]?.name ??
-                                  coachConColore[0].etichetta
-                                : estraiCognomeAllenatore(
-                                    coachConColore[0].etichetta
-                                  )
-                              : `${coachConColore.length} all.`}
+                        <span>{coloreItem.nome}</span>
+                        {coachesConColore.length > 0 && (
+                          <span className="rounded-xs bg-white/85 px-1 py-0.5 text-[10px] font-bold text-slate-900">
+                            {coachesConColore
+                              .map((c) =>
+                                c.senzaAllenatore
+                                  ? 'No coach'
+                                  : estraiCognomeAllenatore(c.etichetta)
+                              )
+                              .join(', ')}
                           </span>
                         )}
                       </button>
@@ -6990,145 +7090,117 @@ export default function AllenamentiSection({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="min-w-[220px] flex-1">
-                  <label
-                    htmlFor="inputNoteAssociazioneTeam"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Note allenamento (opzionale)
-                  </label>
-                  <input
-                    id="inputNoteAssociazioneTeam"
-                    type="text"
-                    placeholder="Es. seduta atletica o recupero..."
-                    value={noteAssociazioneTeam}
-                    onChange={(evento) =>
-                      setNoteAssociazioneTeam(evento.target.value)
-                    }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {associazioneInModificaId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAssociazioneInModificaId(null);
-                        setNoteAssociazioneTeam('');
-                      }}
-                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      Nuova associazione
-                    </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={
-                      salvataggioAssociazioneInCorso ||
-                      calcoloAnteprimaAssociazione.eccedePalestra ||
-                      calcoloAnteprimaAssociazione.haAccavallamento
-                    }
-                    className="rounded border border-blue-700 bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {salvataggioAssociazioneInCorso
-                      ? 'Salvataggio...'
-                      : associazioneInModificaId
-                      ? 'Aggiorna associazione'
-                      : 'Salva associazione'}
-                  </button>
-                </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={
+                    salvataggioAssociazioneInCorso ||
+                    rimozioneConflittoInCorso ||
+                    calcoloAnteprimaAssociazione.haAvviso
+                  }
+                  className="rounded border border-blue-700 bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {salvataggioAssociazioneInCorso
+                    ? 'Salvataggio su DB...'
+                    : calcoloAnteprimaAssociazione.eccedePalestra
+                    ? 'Orario fuori spazio palestra'
+                    : calcoloAnteprimaAssociazione.haAccavallamento
+                    ? 'Sovrapposizione rilevata'
+                    : associazioneInModificaId
+                    ? 'Salva modifica squadra'
+                    : 'Salva associazione squadra'}
+                </button>
               </div>
             </form>
 
             <div className="mt-4 border-t border-slate-200 pt-3">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-800">
-                  {mostraTutteAssociazioniNelPopup || !teamAssociazioneId
-                    ? `Associazioni salvate (${associazioniAllenamenti.length})`
-                    : `Associazioni di ${
-                        nomeSquadraSelezionataPopup || 'squadra selezionata'
-                      } (${associazioniFiltratePopup.length} su ${
-                        associazioniAllenamenti.length
-                      })`}
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-slate-700">
+                  {mostraTutteAssociazioniNelPopup || !nomeSquadraSelezionataPopup
+                    ? `Tutte le associazioni attive (${associazioniFiltratePopup.length})`
+                    : `Associazioni di ${nomeSquadraSelezionataPopup} (${associazioniFiltratePopup.length})`}
                 </span>
-                {teamAssociazioneId && associazioniAllenamenti.length > 0 && (
+                {nomeSquadraSelezionataPopup && (
                   <button
                     type="button"
                     onClick={() =>
                       setMostraTutteAssociazioniNelPopup((prev) => !prev)
                     }
-                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                   >
                     {mostraTutteAssociazioniNelPopup
-                      ? 'Filtra per squadra selezionata'
-                      : `Mostra tutte (${associazioniAllenamenti.length})`}
+                      ? `Solo ${nomeSquadraSelezionataPopup}`
+                      : 'Mostra tutte le squadre'}
                   </button>
                 )}
               </div>
 
               {associazioniFiltratePopup.length === 0 ? (
                 <p className="text-xs text-slate-500">
-                  {teamAssociazioneId && !mostraTutteAssociazioniNelPopup
-                    ? `Nessuna associazione presente per ${
-                        nomeSquadraSelezionataPopup || 'questa squadra'
-                      }.`
+                  {nomeSquadraSelezionataPopup && !mostraTutteAssociazioniNelPopup
+                    ? `Nessuna associazione registrata per ${nomeSquadraSelezionataPopup}.`
                     : 'Nessuna squadra associata agli spazi.'}
                 </p>
               ) : (
                 <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
                   {associazioniFiltratePopup.map((assocItem) => {
-                    const spazioCollegato = assegnazioniPalestre.find(
-                      (sp) => sp.id === assocItem.assegnazioneId
+                    const spazio = assegnazioniPalestre.find(
+                      (s) => s.id === assocItem.assegnazioneId
                     );
-                    const isInModifica = associazioneInModificaId === assocItem.id;
-                    const fineVisualizzata =
+                    const oraFineMostrata =
                       assocItem.oraFineSlot ||
-                      calcolaFineSlotDefault(assocItem.oraSlot, spazioCollegato);
+                      calcolaFineSlotDefault(assocItem.oraSlot, spazio);
+                    const isInModifica =
+                      associazioneInModificaId === assocItem.id;
+                    const coloreMostrato = ottieniColoreTeam(
+                      assocItem.teamId,
+                      0,
+                      assocItem.teamNome
+                    );
 
                     return (
                       <div
                         key={assocItem.id}
-                        className={`flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-xs ${
+                        className={`flex flex-wrap items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-xs ${
                           isInModifica
-                            ? 'border-blue-500 bg-blue-50'
+                            ? 'border-blue-500 bg-blue-50/60'
                             : 'border-slate-200 bg-slate-50'
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2">
                           <span
-                            style={{ backgroundColor: assocItem.coloreTeam }}
-                            className="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-400"
+                            className="h-3.5 w-3.5 shrink-0 rounded border border-black/20"
+                            style={{ backgroundColor: coloreMostrato }}
                           />
                           <div className="min-w-0">
-                            <span className="font-bold text-slate-900">
+                            <span className="font-semibold text-slate-900">
                               {assocItem.teamNome}
                             </span>
-                            {spazioCollegato && (
-                              <span className="text-slate-700">
+                            {spazio && (
+                              <span className="text-slate-600">
                                 {' '}
-                                · {spazioCollegato.palestraNome} ({spazioCollegato.giorno}{' '}
-                                {assocItem.oraSlot}–{fineVisualizzata}
-                                {spazioCollegato.doppioCampo
+                                · {spazio.palestraNome} ({spazio.giorno}{' '}
+                                <span className="font-mono">
+                                  {assocItem.oraSlot}–{oraFineMostrata}
+                                </span>
+                                {spazio.doppioCampo
                                   ? ` · Campo ${assocItem.campo}`
                                   : ''}
                                 )
                               </span>
                             )}
                             {assocItem.noteAllenamento && (
-                              <span className="text-slate-500">
-                                {' '}
-                                — {assocItem.noteAllenamento}
-                              </span>
+                              <div className="text-[11px] text-slate-500">
+                                {assocItem.noteAllenamento}
+                              </div>
                             )}
                           </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => iniziaModificaAssociazione(assocItem)}
-                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
                           >
                             Modifica
                           </button>
