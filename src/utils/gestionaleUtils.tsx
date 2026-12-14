@@ -1015,7 +1015,20 @@ export function apriStampaSettimanale(
   etichettaSettimana: string,
   analisiStaffOverride?: EsitoSovrapposizioneStaffStampa
 ) {
-  const finestraStampa = window.open('', '_blank', 'width=1280,height=800');
+  const larghezzaFinestra =
+    typeof window !== 'undefined' && window.screen?.availWidth
+      ? Math.max(1280, window.screen.availWidth)
+      : 1600;
+  const altezzaFinestra =
+    typeof window !== 'undefined' && window.screen?.availHeight
+      ? Math.max(800, window.screen.availHeight)
+      : 950;
+
+  const finestraStampa = window.open(
+    '',
+    '_blank',
+    `width=${larghezzaFinestra},height=${altezzaFinestra},left=0,top=0,resizable=yes,scrollbars=yes`
+  );
   if (!finestraStampa) return;
 
   const analisiStaff =
@@ -1031,9 +1044,11 @@ export function apriStampaSettimanale(
     { chiave: 'arbitro', etichetta: 'Arbitro' },
   ];
 
+  const colonneCompattoNoWrap = new Set([0, 2, 3, 4, 7]);
+
   const righeTabellaHtml = righePartite
     .map((partita) => {
-      const celleBase = [
+      const valoriBase = [
         partita.numero || '—',
         partita.evento || '—',
         normalizzaDataGgMmAaaa(partita.data) || '—',
@@ -1043,8 +1058,15 @@ export function apriStampaSettimanale(
         partita.avversario || '—',
         partita.casa || '—',
         partita.palestra || '—',
-      ]
-        .map((valore) => `<td>${escapeHtmlStampa(valore)}</td>`)
+      ];
+
+      const celleBase = valoriBase
+        .map((valore, idxCol) => {
+          const classeCella = colonneCompattoNoWrap.has(idxCol)
+            ? ' class="nowrap"'
+            : '';
+          return `<td${classeCella}>${escapeHtmlStampa(valore)}</td>`;
+        })
         .join('');
 
       const celleStaffHtml = colonneStaff
@@ -1100,21 +1122,30 @@ export function apriStampaSettimanale(
   <meta charset="UTF-8" />
   <title>Stampa Partite Settimana</title>
   <style>
-    @page { size: landscape; margin: 10mm; }
-    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 12px; font-size: 11px; }
-    h1 { font-size: 16px; margin: 0 0 4px 0; }
-    p { margin: 0 0 10px 0; color: #475569; font-size: 12px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: left; white-space: nowrap; }
-    th { background: #e2e8f0; font-weight: 700; font-size: 10.5px; }
+    @page { size: landscape; margin: 7mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 10px; font-size: 10px; }
+    h1 { font-size: 15px; margin: 0 0 3px 0; }
+    p { margin: 0 0 8px 0; color: #475569; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; table-layout: auto; }
+    th, td { border: 1px solid #94a3b8; padding: 3px 4px; text-align: left; word-break: break-word; overflow-wrap: anywhere; line-height: 1.25; }
+    th.nowrap, td.nowrap { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+    th { background: #e2e8f0; font-weight: 700; font-size: 9.5px; }
     tr:nth-child(even) td:not(.statoVerde):not(.statoRosso):not(.riepilogoLabel):not(.cellaStaffConflitto) { background: #f8fafc; }
     .cellaStaffConflitto { background: #dc2626 !important; color: #ffffff !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .riepilogoLabel { background: #f1f5f9; font-weight: 700; text-align: right; }
-    .statoVerde { background: #16a34a !important; color: #ffffff !important; font-weight: 700; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .statoRosso { background: #dc2626 !important; color: #ffffff !important; font-weight: 700; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .barraAzioni { margin-bottom: 10px; }
-    .barraAzioni button { padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    @media print { .barraAzioni { display: none; } body { padding: 0; } }
+    .statoVerde { background: #16a34a !important; color: #ffffff !important; font-weight: 700; text-align: center; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .statoRosso { background: #dc2626 !important; color: #ffffff !important; font-weight: 700; text-align: center; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .barraAzioni { margin-bottom: 8px; }
+    .barraAzioni button { padding: 5px 12px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    @media print {
+      .barraAzioni { display: none; }
+      body { padding: 0; font-size: 8.5px; }
+      h1 { font-size: 13px; }
+      p { font-size: 9.5px; margin-bottom: 6px; }
+      th { font-size: 8px; padding: 2px 3px; }
+      td { padding: 2px 3px; line-height: 1.2; }
+    }
   </style>
 </head>
 <body>
@@ -1129,7 +1160,13 @@ export function apriStampaSettimanale(
   }</p>
   <table>
     <thead>
-      <tr>${intestazioni.map((col) => `<th>${escapeHtmlStampa(col)}</th>`).join('')}</tr>
+      <tr>${intestazioni
+        .map((col, idxCol) => {
+          const isStatoCol = idxCol >= intestazioni.length - colonneStaff.length;
+          const isNoWrap = colonneCompattoNoWrap.has(idxCol) || isStatoCol;
+          return `<th${isNoWrap ? ' class="nowrap"' : ''}>${escapeHtmlStampa(col)}</th>`;
+        })
+        .join('')}</tr>
     </thead>
     <tbody>
       ${
