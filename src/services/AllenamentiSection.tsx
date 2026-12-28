@@ -4865,6 +4865,186 @@ export default function AllenamentiSection({
     onSuccesso('Associazione rimossa dal database.');
   }
 
+  async function gestisciRimuoviAssociazioneSettimana(idAssociazione: string) {
+    if (
+      operazioneSettimanaInCorso ||
+      puliziaAssociazioniInCorso ||
+      salvataggioAssociazioneInCorso
+    ) {
+      return;
+    }
+
+    const associazione = associazioniAllenamenti.find(
+      (item) => item.id === idAssociazione
+    );
+    if (!associazione) {
+      onErrore('Associazione non trovata. Aggiorna la pagina e riprova.');
+      return;
+    }
+
+    const settimanaTargetIso = calcolaIntervalloSettimanaSicuro(
+      settimanaRiferimentoAssociazioneIso || lunediCorrenteGrigliaIso
+    ).inizioIso;
+    const settimanaDaId = settimanaDaIdAssociazione(associazione.id);
+    const ambitoDaId = ambitoAssociazioneDaId(associazione.id);
+    const validitaDa =
+      associazione.validitaDa ||
+      settimanaDaId ||
+      ambitoDaId?.settimanaInizioIso;
+    const validitaA =
+      associazione.validitaA || settimanaDaId || ambitoDaId?.settimanaFineIso;
+
+    if (!validitaDa || !validitaA) {
+      onErrore(
+        'Non posso rimuovere solo questa settimana: la validità dell’associazione non è disponibile. Aggiorna il database con la migrazione e ricarica i dati.'
+      );
+      return;
+    }
+    if (
+      validitaDa > validitaA ||
+      settimanaTargetIso < validitaDa ||
+      settimanaTargetIso > validitaA
+    ) {
+      onErrore(
+        'La settimana visualizzata non rientra nella validità di questa associazione.'
+      );
+      return;
+    }
+
+    if (!(await verificaSchemaValiditaAssociazioni())) return;
+
+    const intervalliRimanenti: { da: string; a: string }[] = [];
+    if (validitaDa < settimanaTargetIso) {
+      intervalliRimanenti.push({
+        da: validitaDa,
+        a: spostaDataIsoGiorni(settimanaTargetIso, -7),
+      });
+    }
+    if (validitaA > settimanaTargetIso) {
+      intervalliRimanenti.push({
+        da: spostaDataIsoGiorni(settimanaTargetIso, 7),
+        a: validitaA,
+      });
+    }
+
+    const nuoveAssociazioni = intervalliRimanenti.map(
+      ({ da, a }, indice): AssociazioneAllenamentoTeam => {
+        const id = `assoc-scope-range-${da.replace(/-/g, '')}-${a.replace(
+          /-/g,
+          ''
+        )}-${indice}-${associazione.oraSlot.replace(':', '')}-c${
+          associazione.campo
+        }-${crypto.randomUUID()}`;
+        return {
+          ...associazione,
+          id,
+          validitaDa: da,
+          validitaA: a,
+        };
+      }
+    );
+
+    const payloadNuoveAssociazioni = nuoveAssociazioni.map((item) => ({
+      id: item.id,
+      assegnazioneId: item.assegnazioneId,
+      validitaDa: item.validitaDa,
+      validitaA: item.validitaA,
+      teamId: item.teamId || null,
+      teamNome: item.teamNome,
+      colorePastello: item.coloreTeam,
+      note: item.noteAllenamento || null,
+      campo: item.campo,
+      oraSlot: item.oraSlot,
+      oraFineSlot: item.oraFineSlot || null,
+    }));
+
+    setOperazioneSettimanaInCorso(true);
+    if (payloadNuoveAssociazioni.length > 0) {
+      let risultatoInserimento = await supabase
+        .from('allenamenti_teams')
+        .insert(payloadNuoveAssociazioni);
+      if (
+        risultatoInserimento.error?.message
+          .toLowerCase()
+          .includes('createdat')
+      ) {
+        risultatoInserimento = await supabase
+          .from('allenamenti_teams')
+          .insert(
+            payloadNuoveAssociazioni.map((item) => ({
+              ...item,
+              createdAt: new Date().toISOString(),
+            }))
+          );
+      }
+
+      if (risultatoInserimento.error) {
+        setOperazioneSettimanaInCorso(false);
+        const msg = `Errore nel mantenere le altre settimane: ${risultatoInserimento.error.message}`;
+        setErrorePopupAllenamenti(msg);
+        onErrore(msg);
+        return;
+      }
+    }
+
+    const { data: associazioniEliminate, error: erroreEliminazione } =
+      await supabase
+        .from('allenamenti_teams')
+        .delete()
+        .eq('id', idAssociazione)
+        .select('id');
+
+    if (erroreEliminazione || !associazioniEliminate?.length) {
+      let erroreRollback: string | null = null;
+      if (nuoveAssociazioni.length > 0) {
+        const { error } = await supabase
+          .from('allenamenti_teams')
+          .delete()
+          .in(
+            'id',
+            nuoveAssociazioni.map((item) => item.id)
+          );
+        erroreRollback = error?.message ?? null;
+      }
+      if (erroreRollback) {
+        setAssociazioniAllenamenti((precedenti) => [
+          ...precedenti,
+          ...nuoveAssociazioni,
+        ]);
+      }
+      setOperazioneSettimanaInCorso(false);
+      const msg = erroreEliminazione
+        ? `Errore rimozione dell'associazione originale: ${erroreEliminazione.message}${
+            erroreRollback
+              ? `; inoltre non è stato possibile annullare le nuove righe: ${erroreRollback}`
+              : ''
+          }`
+        : `Associazione originale non trovata durante la rimozione.${
+            erroreRollback
+              ? ` Non è stato possibile annullare le nuove righe: ${erroreRollback}`
+              : ''
+          }`;
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
+      return;
+    }
+
+    if (associazioneInModificaId === idAssociazione) {
+      setAssociazioneInModificaId(null);
+      setNoteAssociazioneTeam('');
+    }
+    setAssociazioniAllenamenti((precedenti) => [
+      ...precedenti.filter((item) => item.id !== idAssociazione),
+      ...nuoveAssociazioni,
+    ]);
+    setOperazioneSettimanaInCorso(false);
+    onSuccesso(
+      `Associazione rimossa dalla settimana ${formattaIntervalloSettimanaBreve(
+        settimanaTargetIso
+      )}.`
+    );
+  }
+
   const associazioniFiltratePopup = useMemo(() => {
     const lunediPopup = calcolaIntervalloSettimanaSicuro(
       settimanaRiferimentoAssociazioneIso || lunediCorrenteGrigliaIso
@@ -8403,14 +8583,33 @@ export default function AllenamentiSection({
                             type="button"
                             disabled={
                               operazioneSettimanaInCorso ||
+                              salvataggioAssociazioneInCorso ||
+                              puliziaAssociazioniInCorso
+                            }
+                            onClick={() =>
+                              void gestisciRimuoviAssociazioneSettimana(
+                                assocItem.id
+                              )
+                            }
+                            title="Rimuovi l'associazione solo dalla settimana visualizzata"
+                            className="rounded border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
+                          >
+                            Questa settimana
+                          </button>
+                          <button
+                            type="button"
+                            disabled={
+                              operazioneSettimanaInCorso ||
+                              salvataggioAssociazioneInCorso ||
                               puliziaAssociazioniInCorso
                             }
                             onClick={() =>
                               void gestisciRimuoviAssociazione(assocItem.id)
                             }
+                            title="Rimuovi l'associazione per tutta la sua validità"
                             className="rounded border border-red-200 px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
                           >
-                            Rimuovi
+                            Tutta la validità
                           </button>
                         </div>
                       </div>
