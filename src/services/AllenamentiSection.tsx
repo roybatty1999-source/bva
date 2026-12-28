@@ -53,6 +53,8 @@ export interface AllenamentiSectionProps {
 
 type FiltroAttivitaGriglia = 'tutti' | 'allenamenti' | 'partite';
 
+type AmbitoAssociazione = 'settimanaSingola' | 'finoFineGiugno';
+
 type PeriodoRiepilogoOre = 'settimaneTerminate' | 'fineStagione';
 
 type DurataAllenamentoOre = 1 | 1.5 | 2 | 2.5 | 3;
@@ -1141,6 +1143,34 @@ function settimanaDaIdAssociazione(id: string): string | null {
   return `${match[1]}-${match[2]}-${match[3]}`;
 }
 
+interface AmbitoAssociazioneDaId {
+  ambito: AmbitoAssociazione;
+  settimanaInizioIso: string;
+  settimanaFineIso: string;
+}
+
+function ambitoAssociazioneDaId(id: string): AmbitoAssociazioneDaId | null {
+  const settimana = id.match(/^assoc-scope-week-(\d{4})(\d{2})(\d{2})-/i);
+  if (settimana) {
+    const settimanaIso = `${settimana[1]}-${settimana[2]}-${settimana[3]}`;
+    return {
+      ambito: 'settimanaSingola',
+      settimanaInizioIso: settimanaIso,
+      settimanaFineIso: settimanaIso,
+    };
+  }
+
+  const intervallo = id.match(
+    /^assoc-scope-range-(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})-/i
+  );
+  if (!intervallo) return null;
+  return {
+    ambito: 'finoFineGiugno',
+    settimanaInizioIso: `${intervallo[1]}-${intervallo[2]}-${intervallo[3]}`,
+    settimanaFineIso: `${intervallo[4]}-${intervallo[5]}-${intervallo[6]}`,
+  };
+}
+
 function associazioniVisibiliNellaSettimana(
   associazioni: AssociazioneAllenamentoTeam[],
   lunediIso: string,
@@ -1155,6 +1185,13 @@ function associazioniVisibiliNellaSettimana(
   return associazioni.filter((associazione) => {
     const settimanaId = settimanaDaIdAssociazione(associazione.id);
     if (settimanaId) return settimanaId === lunediIso;
+    const ambito = ambitoAssociazioneDaId(associazione.id);
+    if (ambito) {
+      return (
+        ambito.settimanaInizioIso <= lunediIso &&
+        lunediIso <= ambito.settimanaFineIso
+      );
+    }
     return !matriceApplicata;
   });
 }
@@ -2361,6 +2398,8 @@ export default function AllenamentiSection({
     useState<string>(() =>
       calcolaIntervalloSettimanaSicuro(ottieniOggiIsoSicuro()).inizioIso
     );
+  const [ambitoAssociazione, setAmbitoAssociazione] =
+    useState<AmbitoAssociazione>('finoFineGiugno');
   const [oraInizioAssociazione, setOraInizioAssociazione] = useState<string>('18:00');
   const [durataAssociazioneOre, setDurataAssociazioneOre] =
     useState<DurataAllenamentoOre>(1);
@@ -2832,12 +2871,20 @@ export default function AllenamentiSection({
     setAssociazioneInModificaId(assocItem.id);
     setAssegnazioneSceltaId(assocItem.assegnazioneId);
     const metaSp = metaSpaziProgrammazione[assocItem.assegnazioneId];
+    const ambitoId = ambitoAssociazioneDaId(assocItem.id);
     const lunediAssociazione =
       settimanaDaIdAssociazione(assocItem.id) ||
+      ambitoId?.settimanaInizioIso ||
       metaSp?.settimanaInizioIso ||
       lunediCorrenteGrigliaIso;
     setSettimanaRiferimentoAssociazioneIso(
       lunediAssociazione
+    );
+    setAmbitoAssociazione(
+      ambitoId?.ambito ||
+        (metaSp?.ambito === 'settimanaSingola'
+          ? 'settimanaSingola'
+          : 'finoFineGiugno')
     );
     const inizioPulito = estraiOrarioFlessibile(assocItem.oraSlot) || '18:00';
     setOraInizioAssociazione(inizioPulito);
@@ -2933,6 +2980,7 @@ export default function AllenamentiSection({
     setAssociazioneInModificaId(null);
     setNoteAssociazioneTeam('');
     setDurataAssociazioneOre(1);
+    setAmbitoAssociazione('finoFineGiugno');
     setSettimanaRiferimentoAssociazioneIso(lunediCorrenteGrigliaIso);
 
     const primaAssegnazioneId = assegnazioniPalestre[0]?.id ?? '';
@@ -4151,6 +4199,33 @@ export default function AllenamentiSection({
       return false;
     }
 
+    const settimanaTargetIso = calcoloAnteprimaAssociazione.lunediTargetIso;
+    const settimanaFineAmbitoIso =
+      ambitoAssociazione === 'finoFineGiugno'
+        ? calcolaUltimaSettimanaGiugnoSportivo(settimanaTargetIso)
+            .lunediFineGiugnoIso
+        : settimanaTargetIso;
+    if (
+      !spazioAttivoInSettimana(
+        assegnazioneScelta,
+        metaSpaziProgrammazione,
+        settimanaTargetIso
+      ) ||
+      !spazioAttivoInSettimana(
+        assegnazioneScelta,
+        metaSpaziProgrammazione,
+        settimanaFineAmbitoIso
+      )
+    ) {
+      const msg =
+        ambitoAssociazione === 'settimanaSingola'
+          ? 'Lo spazio selezionato non è attivo nella settimana scelta.'
+          : 'Lo spazio selezionato non è attivo fino a fine giugno. Estendi prima la validità dello spazio oppure scegli una validità di una sola settimana.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
+      return false;
+    }
+
     const campoEffettivo: 1 | 2 = assegnazioneScelta.doppioCampo ? campoAssociazione : 1;
     const coloreEffettivo = ottieniColoreTeam(
       squadraScelta.id,
@@ -4168,24 +4243,21 @@ export default function AllenamentiSection({
       return startMin < slEnd && endMin > slStart;
     });
 
-    const settimanaTargetIso = calcoloAnteprimaAssociazione.lunediTargetIso;
     const elementoInModifica = associazioneInModificaId
       ? associazioniAllenamenti.find((item) => item.id === associazioneInModificaId)
       : undefined;
-    const associazioneSettimanaModifica = elementoInModifica
-      ? settimanaDaIdAssociazione(elementoInModifica.id)
-      : null;
-    const usaIdSettimana = Boolean(
-      settimaneConMatriceApplicata[settimanaTargetIso] ||
-      associazioneSettimanaModifica === settimanaTargetIso
-    );
-    const creaIdSegmento = (ora: string, indice: number) =>
-      usaIdSettimana
-        ? `assoc-mat-${settimanaTargetIso.replace(/-/g, '')}-${indice}-${ora.replace(
-            ':',
+    const prefissoIdAmbito =
+      ambitoAssociazione === 'settimanaSingola'
+        ? `assoc-scope-week-${settimanaTargetIso.replace(/-/g, '')}`
+        : `assoc-scope-range-${settimanaTargetIso.replace(
+            /-/g,
             ''
-          )}-c${campoEffettivo}-${Math.random().toString(36).slice(2, 6)}`
-        : `assoc-${assegnazioneUuid}-${ora.replace(':', '')}-c${campoEffettivo}-${teamUuid}`;
+          )}-${settimanaFineAmbitoIso.replace(/-/g, '')}`;
+    const creaIdSegmento = (ora: string, indice: number) =>
+      `${prefissoIdAmbito}-${indice}-${ora.replace(
+        ':',
+        ''
+      )}-c${campoEffettivo}-${crypto.randomUUID()}`;
 
     const segmentiDaSalvare: {
       oraSlot: string;
@@ -4352,6 +4424,10 @@ export default function AllenamentiSection({
     const etichettaDurata =
       OPZIONI_DURATA_ALLENAMENTO.find((o) => o.valore === durataAssociazioneOre)
         ?.etichetta ?? `${durataAssociazioneOre}h`;
+    const etichettaAmbitoAssociazione =
+      ambitoAssociazione === 'settimanaSingola'
+        ? 'solo settimana selezionata'
+        : 'dalla settimana selezionata fino a fine giugno';
 
     const associazioniAggiornateLocali: AssociazioneAllenamentoTeam[] = (() => {
       const senzaVecchie = associazioniAllenamenti.filter((item) => {
@@ -4377,7 +4453,7 @@ export default function AllenamentiSection({
     setAssociazioneInModificaId(null);
     setNoteAssociazioneTeam('');
     onSuccesso(
-      `Salvato su DB: ${squadraScelta.name} (${inizioPulito}–${fineOraEffettiva}, ${etichettaDurata} · ${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno} · ${formattaIntervalloSettimanaBreve(
+      `Salvato su DB: ${squadraScelta.name} (${inizioPulito}–${fineOraEffettiva}, ${etichettaDurata} · ${assegnazioneScelta.palestraNome}${etichettaCampo}, ${assegnazioneScelta.giorno} · ${etichettaAmbitoAssociazione} · ${formattaIntervalloSettimanaBreve(
         calcoloAnteprimaAssociazione.lunediTargetIso
       )}).`
     );
@@ -7496,7 +7572,7 @@ export default function AllenamentiSection({
               onSubmit={(e) => void gestisciSalvaAssociazioneTeam(e)}
               className="space-y-3"
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
                 <div className="lg:col-span-2">
                   <label
                     htmlFor="selectSpazioAssociazione"
@@ -7557,6 +7633,34 @@ export default function AllenamentiSection({
                         {sett.etichettaIntervallo}
                       </option>
                     ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="selectAmbitoAssociazione"
+                    className="mb-1 block text-xs font-medium text-slate-700"
+                  >
+                    Validità associazione
+                  </label>
+                  <select
+                    id="selectAmbitoAssociazione"
+                    value={ambitoAssociazione}
+                    onChange={(evento) =>
+                      setAmbitoAssociazione(
+                        evento.target.value === 'settimanaSingola'
+                          ? 'settimanaSingola'
+                          : 'finoFineGiugno'
+                      )
+                    }
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    <option value="settimanaSingola">
+                      Solo settimana selezionata
+                    </option>
+                    <option value="finoFineGiugno">
+                      Dalla settimana scelta fino a fine giugno
+                    </option>
                   </select>
                 </div>
 
@@ -7780,6 +7884,7 @@ export default function AllenamentiSection({
                       onClick={() => {
                         setAssociazioneInModificaId(null);
                         setNoteAssociazioneTeam('');
+                        setAmbitoAssociazione('finoFineGiugno');
                       }}
                       className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                     >

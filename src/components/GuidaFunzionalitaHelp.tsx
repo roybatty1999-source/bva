@@ -253,6 +253,14 @@ export default function GuidaFunzionalitaHelp({
                       riferimento più recente.
                     </li>
                     <li>
+                      <strong>Validità delle associazioni squadra-spazio:</strong>{' '}
+                      nel popup <em>Associa team agli spazi</em> puoi applicare
+                      l&apos;associazione solo alla settimana scelta oppure
+                      propagarla da quella settimana fino a fine giugno. Per la
+                      propagazione, anche lo spazio selezionato deve essere attivo
+                      fino a fine giugno.
+                    </li>
+                    <li>
                       <strong>Storico programmazione:</strong> registra ogni
                       operazione (Inserimento, Modifica, Doppio campo,
                       Eliminazione) con settimana, ambito, palestra, giorno,
