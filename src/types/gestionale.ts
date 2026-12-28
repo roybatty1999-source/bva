@@ -152,7 +152,7 @@ export interface AssegnazioneSpazioPalestra {
   oraInizio: string;
   oraFine: string;
   doppioCampo: boolean;
-  noteSpazio: string;
+  note: string;
 }
 
 export interface SlotOrarioAssegnato {

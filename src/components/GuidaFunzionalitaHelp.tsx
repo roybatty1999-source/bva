@@ -236,22 +236,28 @@ export default function GuidaFunzionalitaHelp({
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
                     <li>
                       <strong>Spazio palestra:</strong> la disponibilità
-                      ordinaria vale per tutta la stagione sportiva
-                      (settembre–giugno). Le copie limitate a una settimana
-                      create dalle matrici sono eccezioni interne.
+                      vale per tutta la stagione sportiva (settembre–giugno).
+                      Ogni fascia palestra viene registrata una sola volta e
+                      riutilizzata dalle matrici.
                     </li>
                     <li>
                       <strong>Associazione squadra-spazio:</strong> nel popup{' '}
                       <em>Associa team agli spazi</em> puoi limitarla alla
                       settimana scelta oppure mantenerla da quella settimana
-                      fino a fine giugno. Questa validità è indipendente da
-                      quella dello spazio.
+                      fino a fine giugno. La validità settimanale è memorizzata
+                      nell&apos;associazione, non creando copie dello spazio.
                     </li>
                     <li>
                       <strong>Pulizia associazioni:</strong> il pulsante{' '}
                       <em>Pulisci tutte le associazioni</em> elimina, dopo
                       conferma, tutte le associazioni dal database senza
                       cancellare gli spazi palestra o le matrici salvate.
+                    </li>
+                    <li>
+                      <strong>Accorpa spazi identici:</strong> ricollega le
+                      associazioni al record mantenuto e rimuove le righe
+                      duplicate solo quando coincidono palestra, giorno,
+                      orario, doppio campo e note.
                     </li>
                     <li>
                       <strong>Storico programmazione:</strong> registra ogni
@@ -546,8 +552,8 @@ export default function GuidaFunzionalitaHelp({
                   </li>
                   <li>
                     <strong>Cancella settimana:</strong> elimina gli allenamenti
-                    e gli spazi espliciti relativi alla settimana attualmente
-                    visualizzata in griglia.
+                    della settimana visualizzata; gli spazi palestra annuali
+                    restano invariati.
                   </li>
                   <li>
                     <strong>Assegna Squadra / Modifica / Rimuovi:</strong>{' '}
