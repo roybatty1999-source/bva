@@ -3741,7 +3741,16 @@ export default function AllenamentiSection({
       ]);
 
       if (errAssoc) {
-        errori.push(`Errore applicazione allenamento ${teamNomeEffettivo}: ${errAssoc.message}`);
+        const dettagliErrore = [
+          errAssoc.message,
+          errAssoc.details,
+          errAssoc.hint,
+        ]
+          .filter(Boolean)
+          .join(' — ');
+        errori.push(
+          `Errore applicazione allenamento ${teamNomeEffettivo}: ${dettagliErrore}`
+        );
         continue;
       }
       nuoveAssociazioniCreate.push({
