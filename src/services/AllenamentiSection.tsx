@@ -251,6 +251,7 @@ interface MetadatiProgrammazioneSpazio {
   settimanaInizioIso: string;
   settimanaFineIso?: string;
   ambito: AmbitoApplicazioneSpazio;
+  generatoDaMatrice?: boolean;
   aggiornatoIl: string;
 }
 
@@ -1698,6 +1699,8 @@ export default function AllenamentiSection({
           settimanaInizioIso: item.settimanaInizioIso,
           settimanaFineIso: item.settimanaFineIso,
           ambito: item.ambito,
+          generatoDaMatrice:
+            aggiornata[item.spazioId]?.generatoDaMatrice,
           aggiornatoIl: item.registratoIl,
         };
       }
@@ -2407,6 +2410,8 @@ export default function AllenamentiSection({
     useState<boolean>(false);
   const [rimozioneConflittoInCorso, setRimozioneConflittoInCorso] =
     useState<boolean>(false);
+  const [puliziaAssociazioniInCorso, setPuliziaAssociazioniInCorso] =
+    useState<boolean>(false);
 
   const dataBaseMese = useMemo(() => {
     const rif = /^\d{4}-\d{2}-\d{2}$/.test(settimanaRiferimentoIso)
@@ -2838,13 +2843,45 @@ export default function AllenamentiSection({
     const meta = metaSpaziProgrammazione[spazioId];
     return Boolean(
       meta?.ambito === 'settimanaSingola' &&
-        associazioniAllenamenti.some(
-          (associazione) =>
-            associazione.assegnazioneId === spazioId &&
-            settimanaDaIdAssociazione(associazione.id) ===
-              meta.settimanaInizioIso
-        )
+        (meta.generatoDaMatrice ||
+          associazioniAllenamenti.some(
+            (associazione) =>
+              associazione.assegnazioneId === spazioId &&
+              settimanaDaIdAssociazione(associazione.id) ===
+                meta.settimanaInizioIso
+          ))
     );
+  }
+
+  function marcaSpaziMatriceComeEccezioni(
+    associazioni: AssociazioneAllenamentoTeam[]
+  ) {
+    const settimaneSpaziMatrice = new Map<string, string>();
+    associazioni.forEach((associazione) => {
+      const settimanaIso = settimanaDaIdAssociazione(associazione.id);
+      if (settimanaIso) {
+        settimaneSpaziMatrice.set(associazione.assegnazioneId, settimanaIso);
+      }
+    });
+
+    setMetaSpaziProgrammazione((prev) => {
+      const aggiornata = { ...prev };
+      settimaneSpaziMatrice.forEach((settimanaIso, spazioId) => {
+        const meta = aggiornata[spazioId];
+        if (meta?.ambito === 'settimanaSingola') {
+          aggiornata[spazioId] = { ...meta, generatoDaMatrice: true };
+        } else if (!meta) {
+          aggiornata[spazioId] = {
+            spazioId,
+            settimanaInizioIso: settimanaIso,
+            ambito: 'settimanaSingola',
+            generatoDaMatrice: true,
+            aggiornatoIl: new Date().toISOString(),
+          };
+        }
+      });
+      return aggiornata;
+    });
   }
 
   function spazioAttivoPerSettimana(
@@ -3126,6 +3163,7 @@ export default function AllenamentiSection({
               ? lunediFineGiugno
               : undefined,
           ambito: ambitoEffettivo,
+          generatoDaMatrice: conservaAmbitoMatrice,
           aggiornatoIl: new Date().toISOString(),
         },
       }));
@@ -3427,19 +3465,25 @@ export default function AllenamentiSection({
     );
   }
 
-  async function svuotaSettimanaTarget(lunediTargetIso: string) {
+  async function svuotaSettimanaTarget(
+    lunediTargetIso: string,
+    associazioniGiaEliminate: ReadonlySet<string> = new Set()
+  ) {
     const spaziEsplicitiSettimana = assegnazioniPalestre.filter((sp) => {
       const meta = metaSpaziProgrammazione[sp.id];
       return (
         meta?.ambito === 'settimanaSingola' &&
-        meta.settimanaInizioIso === lunediTargetIso
+        meta.settimanaInizioIso === lunediTargetIso &&
+        spazioGeneratoDaMatrice(sp.id)
       );
     });
     const idsSpaziEspliciti = new Set(spaziEsplicitiSettimana.map((sp) => sp.id));
 
-    const associazioniDaEliminare = associazioniAllenamenti.filter((assoc) =>
-      settimanaDaIdAssociazione(assoc.id) === lunediTargetIso ||
-      idsSpaziEspliciti.has(assoc.assegnazioneId)
+    const associazioniDaEliminare = associazioniAllenamenti.filter(
+      (assoc) =>
+        !associazioniGiaEliminate.has(assoc.id) &&
+        (settimanaDaIdAssociazione(assoc.id) === lunediTargetIso ||
+          idsSpaziEspliciti.has(assoc.assegnazioneId))
     );
 
     for (const assocItem of associazioniDaEliminare) {
@@ -3517,7 +3561,8 @@ export default function AllenamentiSection({
     lunediFineAmbitoIso: string | undefined,
     ambitoApplicato: AmbitoApplicazioneSpazio,
     vociDaInserire: VoceMatriceAllenamento[],
-    sovrascriviEsistenti: boolean
+    sovrascriviEsistenti: boolean,
+    associazioniGiaEliminate: ReadonlySet<string> = new Set()
   ): Promise<EsitoInserimentoMatrice> {
     const spaziSingoliSvuotati = new Set<string>();
     if (sovrascriviEsistenti) {
@@ -3525,13 +3570,26 @@ export default function AllenamentiSection({
         const meta = metaSpaziProgrammazione[sp.id];
         if (
           meta?.ambito === 'settimanaSingola' &&
-          meta.settimanaInizioIso === lunediDestinazioneIso
+          meta.settimanaInizioIso === lunediDestinazioneIso &&
+          spazioGeneratoDaMatrice(sp.id)
         ) {
           spaziSingoliSvuotati.add(sp.id);
         }
       });
-      const svuotata = await svuotaSettimanaTarget(lunediDestinazioneIso);
-      if (!svuotata) return { inseriti: 0, errori: [] };
+      const svuotata = await svuotaSettimanaTarget(
+        lunediDestinazioneIso,
+        associazioniGiaEliminate
+      );
+      if (!svuotata) {
+        return {
+          inseriti: 0,
+          errori: [
+            `Impossibile svuotare la settimana ${formattaIntervalloSettimanaBreve(
+              lunediDestinazioneIso
+            )} prima dell'applicazione.`,
+          ],
+        };
+      }
     }
 
     const spaziAttiviDestinazione = assegnazioniPalestre.filter((sp) => {
@@ -3601,6 +3659,7 @@ export default function AllenamentiSection({
           settimanaInizioIso: lunediDestinazioneIso,
           settimanaFineIso: lunediFineAmbitoIso,
           ambito: ambitoApplicato,
+          generatoDaMatrice: ambitoApplicato === 'settimanaSingola',
           aggiornatoIl: new Date().toISOString(),
         };
       }
@@ -3770,7 +3829,19 @@ export default function AllenamentiSection({
     }
   }
 
-  async function gestisciApplicaMatriceFinoFineGiugno(nomeMatrice: string) {
+  async function applicaMatriceSuSettimane(
+    nomeMatrice: string,
+    elencoLunedi: string[],
+    descrizionePeriodo: string,
+    sostituisciAssociazioniVisibili: boolean
+  ) {
+    if (operazioneSettimanaInCorso || puliziaAssociazioniInCorso) return;
+
+    if (caricamentoAllenamenti) {
+      onErrore('Attendi il completamento del caricamento prima di applicare la matrice.');
+      return;
+    }
+
     const matrice = matriciSettimanali[nomeMatrice];
     if (!matrice || matrice.voci.length === 0) {
       onErrore(
@@ -3779,31 +3850,71 @@ export default function AllenamentiSection({
       return;
     }
 
-    const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(
-      lunediCorrenteGrigliaIso
-    );
-    const elencoLunedi = elencaLunediFinoFineGiugno(
-      lunediCorrenteGrigliaIso,
-      fineGiugnoInfo.lunediFineGiugnoIso
-    );
-
     if (elencoLunedi.length === 0) {
-      onErrore('Nessuna settimana valida trovata fino a fine giugno.');
+      onErrore('Nessuna settimana valida trovata nel periodo selezionato.');
       return;
     }
 
+    const dettaglioSostituzione = sostituisciAssociazioniVisibili
+      ? 'Le associazioni visibili nel periodo e le eccezioni settimanali generate dalle matrici verranno sostituite; gli spazi annuali e le matrici salvate resteranno invariati.'
+      : 'Le eccezioni settimanali generate dalle matrici nelle destinazioni verranno sostituite.';
     const conferma = window.confirm(
-      `Vuoi applicare "${nomeMatrice}" (${matrice.voci.length} allenamenti) su ${
-        elencoLunedi.length
-      } settimane, da ${formattaIntervalloSettimanaBreve(
-        lunediCorrenteGrigliaIso
-      )} fino all'ultima settimana di giugno (${formattaIntervalloSettimanaBreve(
-        fineGiugnoInfo.lunediFineGiugnoIso
-      )})?`
+      `ATTENZIONE: "${nomeMatrice}" verrà applicata in ${elencoLunedi.length} settimane (${descrizionePeriodo}). ${dettaglioSostituzione} Continuare?`
     );
     if (!conferma) return;
 
+    const idsAssociazioniDaSostituire = new Set<string>();
+    if (sostituisciAssociazioniVisibili) {
+      marcaSpaziMatriceComeEccezioni(associazioniAllenamenti);
+      elencoLunedi.forEach((lunediIso) => {
+        associazioniVisibiliNellaSettimana(
+          associazioniAllenamenti,
+          lunediIso,
+          settimaneConMatriceApplicata
+        ).forEach((associazione) =>
+          idsAssociazioniDaSostituire.add(associazione.id)
+        );
+      });
+    }
+
     setOperazioneSettimanaInCorso(true);
+    const idsEliminate = new Set<string>();
+    const idsDaEliminare = Array.from(idsAssociazioniDaSostituire);
+    for (let indice = 0; indice < idsDaEliminare.length; indice += 100) {
+      const idsLotto = idsDaEliminare.slice(indice, indice + 100);
+      const { data, error } = await supabase
+        .from('allenamenti_teams')
+        .delete()
+        .in('id', idsLotto)
+        .select('id');
+
+      if (error) {
+        setAssociazioniAllenamenti((prev) =>
+          prev.filter((associazione) => !idsEliminate.has(associazione.id))
+        );
+        setOperazioneSettimanaInCorso(false);
+        onErrore(
+          `Errore sostituzione allenamenti dopo ${idsEliminate.size} eliminazioni: ${error.message}`
+        );
+        return;
+      }
+
+      (data ?? []).forEach((riga) => idsEliminate.add(String(riga.id)));
+      if ((data ?? []).length !== idsLotto.length) {
+        setAssociazioniAllenamenti((prev) =>
+          prev.filter((associazione) => !idsEliminate.has(associazione.id))
+        );
+        setOperazioneSettimanaInCorso(false);
+        onErrore(
+          `Sostituzione interrotta: cancellate ${idsEliminate.size} associazioni su ${idsAssociazioniDaSostituire.size}. Nessuna matrice è stata applicata.`
+        );
+        return;
+      }
+    }
+    setAssociazioniAllenamenti((prev) =>
+      prev.filter((associazione) => !idsEliminate.has(associazione.id))
+    );
+
     let totaleInseriti = 0;
     const settimaneApplicate = new Set<string>();
     const erroriApplicazione: string[] = [];
@@ -3813,7 +3924,8 @@ export default function AllenamentiSection({
         undefined,
         'settimanaSingola',
         matrice.voci,
-        true
+        true,
+        idsEliminate
       );
       totaleInseriti += esito.inseriti;
       if (esito.inseriti > 0) settimaneApplicate.add(lunediSett);
@@ -3849,17 +3961,61 @@ export default function AllenamentiSection({
     });
 
     setOperazioneSettimanaInCorso(false);
-    if (erroriApplicazione.length > 0) {
+    if (
+      erroriApplicazione.length > 0 ||
+      settimaneApplicate.size !== elencoLunedi.length
+    ) {
       onErrore(
-        `Applicazione parziale di "${nomeMatrice}": ${totaleInseriti} inserimenti su ${settimaneApplicate.size} settimane. ${erroriApplicazione[0]}`
+        `Applicazione parziale di "${nomeMatrice}": ${totaleInseriti} inserimenti in ${settimaneApplicate.size} settimane su ${elencoLunedi.length}. ${
+          erroriApplicazione[0] ?? 'Alcune settimane non hanno ricevuto allenamenti.'
+        }`
       );
     } else {
       onSuccesso(
-        `Applicata "${nomeMatrice}" su ${settimaneApplicate.size} settimane fino all'ultima di giugno (${totaleInseriti} inserimenti totali).`
+        `Applicata "${nomeMatrice}" su ${settimaneApplicate.size} settimane (${descrizionePeriodo}, ${totaleInseriti} inserimenti totali).`
       );
     }
   }
 
+  async function gestisciApplicaMatriceFinoFineGiugno(nomeMatrice: string) {
+    const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(
+      lunediCorrenteGrigliaIso
+    );
+    const elencoLunedi = elencaLunediFinoFineGiugno(
+      lunediCorrenteGrigliaIso,
+      fineGiugnoInfo.lunediFineGiugnoIso
+    );
+
+    await applicaMatriceSuSettimane(
+      nomeMatrice,
+      elencoLunedi,
+      `dal ${formattaIntervalloSettimanaBreve(
+        lunediCorrenteGrigliaIso
+      )} fino a fine giugno`,
+      false
+    );
+  }
+
+  async function gestisciApplicaMatriceAnnoSportivo(nomeMatrice: string) {
+    const lunediInizioStagione = calcolaIntervalloSettimanaSicuro(
+      `${annoInizioStagioneTabellone}-09-01`
+    ).inizioIso;
+    const fineGiugnoInfo =
+      calcolaUltimaSettimanaGiugnoSportivo(lunediInizioStagione);
+    const elencoLunedi = elencaLunediFinoFineGiugno(
+      lunediInizioStagione,
+      fineGiugnoInfo.lunediFineGiugnoIso
+    );
+
+    await applicaMatriceSuSettimane(
+      nomeMatrice,
+      elencoLunedi,
+      `intero anno sportivo ${annoInizioStagioneTabellone}/${String(
+        annoInizioStagioneTabellone + 1
+      ).slice(-2)} (settembre–giugno)`,
+      true
+    );
+  }
   const assegnazioneSelezionataObj = useMemo(
     () => assegnazioniPalestre.find((item) => item.id === assegnazioneSceltaId) ?? null,
     [assegnazioniPalestre, assegnazioneSceltaId]
@@ -4126,7 +4282,114 @@ export default function AllenamentiSection({
     return true;
   }
 
+  async function gestisciPulisciAssociazioniTeam() {
+    if (caricamentoAllenamenti) {
+      const msg = 'Attendi il completamento del caricamento prima di pulire le associazioni.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
+      return;
+    }
+
+    if (
+      operazioneSettimanaInCorso ||
+      salvataggioAssociazioneInCorso ||
+      puliziaAssociazioniInCorso
+    ) {
+      return;
+    }
+
+    setErrorePopupAllenamenti('');
+    onSuccesso('');
+    setPuliziaAssociazioniInCorso(true);
+    setOperazioneSettimanaInCorso(true);
+    const { count: conteggio, error: erroreConteggio } = await supabase
+      .from('allenamenti_teams')
+      .select('id', { count: 'exact', head: true });
+
+    if (erroreConteggio) {
+      setPuliziaAssociazioniInCorso(false);
+      setOperazioneSettimanaInCorso(false);
+      onErrore(`Impossibile contare le associazioni: ${erroreConteggio.message}`);
+      return;
+    }
+
+    const numeroAssociazioni = conteggio ?? 0;
+    if (numeroAssociazioni === 0) {
+      setAssociazioniAllenamenti([]);
+      setAssociazioneInModificaId(null);
+      setNoteAssociazioneTeam('');
+      setAmbitoAssociazione('finoFineGiugno');
+      setPuliziaAssociazioniInCorso(false);
+      setOperazioneSettimanaInCorso(false);
+      onSuccesso('Non ci sono associazioni squadra-spazio da cancellare.');
+      return;
+    }
+
+    const conferma = window.confirm(
+      `ATTENZIONE: verranno cancellate definitivamente tutte le ${numeroAssociazioni} associazioni squadra-spazio dal database. Gli spazi palestra e le matrici salvate resteranno invariati. Continuare?`
+    );
+    if (!conferma) {
+      setPuliziaAssociazioniInCorso(false);
+      setOperazioneSettimanaInCorso(false);
+      return;
+    }
+
+    marcaSpaziMatriceComeEccezioni(associazioniAllenamenti);
+
+    const { data: righeEliminate, error: erroreEliminazione } = await supabase
+      .from('allenamenti_teams')
+      .delete()
+      .not('id', 'is', null)
+      .select('id');
+
+    if (erroreEliminazione) {
+      setPuliziaAssociazioniInCorso(false);
+      setOperazioneSettimanaInCorso(false);
+      onErrore(
+        `Errore durante la pulizia delle associazioni: ${erroreEliminazione.message}`
+      );
+      return;
+    }
+
+    const idsEliminate = new Set(
+      (righeEliminate ?? []).map((riga) => String(riga.id))
+    );
+    setAssociazioniAllenamenti((prev) =>
+      prev.filter((associazione) => !idsEliminate.has(associazione.id))
+    );
+
+    const { count: associazioniRimaste, error: erroreVerifica } = await supabase
+      .from('allenamenti_teams')
+      .select('id', { count: 'exact', head: true });
+
+    setPuliziaAssociazioniInCorso(false);
+    setOperazioneSettimanaInCorso(false);
+    if (erroreVerifica) {
+      onErrore(
+        `Pulizia eseguita ma verifica non riuscita: ${erroreVerifica.message}`
+      );
+      return;
+    }
+
+    if ((associazioniRimaste ?? 0) > 0) {
+      onErrore(
+        `Pulizia parziale: restano ${associazioniRimaste} associazioni nel database.`
+      );
+      return;
+    }
+
+    setAssociazioniAllenamenti([]);
+    setAssociazioneInModificaId(null);
+    setNoteAssociazioneTeam('');
+    setAmbitoAssociazione('finoFineGiugno');
+    onSuccesso(
+      `Cancellate ${numeroAssociazioni} associazioni squadra-spazio. Gli spazi palestra e le matrici sono rimasti invariati.`
+    );
+  }
+
   async function gestisciCancellaConflittiEInserisciNuovo() {
+    if (operazioneSettimanaInCorso || puliziaAssociazioniInCorso) return;
+
     if (calcoloAnteprimaAssociazione.conflittiSettimanaDettagliati.length === 0) {
       return;
     }
@@ -4150,14 +4413,16 @@ export default function AllenamentiSection({
       )}). Procedo con il salvataggio del nuovo allenamento...`
     );
 
-    const salvato = await eseguiSalvataggioAssociazioneTeam();
+    const salvato = await eseguiSalvataggioAssociazioneTeam(true);
     setRimozioneConflittoInCorso(false);
     if (salvato) {
       setErrorePopupAllenamenti('');
     }
   }
 
-  async function eseguiSalvataggioAssociazioneTeam(): Promise<boolean> {
+  async function eseguiSalvataggioAssociazioneTeam(
+    forzaSovrapposizione = false
+  ): Promise<boolean> {
     setErrorePopupAllenamenti('');
     onSuccesso('');
 
@@ -4200,7 +4465,10 @@ export default function AllenamentiSection({
       return false;
     }
 
-    if (calcoloAnteprimaAssociazione.haAccavallamento) {
+    if (
+      calcoloAnteprimaAssociazione.haAccavallamento &&
+      !forzaSovrapposizione
+    ) {
       const msg = calcoloAnteprimaAssociazione.messaggioAccavallamento;
       setErrorePopupAllenamenti(msg);
       onErrore(msg);
@@ -4585,6 +4853,8 @@ export default function AllenamentiSection({
   }
 
   async function gestisciRimuoviAssociazione(idAssociazione: string) {
+    if (operazioneSettimanaInCorso || puliziaAssociazioniInCorso) return;
+
     setErrorePopupAllenamenti('');
     onSuccesso('');
     const { error } = await supabase
@@ -5674,7 +5944,9 @@ export default function AllenamentiSection({
 
               <button
                 type="button"
-                disabled={operazioneSettimanaInCorso}
+                disabled={
+                  operazioneSettimanaInCorso || caricamentoAllenamenti
+                }
                 onClick={() => salvaSettimanaCorrenteInMatrice(matriceSelezionata)}
                 className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
               >
@@ -5702,6 +5974,20 @@ export default function AllenamentiSection({
                 className="rounded border border-emerald-700 bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
               >
                 Applica fino a fine giugno ({settimaneRestantiFinoFineGiugno.length} sett.)
+              </button>
+
+              <button
+                type="button"
+                disabled={
+                  operazioneSettimanaInCorso || caricamentoAllenamenti
+                }
+                onClick={() =>
+                  void gestisciApplicaMatriceAnnoSportivo(matriceSelezionata)
+                }
+                title="Sostituisce gli allenamenti esistenti con la matrice selezionata per tutte le settimane da settembre a giugno"
+                className="rounded border border-rose-700 bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              >
+                Applica a tutto l&apos;anno sportivo
               </button>
 
               {isMatriceStandard(matriceSelezionata) ? (
@@ -7618,24 +7904,46 @@ export default function AllenamentiSection({
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-white/90 px-2.5 py-1.5">
                       <span className="text-[11px] text-slate-700">
-                        Vuoi rimuovere l&apos;allenamento in conflitto e salvare
-                        questo nuovo allenamento?
+                        Puoi rimuovere l&apos;allenamento in conflitto oppure
+                        mantenere entrambe le squadre forzando la
+                        sovrapposizione.
                       </span>
-                      <button
-                        type="button"
-                        disabled={
-                          rimozioneConflittoInCorso ||
-                          salvataggioAssociazioneInCorso
-                        }
-                        onClick={() =>
-                          void gestisciCancellaConflittiEInserisciNuovo()
-                        }
-                        className="rounded border border-red-700 bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-                      >
-                        {rimozioneConflittoInCorso
-                          ? 'Rimozione e salvataggio...'
-                          : 'Cancella conflitto e inserisci'}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={
+                            operazioneSettimanaInCorso ||
+                            rimozioneConflittoInCorso ||
+                            salvataggioAssociazioneInCorso ||
+                            puliziaAssociazioniInCorso
+                          }
+                          onClick={() =>
+                            void gestisciCancellaConflittiEInserisciNuovo()
+                          }
+                          className="rounded border border-red-700 bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                        >
+                          {rimozioneConflittoInCorso
+                            ? 'Rimozione e salvataggio...'
+                            : 'Cancella conflitto e inserisci'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={
+                            operazioneSettimanaInCorso ||
+                            rimozioneConflittoInCorso ||
+                            salvataggioAssociazioneInCorso ||
+                            puliziaAssociazioniInCorso
+                          }
+                          onClick={() =>
+                            void eseguiSalvataggioAssociazioneTeam(true)
+                          }
+                          className="rounded border border-amber-700 bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+                        >
+                          {salvataggioAssociazioneInCorso
+                            ? 'Salvataggio forzato...'
+                            : 'Forza sovrapposizione'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -7968,7 +8276,11 @@ export default function AllenamentiSection({
 
                   <button
                     type="submit"
-                    disabled={salvataggioAssociazioneInCorso}
+                    disabled={
+                      salvataggioAssociazioneInCorso ||
+                      operazioneSettimanaInCorso ||
+                      puliziaAssociazioniInCorso
+                    }
                     className="rounded bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
                   >
                     {salvataggioAssociazioneInCorso
@@ -7993,19 +8305,36 @@ export default function AllenamentiSection({
                       })`}
                 </h4>
 
-                {teamAssociazioneId && associazioniAllenamenti.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() =>
-                      setMostraTutteAssociazioniNelPopup((prev) => !prev)
+                    disabled={
+                      operazioneSettimanaInCorso ||
+                      salvataggioAssociazioneInCorso ||
+                      puliziaAssociazioniInCorso ||
+                      caricamentoAllenamenti
                     }
-                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                    onClick={() => void gestisciPulisciAssociazioniTeam()}
+                    className="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-800 hover:bg-red-100 disabled:opacity-60"
                   >
-                    {mostraTutteAssociazioniNelPopup
-                      ? `Filtra solo ${nomeSquadraSelezionataPopup || 'squadra'}`
-                      : `Mostra tutte (${associazioniAllenamenti.length})`}
+                    {puliziaAssociazioniInCorso
+                      ? 'Pulizia in corso...'
+                      : 'Pulisci tutte le associazioni'}
                   </button>
-                )}
+                  {teamAssociazioneId && associazioniAllenamenti.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMostraTutteAssociazioniNelPopup((prev) => !prev)
+                      }
+                      className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      {mostraTutteAssociazioniNelPopup
+                        ? `Filtra solo ${nomeSquadraSelezionataPopup || 'squadra'}`
+                        : `Mostra tutte (${associazioniAllenamenti.length})`}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {associazioniFiltratePopup.length === 0 ? (
@@ -8073,17 +8402,25 @@ export default function AllenamentiSection({
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
+                            disabled={
+                              operazioneSettimanaInCorso ||
+                              puliziaAssociazioniInCorso
+                            }
                             onClick={() => iniziaModificaAssociazione(assocItem)}
-                            className="rounded border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-100"
+                            className="rounded border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-60"
                           >
                             Modifica
                           </button>
                           <button
                             type="button"
+                            disabled={
+                              operazioneSettimanaInCorso ||
+                              puliziaAssociazioniInCorso
+                            }
                             onClick={() =>
                               void gestisciRimuoviAssociazione(assocItem.id)
                             }
-                            className="rounded border border-red-200 px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50"
+                            className="rounded border border-red-200 px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
                           >
                             Rimuovi
                           </button>

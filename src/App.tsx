@@ -729,6 +729,12 @@ export default function App() {
                           validità dello spazio.
                         </li>
                         <li>
+                          <strong>Pulizia associazioni:</strong> il pulsante{' '}
+                          <em>Pulisci tutte le associazioni</em> elimina, dopo
+                          conferma, tutte le associazioni dal database senza
+                          cancellare gli spazi palestra o le matrici salvate.
+                        </li>
+                        <li>
                           <strong>Storico programmazione:</strong> registra ogni
                           operazione (Inserimento, Modifica, Doppio campo,
                           Eliminazione) con ambito, palestra, giorno, orario e
@@ -757,6 +763,9 @@ export default function App() {
                           visualizzata in griglia (creando gli spazi mancanti
                           come regole su singola settimana e rispettando
                           l&apos;eventuale svuotamento preventivo se spuntato).
+                          <em>Applica a tutto l&apos;anno sportivo</em> sostituisce
+                          invece le associazioni visibili da settembre a giugno
+                          con la matrice selezionata.
                         </li>
                         <li>
                           <strong>Creazione:</strong> dal pannello{' '}
@@ -985,6 +994,18 @@ export default function App() {
                         settimana attiva in griglia (rispettando
                         l&apos;eventuale spunta per svuotare prima la
                         destinazione).
+                      </li>
+                      <li>
+                        <strong>Applica a tutto l&apos;anno sportivo:</strong>{' '}
+                        sostituisce, dopo conferma, gli allenamenti di tutte le
+                        settimane da settembre a giugno con la matrice
+                        selezionata.
+                      </li>
+                      <li>
+                        <strong>Pulisci tutte le associazioni:</strong> nel
+                        popup <em>Associa team agli spazi</em> elimina tutte le
+                        associazioni squadra-spazio dal database, mantenendo
+                        gli spazi palestra e le matrici.
                       </li>
                       <li>
                         <strong>Svuota standard / Cancella matrice:</strong>{' '}

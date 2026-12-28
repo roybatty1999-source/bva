@@ -248,6 +248,12 @@ export default function GuidaFunzionalitaHelp({
                       quella dello spazio.
                     </li>
                     <li>
+                      <strong>Pulizia associazioni:</strong> il pulsante{' '}
+                      <em>Pulisci tutte le associazioni</em> elimina, dopo
+                      conferma, tutte le associazioni dal database senza
+                      cancellare gli spazi palestra o le matrici salvate.
+                    </li>
+                    <li>
                       <strong>Storico programmazione:</strong> registra ogni
                       operazione (Inserimento, Modifica, Doppio campo,
                       Eliminazione) con ambito, palestra, giorno, orario e
@@ -281,7 +287,10 @@ export default function GuidaFunzionalitaHelp({
                       della sola settimana attualmente visualizzata con le voci
                       della matrice selezionata; le altre settimane restano
                       invariate e le voci applicate in precedenza a quella
-                      settimana vengono sostituite.
+                      settimana vengono sostituite. <em>Applica a tutto l&apos;anno
+                      sportivo</em> sostituisce invece le associazioni visibili
+                      in tutte le settimane da settembre a giugno con la matrice
+                      selezionata.
                     </li>
                     <li>
                       <strong>Creazione:</strong> dal pannello{' '}
@@ -329,7 +338,8 @@ export default function GuidaFunzionalitaHelp({
                   principale. Il menu assegna solo la matrice: per applicarne
                   gli allenamenti usa <em>Applica sett.</em> sulla settimana
                   aperta oppure <em>Applica fino a fine giugno</em> per
-                  distribuirli sulle settimane successive.
+                  distribuirli sulle settimane successive; per sostituire
+                  l&apos;intera stagione usa <em>Applica a tutto l&apos;anno sportivo</em>.
                 </li>
                 <li>
                   <strong>Incrocio con le partite casalinghe:</strong> le gare
@@ -503,6 +513,16 @@ export default function GuidaFunzionalitaHelp({
                     salvati nella matrice selezionata alla settimana attiva in
                     griglia, sostituendone la programmazione senza modificare
                     le altre settimane.
+                  </li>
+                  <li>
+                    <strong>Applica a tutto l&apos;anno sportivo:</strong>{' '}
+                    sostituisce, dopo conferma, gli allenamenti di tutte le
+                    settimane da settembre a giugno con la matrice selezionata.
+                  </li>
+                  <li>
+                    <strong>Pulisci tutte le associazioni:</strong> elimina
+                    tutte le associazioni squadra-spazio dal database, lasciando
+                    invariati gli spazi palestra e le matrici.
                   </li>
                   <li>
                     <strong>Svuota standard / Cancella matrice:</strong>{' '}
