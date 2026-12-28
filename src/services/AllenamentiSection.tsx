@@ -3749,7 +3749,11 @@ export default function AllenamentiSection({
           .filter(Boolean)
           .join(' — ');
         errori.push(
-          `Errore applicazione allenamento ${teamNomeEffettivo}: ${dettagliErrore}`
+          `Errore applicazione allenamento ${teamNomeEffettivo} (voce matrice ${
+            i + 1
+          }, spazio ${spazioDest.palestraNome} · ${spazioDest.giorno}, ${voce.oraSlot}, campo ${
+            voce.campo
+          }, teamId ${teamIdEffettivo}, settimana ${lunediDestinazioneIso}): ${dettagliErrore}`
         );
         continue;
       }
