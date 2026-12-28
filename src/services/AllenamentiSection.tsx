@@ -4235,6 +4235,27 @@ export default function AllenamentiSection({
       });
     }
 
+    const esisteDuplicato = associazioniAllenamenti.some(
+      (associazione) =>
+        !idsVecchiDaRimuovere.has(associazione.id) &&
+        normalizzaUuidNullable(associazione.assegnazioneId) === assegnazioneUuid &&
+        normalizzaUuidNullable(associazione.teamId) === teamUuid &&
+        (associazione.campo === 2 ? 2 : 1) === campoEffettivo &&
+        segmentiDaSalvare.some(
+          (segmento) =>
+            estraiOrarioFlessibile(associazione.oraSlot) === segmento.oraSlot
+        )
+    );
+
+    if (esisteDuplicato) {
+      setSalvataggioAssociazioneInCorso(false);
+      const msg =
+        'Esiste già un allenamento per questa palestra, squadra, ora e campo. Modifica o rimuovi quello esistente invece di aggiungerne un duplicato.';
+      setErrorePopupAllenamenti(msg);
+      onErrore(msg);
+      return false;
+    }
+
     const nuoviIdsSet = new Set(segmentiDaSalvare.map((seg) => seg.idSegmento));
     for (const vecchioId of idsVecchiDaRimuovere) {
       if (!nuoviIdsSet.has(vecchioId)) {
