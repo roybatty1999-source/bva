@@ -262,6 +262,16 @@ export default function GuidaFunzionalitaHelp({
                   </ul>
                 </li>
                 <li>
+                  <strong>Riepilogo ore annuali:</strong> il pulsante{' '}
+                  <em>Ore annuali</em> mostra, per ogni palestra, le ore
+                  disponibili, quelle utilizzate dagli allenamenti registrati e
+                  quelle libere fino all&apos;ultima settimana terminata o fino
+                  al 30 giugno, a scelta. Include le settimane festive e
+                  conteggia il doppio campo una sola volta per palestra; le
+                  partite casalinghe sono conteggiate, mentre le trasferte sono
+                  escluse.
+                </li>
+                <li>
                   <strong>Matrici delle settimane (creazione, salvataggio, applicazione, svuotamento e cancellazione):</strong>{' '}
                   le matrici sono modelli settimanali riutilizzabili che
                   registrano gli allenamenti (palestra, giorno, fascia/slot,
@@ -272,11 +282,11 @@ export default function GuidaFunzionalitaHelp({
                       <em>Salva sett. in matrice</em> acquisisce gli allenamenti
                       della settimana visibile in griglia nella matrice
                       selezionata (aggiornando il contatore);{' '}
-                      <em>Applica matrice</em> inserisce le voci della matrice
-                      selezionata nella settimana attualmente visualizzata in
-                      griglia (creando gli spazi mancanti come regole su
-                      singola settimana e rispettando l&apos;eventuale svuotamento
-                      preventivo se spuntato).
+                      <em>Applica matrice</em> sostituisce la programmazione
+                      della sola settimana attualmente visualizzata con le voci
+                      della matrice selezionata; le altre settimane restano
+                      invariate e le voci applicate in precedenza a quella
+                      settimana vengono sostituite.
                     </li>
                     <li>
                       <strong>Creazione:</strong> dal pannello{' '}
@@ -321,7 +331,10 @@ export default function GuidaFunzionalitaHelp({
                   numero di allenamenti della settimana e un menu a tendina per
                   assegnare o cambiare la matrice di quella settimana; cliccando
                   sul riquadro apri direttamente quella settimana nella griglia
-                  principale.
+                  principale. Il menu assegna solo la matrice: per applicarne
+                  gli allenamenti usa <em>Applica sett.</em> sulla settimana
+                  aperta oppure <em>Applica fino a fine giugno</em> per
+                  distribuirli sulle settimane successive.
                 </li>
                 <li>
                   <strong>Incrocio con le partite casalinghe:</strong> le gare
@@ -476,7 +489,10 @@ export default function GuidaFunzionalitaHelp({
                     annuale/stagionale da settembre a giugno per controllare il
                     numero di allenamenti per settimana, assegnare o cambiare la
                     matrice di ciascuna settimana e aprire direttamente la
-                    settimana scelta in griglia.
+                    settimana scelta in griglia. L&apos;assegnazione nel
+                    tabellone cambia solo la matrice indicata; per applicare gli
+                    allenamenti usa i pulsanti <em>Applica sett.</em> o{' '}
+                    <em>Applica fino a fine giugno</em>.
                   </li>
                   <li>
                     <strong>Selettore MATRICE:</strong> seleziona la matrice
@@ -491,8 +507,8 @@ export default function GuidaFunzionalitaHelp({
                   <li>
                     <strong>Applica matrice:</strong> applica gli allenamenti
                     salvati nella matrice selezionata alla settimana attiva in
-                    griglia (rispettando l&apos;eventuale spunta per svuotare
-                    prima la destinazione).
+                    griglia, sostituendone la programmazione senza modificare
+                    le altre settimane.
                   </li>
                   <li>
                     <strong>Svuota standard / Cancella matrice:</strong>{' '}

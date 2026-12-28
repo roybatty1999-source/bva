@@ -53,6 +53,8 @@ export interface AllenamentiSectionProps {
 
 type FiltroAttivitaGriglia = 'tutti' | 'allenamenti' | 'partite';
 
+type PeriodoRiepilogoOre = 'settimaneTerminate' | 'fineStagione';
+
 type DurataAllenamentoOre = 1 | 1.5 | 2 | 2.5 | 3;
 
 type AmbitoApplicazioneSpazio =
@@ -298,11 +300,18 @@ interface MatriceSettimanaleSalvata {
   voci: VoceMatriceAllenamento[];
 }
 
+interface EsitoInserimentoMatrice {
+  inseriti: number;
+  errori: string[];
+}
+
 const CHIAVE_STORAGE_META_SPAZI = 'gestionale-meta-spazi-programmazione-v1';
 const CHIAVE_STORAGE_STORICO_SPAZI = 'gestionale-storico-programmazione-v1';
 const CHIAVE_STORAGE_MATRICI_SETTIMANALI = 'gestionale-matrici-settimanali-v1';
 const CHIAVE_STORAGE_MAPPA_SETTIMANE_MATRICE =
   'gestionale-mappa-settimane-matrice-v1';
+const CHIAVE_STORAGE_SETTIMANE_CON_MATRICE_APPLICATA =
+  'gestionale-settimane-con-matrice-applicata-v2';
 
 interface PartitaCasalingaNormalizzata {
   id: string;
@@ -369,6 +378,13 @@ interface SpazioLiberoGiorno {
   oraInizio: string;
   oraFine: string;
   durataMinuti: number;
+}
+
+interface RiepilogoOrePalestra {
+  palestraNome: string;
+  minutiTotali: number;
+  minutiUtilizzati: number;
+  minutiLiberi: number;
 }
 
 interface FasciaOrariaRiga {
@@ -575,6 +591,46 @@ function sottraiIntervalliOccupati(
   });
 
   return liberi.filter((item) => item.fineMin - item.inizioMin >= 30);
+}
+
+function unisciIntervalliMinuti(
+  intervalli: IntervalloMinuti[]
+): IntervalloMinuti[] {
+  const ordinati = intervalli
+    .filter(
+      (item) =>
+        Number.isFinite(item.inizioMin) &&
+        Number.isFinite(item.fineMin) &&
+        item.fineMin > item.inizioMin
+    )
+    .sort((a, b) => a.inizioMin - b.inizioMin);
+  const uniti: IntervalloMinuti[] = [];
+
+  ordinati.forEach((item) => {
+    const ultimo = uniti[uniti.length - 1];
+    if (!ultimo || item.inizioMin > ultimo.fineMin) {
+      uniti.push({ ...item });
+    } else {
+      ultimo.fineMin = Math.max(ultimo.fineMin, item.fineMin);
+    }
+  });
+
+  return uniti;
+}
+
+function intersecaIntervalliMinuti(
+  intervalliBase: IntervalloMinuti[],
+  intervalliConfronto: IntervalloMinuti[]
+): IntervalloMinuti[] {
+  const risultato: IntervalloMinuti[] = [];
+  unisciIntervalliMinuti(intervalliBase).forEach((base) => {
+    unisciIntervalliMinuti(intervalliConfronto).forEach((confronto) => {
+      const inizioMin = Math.max(base.inizioMin, confronto.inizioMin);
+      const fineMin = Math.min(base.fineMin, confronto.fineMin);
+      if (fineMin > inizioMin) risultato.push({ inizioMin, fineMin });
+    });
+  });
+  return unisciIntervalliMinuti(risultato);
 }
 
 function formattaDateUtcIso(dataObj: Date): string {
@@ -1077,6 +1133,32 @@ function spazioAttivoInSettimana(
   return meta.settimanaInizioIso <= lunediTargetIso;
 }
 
+function settimanaDaIdAssociazione(id: string): string | null {
+  const match = id.match(
+    /^(?:assoc-)?mat-(\d{4})(\d{2})(\d{2})-\d+-\d{4}-c[12]-[a-z0-9]{0,4}$/i
+  );
+  if (!match) return null;
+  return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
+function associazioniVisibiliNellaSettimana(
+  associazioni: AssociazioneAllenamentoTeam[],
+  lunediIso: string,
+  settimaneConMatriceApplicata: Record<string, boolean>
+): AssociazioneAllenamentoTeam[] {
+  const matriceApplicata =
+    Boolean(settimaneConMatriceApplicata[lunediIso]) ||
+    associazioni.some(
+      (associazione) => settimanaDaIdAssociazione(associazione.id) === lunediIso
+    );
+
+  return associazioni.filter((associazione) => {
+    const settimanaId = settimanaDaIdAssociazione(associazione.id);
+    if (settimanaId) return settimanaId === lunediIso;
+    return !matriceApplicata;
+  });
+}
+
 function costruisciMatriciIniziali(): Record<string, MatriceSettimanaleSalvata> {
   const base: Record<string, MatriceSettimanaleSalvata> = {};
   MATRICI_PREDEFINITE_INIZIALI.forEach((nomeM) => {
@@ -1134,6 +1216,23 @@ function costruisciMappaSettimaneMatriceIniziale(): Record<string, string> {
           ? MATRICE_STANDARD_NOME
           : nomeMatrice.trim();
       }
+    });
+    return risultato;
+  } catch {
+    return {};
+  }
+}
+
+function costruisciSettimaneConMatriceApplicataIniziali(): Record<string, boolean> {
+  try {
+    const salvate = window.localStorage.getItem(
+      CHIAVE_STORAGE_SETTIMANE_CON_MATRICE_APPLICATA
+    );
+    if (!salvate) return {};
+    const parsed = JSON.parse(salvate) as Record<string, unknown>;
+    const risultato: Record<string, boolean> = {};
+    Object.entries(parsed).forEach(([lunediIso, valore]) => {
+      if (valore === true) risultato[lunediIso] = true;
     });
     return risultato;
   } catch {
@@ -1252,6 +1351,11 @@ export default function AllenamentiSection({
     Record<string, string>
   >(() => costruisciMappaSettimaneMatriceIniziale());
 
+  const [settimaneConMatriceApplicata, setSettimaneConMatriceApplicata] =
+    useState<Record<string, boolean>>(
+      () => costruisciSettimaneConMatriceApplicataIniziali()
+    );
+
   const nomiMatriciDisponibili = useMemo<string[]>(() => {
     const nomi = Object.keys(matriciSettimanali).filter((n) => n.trim() !== '');
     if (!nomi.some((n) => isMatriceStandard(n))) {
@@ -1279,6 +1383,10 @@ export default function AllenamentiSection({
     useState<boolean>(false);
   const [popupSpaziLiberiAperto, setPopupSpaziLiberiAperto] =
     useState<boolean>(false);
+  const [popupRiepilogoOreAperto, setPopupRiepilogoOreAperto] =
+    useState<boolean>(false);
+  const [periodoRiepilogoOre, setPeriodoRiepilogoOre] =
+    useState<PeriodoRiepilogoOre>('settimaneTerminate');
   const [meseSpaziLiberi, setMeseSpaziLiberi] = useState<string>(() =>
     ottieniOggiIsoSicuro().slice(0, 7)
   );
@@ -1351,6 +1459,17 @@ export default function AllenamentiSection({
       // ignora errori storage
     }
   }, [mappaSettimaneMatrice]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CHIAVE_STORAGE_SETTIMANE_CON_MATRICE_APPLICATA,
+        JSON.stringify(settimaneConMatriceApplicata)
+      );
+    } catch {
+      // ignora errori storage
+    }
+  }, [settimaneConMatriceApplicata]);
 
   function gestisciCreaNuovaMatrice() {
     const pulito = nomeNuovaMatrice.trim();
@@ -1729,6 +1848,20 @@ export default function AllenamentiSection({
     return fallback.inizioIso;
   }, [intervalloSettimanaSicuro]);
 
+  const associazioniVisibiliPerSettimana = useMemo(
+    () =>
+      associazioniVisibiliNellaSettimana(
+        associazioniAllenamenti,
+        lunediCorrenteGrigliaIso,
+        settimaneConMatriceApplicata
+      ),
+    [
+      associazioniAllenamenti,
+      lunediCorrenteGrigliaIso,
+      settimaneConMatriceApplicata,
+    ]
+  );
+
   const infoFineGiugnoCorrente = useMemo(
     () => calcolaUltimaSettimanaGiugnoSportivo(lunediCorrenteGrigliaIso),
     [lunediCorrenteGrigliaIso]
@@ -1761,6 +1894,225 @@ export default function AllenamentiSection({
     [annoInizioStagioneTabellone]
   );
 
+  const ultimaDomenicaTerminataIso = spostaDataIsoGiorni(
+    calcolaIntervalloSettimanaSicuro(ottieniOggiIsoSicuro()).inizioIso,
+    -1
+  );
+  const dataFineStagioneOreIso = `${annoInizioStagioneTabellone + 1}-06-30`;
+  const dataFineSettimaneTerminateIso =
+    ultimaDomenicaTerminataIso > dataFineStagioneOreIso
+      ? dataFineStagioneOreIso
+      : ultimaDomenicaTerminataIso;
+  const dataFineRiepilogoOreIso =
+    periodoRiepilogoOre === 'fineStagione'
+      ? dataFineStagioneOreIso
+      : dataFineSettimaneTerminateIso;
+
+  const riepilogoOrePalestre = useMemo<RiepilogoOrePalestra[]>(() => {
+    const dataInizioStagione = `${annoInizioStagioneTabellone}-09-01`;
+    const lunediInizio =
+      calcolaIntervalloSettimanaSicuro(dataInizioStagione).inizioIso;
+    const lunediFine =
+      calcolaIntervalloSettimanaSicuro(dataFineRiepilogoOreIso).inizioIso;
+    const settimaneStagione =
+      dataFineRiepilogoOreIso < dataInizioStagione
+        ? []
+        : elencaLunediFinoFineGiugno(lunediInizio, lunediFine);
+    const riepilogoPerPalestra = new Map<string, RiepilogoOrePalestra>();
+
+    [...listaPalestre.map((palestra) => palestra.name), ...assegnazioniPalestre.map((spazio) => spazio.palestraNome)]
+      .forEach((palestraNome) => {
+        const chiave = normalizzaChiavePalestraConfronto(palestraNome);
+        if (chiave && !riepilogoPerPalestra.has(chiave)) {
+          riepilogoPerPalestra.set(chiave, {
+            palestraNome,
+            minutiTotali: 0,
+            minutiUtilizzati: 0,
+            minutiLiberi: 0,
+          });
+        }
+      });
+
+    settimaneStagione.forEach((lunediIso) => {
+      const disponibilitaPerPalestraGiorno = new Map<
+        string,
+        { chiavePalestra: string; intervalli: IntervalloMinuti[] }
+      >();
+      const occupazioniPerPalestraGiorno = new Map<string, IntervalloMinuti[]>();
+      const spaziAttivi = assegnazioniPalestre.filter((spazio) =>
+        spazioAttivoInSettimana(spazio, metaSpaziProgrammazione, lunediIso)
+      );
+      const spaziAttiviPerId = new Map(
+        spaziAttivi.map((spazio) => [spazio.id, spazio])
+      );
+
+      spaziAttivi.forEach((spazio) => {
+        const giorno = normalizzaGiornoSettimana(spazio.giorno);
+        const dataIso = dataGiornoSettimanaIso(lunediIso, giorno);
+        const chiavePalestra = normalizzaChiavePalestraConfronto(
+          spazio.palestraNome
+        );
+        const inizioMin = orarioInMinuti(spazio.oraInizio);
+        const fineMin = orarioInMinuti(spazio.oraFine);
+        if (
+          !giorno ||
+          dataIso < dataInizioStagione ||
+          dataIso > dataFineRiepilogoOreIso ||
+          !chiavePalestra ||
+          Number.isNaN(inizioMin) ||
+          Number.isNaN(fineMin) ||
+          fineMin <= inizioMin
+        ) {
+          return;
+        }
+
+        const chiave = `${chiavePalestra}|${giorno}`;
+        const gruppo = disponibilitaPerPalestraGiorno.get(chiave) ?? {
+          chiavePalestra,
+          intervalli: [],
+        };
+        gruppo.intervalli.push({ inizioMin, fineMin });
+        disponibilitaPerPalestraGiorno.set(chiave, gruppo);
+      });
+
+      associazioniVisibiliNellaSettimana(
+        associazioniAllenamenti,
+        lunediIso,
+        settimaneConMatriceApplicata
+      ).forEach((associazione) => {
+        const spazio = spaziAttiviPerId.get(associazione.assegnazioneId);
+        if (!spazio) return;
+        const giorno = normalizzaGiornoSettimana(spazio.giorno);
+        const dataIso = dataGiornoSettimanaIso(lunediIso, giorno);
+        const chiavePalestra = normalizzaChiavePalestraConfronto(
+          spazio.palestraNome
+        );
+        const inizioMin = orarioInMinuti(associazione.oraSlot);
+        const fineMin = orarioInMinuti(
+          associazione.oraFineSlot ||
+            calcolaFineSlotDefault(associazione.oraSlot, spazio)
+        );
+        if (
+          !giorno ||
+          dataIso < dataInizioStagione ||
+          dataIso > dataFineRiepilogoOreIso ||
+          !chiavePalestra ||
+          Number.isNaN(inizioMin) ||
+          Number.isNaN(fineMin) ||
+          fineMin <= inizioMin
+        ) {
+          return;
+        }
+
+        const chiave = `${chiavePalestra}|${giorno}`;
+        const intervalli = occupazioniPerPalestraGiorno.get(chiave) ?? [];
+        intervalli.push({ inizioMin, fineMin });
+        occupazioniPerPalestraGiorno.set(chiave, intervalli);
+      });
+
+      (partiteCampionato ?? []).forEach((garaRaw) => {
+        if (!garaRaw || typeof garaRaw !== 'object') return;
+        const gara = garaRaw as Record<string, unknown>;
+        if (isGaraTrasferta(gara)) return;
+
+        const dataGaraIso = estraiDataIsoGara(gara);
+        if (
+          !dataGaraIso ||
+          dataGaraIso < dataInizioStagione ||
+          dataGaraIso > dataFineRiepilogoOreIso ||
+          calcolaIntervalloSettimanaSicuro(dataGaraIso).inizioIso !== lunediIso
+        ) {
+          return;
+        }
+
+        const giorno = normalizzaGiornoSettimana(
+          calcolaGiornoSettimana(dataGaraIso)
+        );
+        const nomePalestraGara = estraiCampoTesto(gara, CAMPI_PALESTRA_GARA);
+        const riepilogoPalestra = Array.from(riepilogoPerPalestra.entries()).find(
+          ([, riepilogo]) =>
+            palestreCoincidono(nomePalestraGara, riepilogo.palestraNome)
+        );
+        if (!giorno || !riepilogoPalestra) return;
+
+        const chiave = `${riepilogoPalestra[0]}|${giorno}`;
+        const disponibilita = disponibilitaPerPalestraGiorno.get(chiave);
+        if (!disponibilita) return;
+
+        const oraInizioGara = estraiOrarioFlessibile(
+          estraiCampoTesto(gara, CAMPI_ORA_INIZIO_GARA)
+        );
+        const intervalli = occupazioniPerPalestraGiorno.get(chiave) ?? [];
+        if (!oraInizioGara) {
+          intervalli.push(...disponibilita.intervalli);
+          occupazioniPerPalestraGiorno.set(chiave, intervalli);
+          return;
+        }
+
+        const inizioMin = orarioInMinuti(oraInizioGara);
+        const oraFineGara = estraiOrarioFlessibile(
+          estraiCampoTesto(gara, CAMPI_ORA_FINE_GARA)
+        );
+        const fineMin = oraFineGara
+          ? orarioInMinuti(oraFineGara)
+          : inizioMin + 120;
+        if (
+          !Number.isNaN(inizioMin) &&
+          !Number.isNaN(fineMin) &&
+          fineMin > inizioMin
+        ) {
+          intervalli.push({ inizioMin, fineMin });
+          occupazioniPerPalestraGiorno.set(chiave, intervalli);
+        }
+      });
+
+      disponibilitaPerPalestraGiorno.forEach((disponibilita, chiave) => {
+        const intervalliDisponibili = unisciIntervalliMinuti(
+          disponibilita.intervalli
+        );
+        const intervalliUtilizzati = intersecaIntervalliMinuti(
+          intervalliDisponibili,
+          occupazioniPerPalestraGiorno.get(chiave) ?? []
+        );
+        const riepilogo = riepilogoPerPalestra.get(
+          disponibilita.chiavePalestra
+        );
+        if (!riepilogo) return;
+
+        riepilogo.minutiTotali += intervalliDisponibili.reduce(
+          (totale, intervallo) =>
+            totale + intervallo.fineMin - intervallo.inizioMin,
+          0
+        );
+        riepilogo.minutiUtilizzati += intervalliUtilizzati.reduce(
+          (totale, intervallo) =>
+            totale + intervallo.fineMin - intervallo.inizioMin,
+          0
+        );
+      });
+    });
+
+    return Array.from(riepilogoPerPalestra.values())
+      .map((riepilogo) => ({
+        ...riepilogo,
+        minutiLiberi: Math.max(
+          0,
+          riepilogo.minutiTotali - riepilogo.minutiUtilizzati
+        ),
+      }))
+      .filter((riepilogo) => riepilogo.minutiTotali > 0)
+      .sort((a, b) => a.palestraNome.localeCompare(b.palestraNome, 'it'));
+  }, [
+    annoInizioStagioneTabellone,
+    dataFineRiepilogoOreIso,
+    listaPalestre,
+    assegnazioniPalestre,
+    metaSpaziProgrammazione,
+    associazioniAllenamenti,
+    partiteCampionato,
+    settimaneConMatriceApplicata,
+  ]);
+
   const spaziLiberiMeseSelezionato = useMemo<SpazioLiberoGiorno[]>(() => {
     const dateMese = elencaDateDelMeseIso(meseSpaziLiberi);
     if (dateMese.length === 0) return [];
@@ -1792,6 +2144,11 @@ export default function AllenamentiSection({
       if (!giornoSett) return;
 
       const lunediDataIso = calcolaIntervalloSettimanaSicuro(dataIso).inizioIso;
+      const associazioniSettimana = associazioniVisibiliNellaSettimana(
+        associazioniAllenamenti,
+        lunediDataIso,
+        settimaneConMatriceApplicata
+      );
 
       const spaziGiornoAttivi = assegnazioniPalestre.filter(
         (sp) =>
@@ -1857,7 +2214,7 @@ export default function AllenamentiSection({
           campiSpazio.forEach((campoInfo) => {
             const occupazioniCampo: IntervalloMinuti[] = [...occupazioniGare];
 
-            associazioniAllenamenti.forEach((assocItem) => {
+            associazioniSettimana.forEach((assocItem) => {
               if (assocItem.assegnazioneId !== sp.id) return;
               const cAssoc = assocItem.campo === 2 ? 2 : 1;
               if (sp.doppioCampo && cAssoc !== campoInfo.num) return;
@@ -1905,6 +2262,7 @@ export default function AllenamentiSection({
     metaSpaziProgrammazione,
     partiteCampionato,
     associazioniAllenamenti,
+    settimaneConMatriceApplicata,
   ]);
 
   function ottieniMatriceSettimana(
@@ -2474,8 +2832,12 @@ export default function AllenamentiSection({
     setAssociazioneInModificaId(assocItem.id);
     setAssegnazioneSceltaId(assocItem.assegnazioneId);
     const metaSp = metaSpaziProgrammazione[assocItem.assegnazioneId];
+    const lunediAssociazione =
+      settimanaDaIdAssociazione(assocItem.id) ||
+      metaSp?.settimanaInizioIso ||
+      lunediCorrenteGrigliaIso;
     setSettimanaRiferimentoAssociazioneIso(
-      metaSp?.settimanaInizioIso || lunediCorrenteGrigliaIso
+      lunediAssociazione
     );
     const inizioPulito = estraiOrarioFlessibile(assocItem.oraSlot) || '18:00';
     setOraInizioAssociazione(inizioPulito);
@@ -2484,7 +2846,12 @@ export default function AllenamentiSection({
     const spazioCollegato = assegnazioniPalestre.find(
       (s) => s.id === assocItem.assegnazioneId
     );
-    const bloccoContiguo = associazioniAllenamenti.filter((alt) => {
+    const associazioniSettimana = associazioniVisibiliNellaSettimana(
+      associazioniAllenamenti,
+      lunediAssociazione,
+      settimaneConMatriceApplicata
+    );
+    const bloccoContiguo = associazioniSettimana.filter((alt) => {
       if (alt.assegnazioneId !== assocItem.assegnazioneId) return false;
       const campoAlt = alt.campo === 2 ? 2 : 1;
       const campoCurr = assocItem.campo === 2 ? 2 : 1;
@@ -2916,13 +3283,18 @@ export default function AllenamentiSection({
   function estraiVociMatriceDaSettimana(
     lunediIso: string
   ): VoceMatriceAllenamento[] {
+    const associazioniSettimana = associazioniVisibiliNellaSettimana(
+      associazioniAllenamenti,
+      lunediIso,
+      settimaneConMatriceApplicata
+    );
     const spaziAttivi = assegnazioniPalestre.filter((sp) =>
       spazioAttivoInSettimana(sp, metaSpaziProgrammazione, lunediIso)
     );
     const mappaSpazi = new Map(spaziAttivi.map((sp) => [sp.id, sp]));
     const voci: VoceMatriceAllenamento[] = [];
 
-    associazioniAllenamenti.forEach((assoc) => {
+    associazioniSettimana.forEach((assoc) => {
       const spazio = mappaSpazi.get(assoc.assegnazioneId);
       if (!spazio) return;
       voci.push({
@@ -2976,16 +3348,16 @@ export default function AllenamentiSection({
   async function svuotaSettimanaTarget(lunediTargetIso: string) {
     const spaziEsplicitiSettimana = assegnazioniPalestre.filter((sp) => {
       const meta = metaSpaziProgrammazione[sp.id];
-      return meta?.settimanaInizioIso === lunediTargetIso;
+      return (
+        meta?.ambito === 'settimanaSingola' &&
+        meta.settimanaInizioIso === lunediTargetIso
+      );
     });
-
-    const spaziAttiviTarget = assegnazioniPalestre.filter((sp) =>
-      spazioAttivoInSettimana(sp, metaSpaziProgrammazione, lunediTargetIso)
-    );
-    const idsSpaziTarget = new Set(spaziAttiviTarget.map((s) => s.id));
+    const idsSpaziEspliciti = new Set(spaziEsplicitiSettimana.map((sp) => sp.id));
 
     const associazioniDaEliminare = associazioniAllenamenti.filter((assoc) =>
-      idsSpaziTarget.has(assoc.assegnazioneId)
+      settimanaDaIdAssociazione(assoc.id) === lunediTargetIso ||
+      idsSpaziEspliciti.has(assoc.assegnazioneId)
     );
 
     for (const assocItem of associazioniDaEliminare) {
@@ -3046,6 +3418,10 @@ export default function AllenamentiSection({
     setOperazioneSettimanaInCorso(false);
 
     if (ok) {
+      setSettimaneConMatriceApplicata((prev) => ({
+        ...prev,
+        [lunediTarget]: true,
+      }));
       onSuccesso(
         `Cancellati tutti gli allenamenti della settimana ${formattaIntervalloSettimanaBreve(
           lunediTarget
@@ -3060,15 +3436,37 @@ export default function AllenamentiSection({
     ambitoApplicato: AmbitoApplicazioneSpazio,
     vociDaInserire: VoceMatriceAllenamento[],
     sovrascriviEsistenti: boolean
-  ): Promise<number> {
+  ): Promise<EsitoInserimentoMatrice> {
+    const spaziSingoliSvuotati = new Set<string>();
     if (sovrascriviEsistenti) {
+      assegnazioniPalestre.forEach((sp) => {
+        const meta = metaSpaziProgrammazione[sp.id];
+        if (
+          meta?.ambito === 'settimanaSingola' &&
+          meta.settimanaInizioIso === lunediDestinazioneIso
+        ) {
+          spaziSingoliSvuotati.add(sp.id);
+        }
+      });
       const svuotata = await svuotaSettimanaTarget(lunediDestinazioneIso);
-      if (!svuotata) return 0;
+      if (!svuotata) return { inseriti: 0, errori: [] };
     }
 
-    const spaziAttiviDestinazione = assegnazioniPalestre.filter((sp) =>
-      spazioAttivoInSettimana(sp, metaSpaziProgrammazione, lunediDestinazioneIso)
-    );
+    const spaziAttiviDestinazione = assegnazioniPalestre.filter((sp) => {
+      if (spaziSingoliSvuotati.has(sp.id)) return false;
+      if (ambitoApplicato === 'settimanaSingola') {
+        const meta = metaSpaziProgrammazione[sp.id];
+        return (
+          meta?.ambito === 'settimanaSingola' &&
+          meta.settimanaInizioIso === lunediDestinazioneIso
+        );
+      }
+      return spazioAttivoInSettimana(
+        sp,
+        metaSpaziProgrammazione,
+        lunediDestinazioneIso
+      );
+    });
 
     const mappaSpaziDest = new Map<string, AssegnazioneSpazioPalestra>();
     spaziAttiviDestinazione.forEach((sp) => {
@@ -3081,6 +3479,7 @@ export default function AllenamentiSection({
     const nuoviSpaziCreati: AssegnazioneSpazioPalestra[] = [];
     const nuoveMetaCreate: Record<string, MetadatiProgrammazioneSpazio> = {};
     const nuoveAssociazioniCreate: AssociazioneAllenamentoTeam[] = [];
+    const errori: string[] = [];
 
     for (let i = 0; i < vociDaInserire.length; i += 1) {
       const voce = vociDaInserire[i];
@@ -3090,10 +3489,7 @@ export default function AllenamentiSection({
 
       let spazioDest = mappaSpaziDest.get(chiaveSlot);
       if (!spazioDest) {
-        const nuovoSpazioId = `spazio-${lunediDestinazioneIso.replace(
-          /-/g,
-          ''
-        )}-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+        const nuovoSpazioId = crypto.randomUUID();
         spazioDest = {
           id: nuovoSpazioId,
           palestraNome: voce.palestraNome,
@@ -3116,17 +3512,19 @@ export default function AllenamentiSection({
           },
         ]);
 
-        if (!errSp) {
-          mappaSpaziDest.set(chiaveSlot, spazioDest);
-          nuoviSpaziCreati.push(spazioDest);
-          nuoveMetaCreate[spazioDest.id] = {
-            spazioId: spazioDest.id,
-            settimanaInizioIso: lunediDestinazioneIso,
-            settimanaFineIso: lunediFineAmbitoIso,
-            ambito: ambitoApplicato,
-            aggiornatoIl: new Date().toISOString(),
-          };
+        if (errSp) {
+          errori.push(`Errore creazione spazio ${voce.palestraNome}: ${errSp.message}`);
+          continue;
         }
+        mappaSpaziDest.set(chiaveSlot, spazioDest);
+        nuoviSpaziCreati.push(spazioDest);
+        nuoveMetaCreate[spazioDest.id] = {
+          spazioId: spazioDest.id,
+          settimanaInizioIso: lunediDestinazioneIso,
+          settimanaFineIso: lunediFineAmbitoIso,
+          ambito: ambitoApplicato,
+          aggiornatoIl: new Date().toISOString(),
+        };
       }
 
       const squadraMatch =
@@ -3138,7 +3536,7 @@ export default function AllenamentiSection({
       const teamNomeEffettivo = squadraMatch?.name ?? voce.teamNome;
       if (!teamNomeEffettivo) continue;
 
-      const idAssocNuovo = `assoc-${lunediDestinazioneIso.replace(
+      const idAssocNuovo = `assoc-mat-${lunediDestinazioneIso.replace(
         /-/g,
         ''
       )}-${i}-${voce.oraSlot.replace(':', '')}-c${voce.campo}-${Math.random()
@@ -3165,19 +3563,21 @@ export default function AllenamentiSection({
         },
       ]);
 
-      if (!errAssoc) {
-        nuoveAssociazioniCreate.push({
-          id: idAssocNuovo,
-          assegnazioneId: spazioDest.id,
-          oraSlot: voce.oraSlot,
-          oraFineSlot: voce.oraFineSlot,
-          teamId: teamIdEffettivo,
-          teamNome: teamNomeEffettivo,
-          campo: voce.campo,
-          coloreTeam: coloreEffettivo,
-          noteAllenamento: voce.noteAllenamento || '',
-        });
+      if (errAssoc) {
+        errori.push(`Errore applicazione allenamento ${teamNomeEffettivo}: ${errAssoc.message}`);
+        continue;
       }
+      nuoveAssociazioniCreate.push({
+        id: idAssocNuovo,
+        assegnazioneId: spazioDest.id,
+        oraSlot: voce.oraSlot,
+        oraFineSlot: voce.oraFineSlot,
+        teamId: teamIdEffettivo,
+        teamNome: teamNomeEffettivo,
+        campo: voce.campo,
+        coloreTeam: coloreEffettivo,
+        noteAllenamento: voce.noteAllenamento || '',
+      });
     }
 
     if (nuoviSpaziCreati.length > 0) {
@@ -3189,7 +3589,7 @@ export default function AllenamentiSection({
       setAssociazioniAllenamenti((prev) => [...prev, ...nuoveAssociazioniCreate]);
     }
 
-    return nuoveAssociazioniCreate.length;
+    return { inseriti: nuoveAssociazioniCreate.length, errori };
   }
 
   async function gestisciDuplicaSettimana() {
@@ -3216,7 +3616,7 @@ export default function AllenamentiSection({
     }
 
     setOperazioneSettimanaInCorso(true);
-    const inseriti = await inserisciVociInSettimanaTarget(
+    const esito = await inserisciVociInSettimanaTarget(
       destinazioneIso,
       undefined,
       'settimanaSingola',
@@ -3225,14 +3625,24 @@ export default function AllenamentiSection({
     );
     setOperazioneSettimanaInCorso(false);
 
-    if (inseriti > 0) {
+    if (esito.inseriti > 0) {
       setModalitaPeriodo('settimana');
       setSettimanaRiferimentoIso(destinazioneIso);
-      onSuccesso(
-        `Duplicati ${inseriti} allenamenti da ${formattaIntervalloSettimanaBreve(
-          origineIso
-        )} a ${formattaIntervalloSettimanaBreve(destinazioneIso)}.`
-      );
+      if (esito.errori.length > 0) {
+        onErrore(
+          `Duplicazione parziale: inseriti ${esito.inseriti} allenamenti. ${esito.errori[0]}`
+        );
+      } else {
+        onSuccesso(
+          `Duplicati ${esito.inseriti} allenamenti da ${formattaIntervalloSettimanaBreve(
+            origineIso
+          )} a ${formattaIntervalloSettimanaBreve(destinazioneIso)}.`
+        );
+      }
+    } else if (esito.errori.length > 0) {
+      onErrore(esito.errori[0]);
+    } else {
+      onErrore('Nessun allenamento è stato inserito nella settimana di destinazione.');
     }
   }
 
@@ -3246,25 +3656,39 @@ export default function AllenamentiSection({
     }
 
     setOperazioneSettimanaInCorso(true);
-    const inseriti = await inserisciVociInSettimanaTarget(
+    const esito = await inserisciVociInSettimanaTarget(
       lunediCorrenteGrigliaIso,
       undefined,
       'settimanaSingola',
       matrice.voci,
-      sovrascriviDestinazioneDuplica
+      true
     );
     setOperazioneSettimanaInCorso(false);
 
-    if (inseriti > 0) {
+    if (esito.inseriti > 0) {
+      setSettimaneConMatriceApplicata((prev) => ({
+        ...prev,
+        [lunediCorrenteGrigliaIso]: true,
+      }));
       setMappaSettimaneMatrice((prev) => ({
         ...prev,
         [lunediCorrenteGrigliaIso]: nomeMatrice,
       }));
-      onSuccesso(
-        `Applicata "${nomeMatrice}" (${inseriti} allenamenti) alla settimana ${formattaIntervalloSettimanaBreve(
-          lunediCorrenteGrigliaIso
-        )}.`
-      );
+      if (esito.errori.length > 0) {
+        onErrore(
+          `Applicazione parziale di "${nomeMatrice}": inseriti ${esito.inseriti} allenamenti. ${esito.errori[0]}`
+        );
+      } else {
+        onSuccesso(
+          `Applicata "${nomeMatrice}" (${esito.inseriti} allenamenti) alla settimana ${formattaIntervalloSettimanaBreve(
+            lunediCorrenteGrigliaIso
+          )}.`
+        );
+      }
+    } else if (esito.errori.length > 0) {
+      onErrore(esito.errori[0]);
+    } else {
+      onErrore(`Nessun allenamento inserito per "${nomeMatrice}".`);
     }
   }
 
@@ -3303,29 +3727,59 @@ export default function AllenamentiSection({
 
     setOperazioneSettimanaInCorso(true);
     let totaleInseriti = 0;
+    const settimaneApplicate = new Set<string>();
+    const erroriApplicazione: string[] = [];
     for (const lunediSett of elencoLunedi) {
-      const inseritiSett = await inserisciVociInSettimanaTarget(
+      const esito = await inserisciVociInSettimanaTarget(
         lunediSett,
-        fineGiugnoInfo.lunediFineGiugnoIso,
-        'finoFineGiugno',
+        undefined,
+        'settimanaSingola',
         matrice.voci,
-        sovrascriviDestinazioneDuplica
+        true
       );
-      totaleInseriti += inseritiSett;
+      totaleInseriti += esito.inseriti;
+      if (esito.inseriti > 0) settimaneApplicate.add(lunediSett);
+      if (esito.errori.length > 0) {
+        erroriApplicazione.push(
+          `${formattaIntervalloSettimanaBreve(lunediSett)}: ${esito.errori[0]}`
+        );
+      }
+    }
+
+    if (settimaneApplicate.size === 0) {
+      setOperazioneSettimanaInCorso(false);
+      onErrore(
+        erroriApplicazione[0] ??
+          'Nessun allenamento è stato inserito nelle settimane selezionate.'
+      );
+      return;
     }
 
     setMappaSettimaneMatrice((prev) => {
       const aggiornata = { ...prev };
-      elencoLunedi.forEach((lIso) => {
+      settimaneApplicate.forEach((lIso) => {
         aggiornata[lIso] = nomeMatrice;
       });
       return aggiornata;
     });
+    setSettimaneConMatriceApplicata((prev) => {
+      const aggiornate = { ...prev };
+      settimaneApplicate.forEach((lIso) => {
+        aggiornate[lIso] = true;
+      });
+      return aggiornate;
+    });
 
     setOperazioneSettimanaInCorso(false);
-    onSuccesso(
-      `Applicata "${nomeMatrice}" su ${elencoLunedi.length} settimane fino all'ultima di giugno (${totaleInseriti} inserimenti totali).`
-    );
+    if (erroriApplicazione.length > 0) {
+      onErrore(
+        `Applicazione parziale di "${nomeMatrice}": ${totaleInseriti} inserimenti su ${settimaneApplicate.size} settimane. ${erroriApplicazione[0]}`
+      );
+    } else {
+      onSuccesso(
+        `Applicata "${nomeMatrice}" su ${settimaneApplicate.size} settimane fino all'ultima di giugno (${totaleInseriti} inserimenti totali).`
+      );
+    }
   }
 
   const assegnazioneSelezionataObj = useMemo(
@@ -3351,6 +3805,11 @@ export default function AllenamentiSection({
     const lunediTargetIso = intervalloSettTarget.valida
       ? intervalloSettTarget.inizioIso
       : lunediCorrenteGrigliaIso;
+    const associazioniVisibiliTarget = associazioniVisibiliNellaSettimana(
+      associazioniAllenamenti,
+      lunediTargetIso,
+      settimaneConMatriceApplicata
+    );
 
     let eccedePalestra = false;
     let messaggioEccedePalestra = '';
@@ -3390,13 +3849,15 @@ export default function AllenamentiSection({
         : '';
 
       const elementoInModifica = associazioneInModificaId
-        ? associazioniAllenamenti.find((item) => item.id === associazioneInModificaId)
+        ? associazioniVisibiliTarget.find(
+            (item) => item.id === associazioneInModificaId
+          )
         : undefined;
 
       const idsModificaCorrelati = new Set<string>();
       if (elementoInModifica) {
         idsModificaCorrelati.add(elementoInModifica.id);
-        associazioniAllenamenti.forEach((alt) => {
+        associazioniVisibiliTarget.forEach((alt) => {
           if (alt.assegnazioneId !== elementoInModifica.assegnazioneId) return;
           if ((alt.campo === 2 ? 2 : 1) !== (elementoInModifica.campo === 2 ? 2 : 1)) {
             return;
@@ -3422,7 +3883,7 @@ export default function AllenamentiSection({
         altraFineStr: string;
       }[] = [];
 
-      associazioniAllenamenti.forEach((altraAssoc) => {
+      associazioniVisibiliTarget.forEach((altraAssoc) => {
         if (idsModificaCorrelati.has(altraAssoc.id)) return;
         if (!idsSpaziCorrelati.has(altraAssoc.assegnazioneId)) return;
 
@@ -3564,6 +4025,7 @@ export default function AllenamentiSection({
     listaSquadre,
     associazioneInModificaId,
     associazioniAllenamenti,
+    settimaneConMatriceApplicata,
   ]);
 
   async function eliminaAssociazioniInConflitto(idsDaEliminare: string[]): Promise<boolean> {
@@ -3706,13 +4168,32 @@ export default function AllenamentiSection({
       return startMin < slEnd && endMin > slStart;
     });
 
+    const settimanaTargetIso = calcoloAnteprimaAssociazione.lunediTargetIso;
+    const elementoInModifica = associazioneInModificaId
+      ? associazioniAllenamenti.find((item) => item.id === associazioneInModificaId)
+      : undefined;
+    const associazioneSettimanaModifica = elementoInModifica
+      ? settimanaDaIdAssociazione(elementoInModifica.id)
+      : null;
+    const usaIdSettimana = Boolean(
+      settimaneConMatriceApplicata[settimanaTargetIso] ||
+      associazioneSettimanaModifica === settimanaTargetIso
+    );
+    const creaIdSegmento = (ora: string, indice: number) =>
+      usaIdSettimana
+        ? `assoc-mat-${settimanaTargetIso.replace(/-/g, '')}-${indice}-${ora.replace(
+            ':',
+            ''
+          )}-c${campoEffettivo}-${Math.random().toString(36).slice(2, 6)}`
+        : `assoc-${assegnazioneUuid}-${ora.replace(':', '')}-c${campoEffettivo}-${teamUuid}`;
+
     const segmentiDaSalvare: {
       oraSlot: string;
       oraFineSlot: string;
       idSegmento: string;
     }[] =
       slotCoperti.length > 0
-        ? slotCoperti.map((sl) => {
+        ? slotCoperti.map((sl, indice) => {
             const slStart = Math.max(startMin, orarioInMinuti(sl.oraInizioSlot));
             const slEnd = Math.min(endMin, orarioInMinuti(sl.oraFineSlot));
             const oraInizioSeg = minutiInOrario(slStart);
@@ -3720,31 +4201,25 @@ export default function AllenamentiSection({
             return {
               oraSlot: oraInizioSeg,
               oraFineSlot: oraFineSeg,
-              idSegmento: `assoc-${assegnazioneUuid}-${oraInizioSeg.replace(
-                ':',
-                ''
-              )}-c${campoEffettivo}-${teamUuid}`,
+              idSegmento: creaIdSegmento(oraInizioSeg, indice),
             };
           })
         : [
             {
               oraSlot: inizioPulito,
               oraFineSlot: fineOraEffettiva,
-              idSegmento: `assoc-${assegnazioneUuid}-${inizioPulito.replace(
-                ':',
-                ''
-              )}-c${campoEffettivo}-${teamUuid}`,
+              idSegmento: creaIdSegmento(inizioPulito, 0),
             },
           ];
-
-    const elementoInModifica = associazioneInModificaId
-      ? associazioniAllenamenti.find((item) => item.id === associazioneInModificaId)
-      : undefined;
 
     const idsVecchiDaRimuovere = new Set<string>();
     if (elementoInModifica) {
       idsVecchiDaRimuovere.add(elementoInModifica.id);
-      associazioniAllenamenti.forEach((alt) => {
+      associazioniVisibiliNellaSettimana(
+        associazioniAllenamenti,
+        settimanaTargetIso,
+        settimaneConMatriceApplicata
+      ).forEach((alt) => {
         if (alt.assegnazioneId !== elementoInModifica.assegnazioneId) return;
         if ((alt.campo === 2 ? 2 : 1) !== (elementoInModifica.campo === 2 ? 2 : 1)) {
           return;
@@ -3777,6 +4252,14 @@ export default function AllenamentiSection({
         }
       }
     }
+
+    const idsAssociazioniVisibiliTarget = new Set(
+      associazioniVisibiliNellaSettimana(
+        associazioniAllenamenti,
+        settimanaTargetIso,
+        settimaneConMatriceApplicata
+      ).map((associazione) => associazione.id)
+    );
 
     const oraAdessoIso = new Date().toISOString();
     const nuoveAssociazioniCreate: AssociazioneAllenamentoTeam[] = [];
@@ -3854,6 +4337,7 @@ export default function AllenamentiSection({
         if (idsVecchiDaRimuovere.has(item.id)) return false;
         if (nuoveAssociazioniCreate.some((n) => n.id === item.id)) return false;
         return !(
+          idsAssociazioniVisibiliTarget.has(item.id) &&
           item.assegnazioneId === assegnazioneUuid &&
           item.campo === campoEffettivo &&
           item.teamId === teamUuid &&
@@ -3914,15 +4398,23 @@ export default function AllenamentiSection({
   }
 
   const associazioniFiltratePopup = useMemo(() => {
+    const lunediPopup = calcolaIntervalloSettimanaSicuro(
+      settimanaRiferimentoAssociazioneIso || lunediCorrenteGrigliaIso
+    ).inizioIso;
+    const associazioniSettimana = associazioniVisibiliNellaSettimana(
+      associazioniAllenamenti,
+      lunediPopup,
+      settimaneConMatriceApplicata
+    );
     if (mostraTutteAssociazioniNelPopup || !teamAssociazioneId) {
-      return associazioniAllenamenti;
+      return associazioniSettimana;
     }
     const squadraSelezionata = listaSquadre.find((s) => s.id === teamAssociazioneId);
     const nomeSquadraNorm = squadraSelezionata
       ? normalizzaTesto(squadraSelezionata.name)
       : '';
 
-    return associazioniAllenamenti.filter((assocItem) => {
+    return associazioniSettimana.filter((assocItem) => {
       if (assocItem.teamId && assocItem.teamId === teamAssociazioneId) {
         return true;
       }
@@ -3933,6 +4425,9 @@ export default function AllenamentiSection({
     });
   }, [
     associazioniAllenamenti,
+    settimanaRiferimentoAssociazioneIso,
+    lunediCorrenteGrigliaIso,
+    settimaneConMatriceApplicata,
     mostraTutteAssociazioniNelPopup,
     teamAssociazioneId,
     listaSquadre,
@@ -4159,7 +4654,11 @@ export default function AllenamentiSection({
       const sovrapponeAllenamento =
         !Number.isNaN(garaStartMin) &&
         !Number.isNaN(garaEndMin) &&
-        associazioniAllenamenti.some((assocItem) => {
+        associazioniVisibiliNellaSettimana(
+          associazioniAllenamenti,
+          intervalloSettimanaSicuro.inizioIso,
+          settimaneConMatriceApplicata
+        ).some((assocItem) => {
           const spazioItem = assegnazioniAttivePerPeriodo.find(
             (sp) => sp.id === assocItem.assegnazioneId
           );
@@ -4218,6 +4717,7 @@ export default function AllenamentiSection({
     listaSquadre,
     filtroTeamGriglia,
     associazioniAllenamenti,
+    settimaneConMatriceApplicata,
     assegnazioniAttivePerPeriodo,
   ]);
 
@@ -4250,7 +4750,7 @@ export default function AllenamentiSection({
         spaziMatch.forEach((spazio) => {
           estraiSlotOrariSpazio(spazio).forEach((slotOrario) => {
             const chiaveSlot = `${slotOrario.oraInizioSlot}-${slotOrario.oraFineSlot}`;
-            const assocSlot = associazioniAllenamenti.filter((assoc) => {
+            const assocSlot = associazioniVisibiliPerSettimana.filter((assoc) => {
               if (assoc.assegnazioneId !== spazio.id) return false;
               const campoAssoc = assoc.campo === 2 ? 2 : 1;
               if (campoAssoc !== col.numeroCampo) return false;
@@ -4435,7 +4935,7 @@ export default function AllenamentiSection({
     righeGiorniGriglia,
     sottocolonneCampiGriglia,
     assegnazioniAttivePerPeriodo,
-    associazioniAllenamenti,
+    associazioniVisibiliPerSettimana,
     partiteCasalingheSettimana,
     filtroTeamGriglia,
     filtroAttivitaGriglia,
@@ -4456,7 +4956,7 @@ export default function AllenamentiSection({
       }
     >();
 
-    associazioniAllenamenti.forEach((assoc) => {
+    associazioniVisibiliPerSettimana.forEach((assoc) => {
       const spazio = assegnazioniAttivePerPeriodo.find(
         (s) => s.id === assoc.assegnazioneId
       );
@@ -4540,7 +5040,11 @@ export default function AllenamentiSection({
     });
 
     return risultato;
-  }, [associazioniAllenamenti, assegnazioniAttivePerPeriodo, listaSquadre]);
+  }, [
+    associazioniVisibiliPerSettimana,
+    assegnazioniAttivePerPeriodo,
+    listaSquadre,
+  ]);
 
   function renderCardVoceGriglia(
     voce: VoceGrigliaAllenamenti,
@@ -4929,6 +5433,14 @@ export default function AllenamentiSection({
                 className="rounded border border-teal-300 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100"
               >
                 Spazi liberi
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPopupRiepilogoOreAperto(true)}
+                className="rounded border border-violet-300 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-900 hover:bg-violet-100"
+              >
+                Ore annuali
               </button>
 
               <span className="ml-1 font-bold uppercase tracking-wider text-slate-500">
@@ -6049,6 +6561,161 @@ export default function AllenamentiSection({
                 </>
               );
             })()}
+          </div>
+        </div>
+      )}
+
+      {popupRiepilogoOreAperto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titoloPopupRiepilogoOre"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded border border-slate-300 bg-white p-5 shadow-xl">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3
+                  id="titoloPopupRiepilogoOre"
+                  className="text-base font-bold text-slate-900"
+                >
+                  Riepilogo ore palestre · Stagione{' '}
+                  {annoInizioStagioneTabellone}/
+                  {String(annoInizioStagioneTabellone + 1).slice(-2)}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Dal 1 settembre {annoInizioStagioneTabellone} al{' '}
+                  {formattaDataItSicura(dataFineRiepilogoOreIso)}; settimane di
+                  vacanza incluse. Il doppio campo è conteggiato una sola volta
+                  per palestra.
+                </p>
+                <p className="text-xs text-slate-500">
+                  Ore utilizzate calcolate su allenamenti e partite in casa
+                  registrati; le trasferte sono escluse.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  htmlFor="selectPeriodoRiepilogoOre"
+                  className="text-xs font-semibold text-slate-700"
+                >
+                  Periodo:
+                </label>
+                <select
+                  id="selectPeriodoRiepilogoOre"
+                  value={periodoRiepilogoOre}
+                  onChange={(evento) =>
+                    setPeriodoRiepilogoOre(
+                      evento.target.value as PeriodoRiepilogoOre
+                    )
+                  }
+                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                >
+                  <option value="settimaneTerminate">
+                    Fino all&apos;ultima settimana terminata (
+                    {formattaDataItSicura(dataFineSettimaneTerminateIso)})
+                  </option>
+                  <option value="fineStagione">
+                    Fino al 30 giugno {annoInizioStagioneTabellone + 1}
+                  </option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setPopupRiepilogoOreAperto(false)}
+                  className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Chiudi
+                </button>
+              </div>
+            </div>
+
+            {caricamentoAllenamenti ? (
+              <div className="rounded border border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">
+                Caricamento dei dati...
+              </div>
+            ) : riepilogoOrePalestre.length === 0 ? (
+              <div className="rounded border border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">
+                Nessuna palestra disponibile per il riepilogo.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded border border-slate-300">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="bg-slate-800 text-[11px] font-bold text-white">
+                    <tr>
+                      <th className="border-r border-slate-600 px-3 py-2">
+                        Palestra
+                      </th>
+                      <th className="border-r border-slate-600 px-3 py-2 text-right">
+                        Ore totali
+                      </th>
+                      <th className="border-r border-slate-600 px-3 py-2 text-right">
+                        Ore utilizzate
+                      </th>
+                      <th className="px-3 py-2 text-right">Ore libere</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 bg-white">
+                    {riepilogoOrePalestre.map((riepilogo) => (
+                      <tr
+                        key={riepilogo.palestraNome}
+                        className="hover:bg-violet-50/60"
+                      >
+                        <td className="px-3 py-2 font-semibold text-slate-900">
+                          {riepilogo.palestraNome}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2 text-right font-mono text-slate-700">
+                          {(riepilogo.minutiTotali / 60).toLocaleString('it-IT', {
+                            maximumFractionDigits: 1,
+                          })}{' '}
+                          h
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2 text-right font-mono text-slate-700">
+                          {(riepilogo.minutiUtilizzati / 60).toLocaleString(
+                            'it-IT',
+                            { maximumFractionDigits: 1 }
+                          )}{' '}
+                          h
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2 text-right font-mono font-semibold text-emerald-800">
+                          {(riepilogo.minutiLiberi / 60).toLocaleString('it-IT', {
+                            maximumFractionDigits: 1,
+                          })}{' '}
+                          h
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="border-t-2 border-slate-300 bg-slate-100 font-bold text-slate-900">
+                    <tr>
+                      <td className="px-3 py-2">Totale</td>
+                      {(
+                        [
+                          'minutiTotali',
+                          'minutiUtilizzati',
+                          'minutiLiberi',
+                        ] as const
+                      ).map((campo) => {
+                        const minuti = riepilogoOrePalestre.reduce(
+                          (totale, palestra) => totale + palestra[campo],
+                          0
+                        );
+                        return (
+                          <td
+                            key={campo}
+                            className="whitespace-nowrap px-3 py-2 text-right font-mono"
+                          >
+                            {(minuti / 60).toLocaleString('it-IT', {
+                              maximumFractionDigits: 1,
+                            })}{' '}
+                            h
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}
