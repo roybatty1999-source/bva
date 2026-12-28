@@ -713,37 +713,28 @@ export default function App() {
                       guidata delle sovrapposizioni.
                     </li>
                     <li>
-                      <strong>
-                        Propagazione temporale e storico di programmazione:
-                      </strong>{' '}
-                      quando inserisci, modifichi o elimini uno spazio palestra
-                      (o commuti il doppio campo), indichi la{' '}
-                      <em>Settimana di applicazione</em> e la{' '}
-                      <em>Durata validità nella programmazione</em>:
+                      <strong>Validità degli spazi e delle associazioni:</strong>
                       <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
                         <li>
-                          <strong>Solo questa settimana selezionata:</strong>{' '}
-                          propaga/applica la regola unicamente a quella specifica
-                          settimana (lunedì–domenica), utile per variazioni o
-                          eccezioni puntuali senza alterare le altre settimane.
+                          <strong>Spazio palestra:</strong> la disponibilità
+                          ordinaria vale per tutta la stagione sportiva
+                          (settembre–giugno). Le copie limitate a una settimana
+                          create dalle matrici sono eccezioni interne.
                         </li>
                         <li>
-                          <strong>
-                            Da questa settimana in poi (settimane restanti):
-                          </strong>{' '}
-                          propaga lo spazio dalla settimana scelta verso le
-                          settimane successive; in caso di più regole sullo
-                          stesso slot prevalgono quelle con priorità maggiore
-                          (es. eccezione su singola settimana) o con settimana di
-                          riferimento più recente.
+                          <strong>Associazione squadra-spazio:</strong> nel
+                          popup <em>Associa team agli spazi</em> puoi limitarla
+                          alla settimana scelta oppure mantenerla da quella
+                          settimana fino a fine giugno, indipendentemente dalla
+                          validità dello spazio.
                         </li>
                         <li>
                           <strong>Storico programmazione:</strong> registra ogni
                           operazione (Inserimento, Modifica, Doppio campo,
-                          Eliminazione) con settimana, ambito, palestra, giorno,
-                          orario e data/ora, permettendoti di consultarlo nel
-                          popup <em>Palestre &amp; Spazi</em> o svuotarne la
-                          vista locale.
+                          Eliminazione) con ambito, palestra, giorno, orario e
+                          data/ora, permettendoti di consultarlo nel popup{' '}
+                          <em>Palestre &amp; Spazi</em> o svuotarne la vista
+                          locale.
                         </li>
                       </ul>
                     </li>
@@ -966,10 +957,9 @@ export default function App() {
                       <li>
                         <strong>Palestre &amp; Spazi:</strong> apre la finestra
                         per aggiungere, modificare o eliminare spazi palestra,
-                        impostare la settimana di applicazione e la propagazione
-                        (<em>Solo questa settimana selezionata</em> o{' '}
-                        <em>Da questa settimana in poi</em>), gestire il doppio
-                        campo e consultare lo storico di programmazione.
+                        la cui disponibilità vale per tutta la stagione
+                        (settembre–giugno), gestire il doppio campo e consultare
+                        lo storico di programmazione.
                       </li>
                       <li>
                         <strong>Tabellone Set–Giu:</strong> apre il tabellone

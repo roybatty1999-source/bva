@@ -1977,7 +1977,7 @@ export default function AllenamentiSection({
       >();
       const occupazioniPerPalestraGiorno = new Map<string, IntervalloMinuti[]>();
       const spaziAttivi = assegnazioniPalestre.filter((spazio) =>
-        spazioAttivoInSettimana(spazio, metaSpaziProgrammazione, lunediIso)
+        spazioAttivoPerSettimana(spazio, lunediIso)
       );
       const spaziAttiviPerId = new Map(
         spaziAttivi.map((spazio) => [spazio.id, spazio])
@@ -2190,7 +2190,7 @@ export default function AllenamentiSection({
       const spaziGiornoAttivi = assegnazioniPalestre.filter(
         (sp) =>
           normalizzaGiornoSettimana(sp.giorno) === giornoSett &&
-          spazioAttivoInSettimana(sp, metaSpaziProgrammazione, lunediDataIso)
+          spazioAttivoPerSettimana(sp, lunediDataIso)
       );
 
       const gareGiorno = (partiteCampionato ?? []).filter((garaRaw) => {
@@ -2356,12 +2356,6 @@ export default function AllenamentiSection({
   const [oraInizioSpazio, setOraInizioSpazio] = useState<string>('17:00');
   const [oraFineSpazio, setOraFineSpazio] = useState<string>('19:00');
   const [doppioCampoSpazio, setDoppioCampoSpazio] = useState<boolean>(false);
-  const [settimanaApplicazioneSpazioIso, setSettimanaApplicazioneSpazioIso] =
-    useState<string>(() =>
-      calcolaIntervalloSettimanaSicuro(ottieniOggiIsoSicuro()).inizioIso
-    );
-  const [ambitoApplicazioneSpazio, setAmbitoApplicazioneSpazio] =
-    useState<AmbitoApplicazioneSpazio>('finoFineGiugno');
   const [noteSpazio, setNoteSpazio] = useState<string>('');
   const [salvataggioSpazioInCorso, setSalvataggioSpazioInCorso] =
     useState<boolean>(false);
@@ -2837,9 +2831,30 @@ export default function AllenamentiSection({
     setOraInizioSpazio('17:00');
     setOraFineSpazio('19:00');
     setDoppioCampoSpazio(false);
-    setSettimanaApplicazioneSpazioIso(lunediCorrenteGrigliaIso);
-    setAmbitoApplicazioneSpazio('finoFineGiugno');
     setNoteSpazio('');
+  }
+
+  function spazioGeneratoDaMatrice(spazioId: string): boolean {
+    const meta = metaSpaziProgrammazione[spazioId];
+    return Boolean(
+      meta?.ambito === 'settimanaSingola' &&
+        associazioniAllenamenti.some(
+          (associazione) =>
+            associazione.assegnazioneId === spazioId &&
+            settimanaDaIdAssociazione(associazione.id) ===
+              meta.settimanaInizioIso
+        )
+    );
+  }
+
+  function spazioAttivoPerSettimana(
+    spazio: AssegnazioneSpazioPalestra,
+    settimanaIso: string
+  ): boolean {
+    return (
+      !spazioGeneratoDaMatrice(spazio.id) ||
+      spazioAttivoInSettimana(spazio, metaSpaziProgrammazione, settimanaIso)
+    );
   }
 
   function iniziaModificaSpazio(spazio: AssegnazioneSpazioPalestra) {
@@ -2850,11 +2865,6 @@ export default function AllenamentiSection({
     setOraInizioSpazio(estraiOrarioFlessibile(spazio.oraInizio) || '17:00');
     setOraFineSpazio(estraiOrarioFlessibile(spazio.oraFine) || '19:00');
     setDoppioCampoSpazio(Boolean(spazio.doppioCampo));
-    const metaEsistente = metaSpaziProgrammazione[spazio.id];
-    setSettimanaApplicazioneSpazioIso(
-      metaEsistente?.settimanaInizioIso || lunediCorrenteGrigliaIso
-    );
-    setAmbitoApplicazioneSpazio(metaEsistente?.ambito || 'finoFineGiugno');
     setNoteSpazio(spazio.note ?? '');
   }
 
@@ -3029,12 +3039,22 @@ export default function AllenamentiSection({
     const finePulito = estraiOrarioFlessibile(oraFineSpazio);
     const notePulite = noteSpazio.trim();
 
-    const intervalloSettScelta = calcolaIntervalloSettimanaSicuro(
-      settimanaApplicazioneSpazioIso || lunediCorrenteGrigliaIso
-    );
-    const lunediApplicazione = intervalloSettScelta.valida
-      ? intervalloSettScelta.inizioIso
-      : lunediCorrenteGrigliaIso;
+    const metaSpazioModifica = spazioInModificaId
+      ? metaSpaziProgrammazione[spazioInModificaId]
+      : undefined;
+    const conservaAmbitoMatrice =
+      Boolean(spazioInModificaId) &&
+      spazioGeneratoDaMatrice(spazioInModificaId || '');
+    const inizioStagioneIso =
+      calcolaIntervalloSettimanaSicuro(
+        `${annoInizioStagioneTabellone}-09-01`
+      ).inizioIso;
+    const ambitoEffettivo: AmbitoApplicazioneSpazio = conservaAmbitoMatrice
+      ? 'settimanaSingola'
+      : 'finoFineGiugno';
+    const lunediApplicazione = conservaAmbitoMatrice
+      ? metaSpazioModifica?.settimanaInizioIso || inizioStagioneIso
+      : inizioStagioneIso;
     const fineGiugnoInfo = calcolaUltimaSettimanaGiugnoSportivo(lunediApplicazione);
     const lunediFineGiugno = fineGiugnoInfo.lunediFineGiugnoIso;
 
@@ -3065,18 +3085,13 @@ export default function AllenamentiSection({
 
     setSalvataggioSpazioInCorso(true);
 
-    const etichettaAmbito =
-      ambitoApplicazioneSpazio === 'settimanaSingola'
-        ? `solo settimana ${formattaIntervalloSettimanaBreve(lunediApplicazione)}`
-        : ambitoApplicazioneSpazio === 'finoFineGiugno'
-        ? `da ${formattaIntervalloSettimanaBreve(
-            lunediApplicazione
-          )} fino all'ultima settimana di giugno (${formattaIntervalloSettimanaBreve(
-            lunediFineGiugno
-          )})`
-        : `dalla settimana ${formattaIntervalloSettimanaBreve(
-            lunediApplicazione
-          )} in poi`;
+    const etichettaAmbito = conservaAmbitoMatrice
+      ? `eccezione matrice per la settimana ${formattaIntervalloSettimanaBreve(
+          lunediApplicazione
+        )}`
+      : `intera stagione ${annoInizioStagioneTabellone}/${String(
+          annoInizioStagioneTabellone + 1
+        ).slice(-2)} (settembre–giugno)`;
 
     if (spazioInModificaId) {
       const { error } = await supabase
@@ -3107,10 +3122,10 @@ export default function AllenamentiSection({
           spazioId: idAggiornato,
           settimanaInizioIso: lunediApplicazione,
           settimanaFineIso:
-            ambitoApplicazioneSpazio === 'finoFineGiugno'
+            ambitoEffettivo === 'finoFineGiugno'
               ? lunediFineGiugno
               : undefined,
-          ambito: ambitoApplicazioneSpazio,
+          ambito: ambitoEffettivo,
           aggiornatoIl: new Date().toISOString(),
         },
       }));
@@ -3118,10 +3133,10 @@ export default function AllenamentiSection({
         spazioId: idAggiornato,
         settimanaInizioIso: lunediApplicazione,
         settimanaFineIso:
-          ambitoApplicazioneSpazio === 'finoFineGiugno'
+          ambitoEffettivo === 'finoFineGiugno'
             ? lunediFineGiugno
             : undefined,
-        ambito: ambitoApplicazioneSpazio,
+        ambito: ambitoEffettivo,
         palestraNome: nomePalestraPulito,
         giorno: giornoPulito,
         oraInizio: inizioPulito,
@@ -3167,10 +3182,10 @@ export default function AllenamentiSection({
         spazioId: nuovoId,
         settimanaInizioIso: lunediApplicazione,
         settimanaFineIso:
-          ambitoApplicazioneSpazio === 'finoFineGiugno'
+          ambitoEffettivo === 'finoFineGiugno'
             ? lunediFineGiugno
             : undefined,
-        ambito: ambitoApplicazioneSpazio,
+        ambito: ambitoEffettivo,
         aggiornatoIl: new Date().toISOString(),
       },
     }));
@@ -3178,10 +3193,10 @@ export default function AllenamentiSection({
       spazioId: nuovoId,
       settimanaInizioIso: lunediApplicazione,
       settimanaFineIso:
-        ambitoApplicazioneSpazio === 'finoFineGiugno'
+        ambitoEffettivo === 'finoFineGiugno'
           ? lunediFineGiugno
           : undefined,
-      ambito: ambitoApplicazioneSpazio,
+      ambito: ambitoEffettivo,
       palestraNome: nomePalestraPulito,
       giorno: giornoPulito,
       oraInizio: inizioPulito,
@@ -3282,11 +3297,15 @@ export default function AllenamentiSection({
     }
 
     const spaziConAmbito = assegnazioniPalestre.filter((spazio) =>
-      spazioAttivoInSettimana(
-        spazio,
-        metaSpaziProgrammazione,
-        lunediCorrenteGrigliaIso
-      )
+      spazioAttivoPerSettimana(spazio, lunediCorrenteGrigliaIso)
+    );
+    const associazioniSettimana = associazioniVisibiliNellaSettimana(
+      associazioniAllenamenti,
+      lunediCorrenteGrigliaIso,
+      settimaneConMatriceApplicata
+    );
+    const spazioIdsAssociati = new Set(
+      associazioniSettimana.map((associazione) => associazione.assegnazioneId)
     );
 
     const perChiaveSlot = new Map<
@@ -3320,10 +3339,25 @@ export default function AllenamentiSection({
       }
     });
 
-    return Array.from(perChiaveSlot.values()).map((item) => item.spazio);
+    const risultato = Array.from(perChiaveSlot.values()).map(
+      (item) => item.spazio
+    );
+    const idsRisultato = new Set(risultato.map((spazio) => spazio.id));
+    spaziConAmbito.forEach((spazio) => {
+      if (
+        spazioIdsAssociati.has(spazio.id) &&
+        !idsRisultato.has(spazio.id)
+      ) {
+        risultato.push(spazio);
+      }
+    });
+
+    return risultato;
   }, [
     assegnazioniPalestre,
     metaSpaziProgrammazione,
+    associazioniAllenamenti,
+    settimaneConMatriceApplicata,
     modalitaPeriodo,
     lunediCorrenteGrigliaIso,
   ]);
@@ -3337,7 +3371,7 @@ export default function AllenamentiSection({
       settimaneConMatriceApplicata
     );
     const spaziAttivi = assegnazioniPalestre.filter((sp) =>
-      spazioAttivoInSettimana(sp, metaSpaziProgrammazione, lunediIso)
+      spazioAttivoPerSettimana(sp, lunediIso)
     );
     const mappaSpazi = new Map(spaziAttivi.map((sp) => [sp.id, sp]));
     const voci: VoceMatriceAllenamento[] = [];
@@ -3509,11 +3543,7 @@ export default function AllenamentiSection({
           meta.settimanaInizioIso === lunediDestinazioneIso
         );
       }
-      return spazioAttivoInSettimana(
-        sp,
-        metaSpaziProgrammazione,
-        lunediDestinazioneIso
-      );
+      return spazioAttivoPerSettimana(sp, lunediDestinazioneIso);
     });
 
     const mappaSpaziDest = new Map<string, AssegnazioneSpazioPalestra>();
@@ -3884,7 +3914,7 @@ export default function AllenamentiSection({
             normalizzaGiornoSettimana(assegnazioneSelezionataObj.giorno) &&
           normalizzaTesto(sp.palestraNome) ===
             normalizzaTesto(assegnazioneSelezionataObj.palestraNome) &&
-          spazioAttivoInSettimana(sp, metaSpaziProgrammazione, lunediTargetIso)
+          spazioAttivoPerSettimana(sp, lunediTargetIso)
       );
       const idsSpaziCorrelati = new Set(spaziStessoGiornoPalestra.map((s) => s.id));
       idsSpaziCorrelati.add(assegnazioneSelezionataObj.id);
@@ -3941,11 +3971,7 @@ export default function AllenamentiSection({
         if (!spazioAltra) return;
 
         if (
-          !spazioAttivoInSettimana(
-            spazioAltra,
-            metaSpaziProgrammazione,
-            lunediTargetIso
-          )
+          !spazioAttivoPerSettimana(spazioAltra, lunediTargetIso)
         ) {
           return;
         }
@@ -4188,12 +4214,11 @@ export default function AllenamentiSection({
       return false;
     }
 
-    const assegnazioneUuid = normalizzaUuidNullable(assegnazioneScelta.id);
     const teamUuid = normalizzaUuidNullable(squadraScelta.id);
 
-    if (!assegnazioneUuid || !teamUuid) {
+    if (!teamUuid) {
       const msg =
-        'Impossibile salvare su allenamenti_teams: assegnazioneId o teamId non è un UUID valido.';
+        'Impossibile salvare su allenamenti_teams: teamId non è un UUID valido.';
       setErrorePopupAllenamenti(msg);
       onErrore(msg);
       return false;
@@ -4205,28 +4230,83 @@ export default function AllenamentiSection({
         ? calcolaUltimaSettimanaGiugnoSportivo(settimanaTargetIso)
             .lunediFineGiugnoIso
         : settimanaTargetIso;
-    if (
-      !spazioAttivoInSettimana(
-        assegnazioneScelta,
-        metaSpaziProgrammazione,
-        settimanaTargetIso
-      ) ||
-      !spazioAttivoInSettimana(
-        assegnazioneScelta,
-        metaSpaziProgrammazione,
-        settimanaFineAmbitoIso
-      )
-    ) {
+
+    const spazioHaValiditaRichiesta = (spazio: AssegnazioneSpazioPalestra) =>
+      spazioAttivoPerSettimana(spazio, settimanaTargetIso) &&
+      (ambitoAssociazione === 'settimanaSingola' ||
+        spazioAttivoPerSettimana(spazio, settimanaFineAmbitoIso));
+    const stessaDisponibilita = (spazio: AssegnazioneSpazioPalestra) =>
+      normalizzaTesto(spazio.palestraNome) ===
+        normalizzaTesto(assegnazioneScelta.palestraNome) &&
+      normalizzaGiornoSettimana(spazio.giorno) ===
+        normalizzaGiornoSettimana(assegnazioneScelta.giorno) &&
+      estraiOrarioFlessibile(spazio.oraInizio) ===
+        estraiOrarioFlessibile(assegnazioneScelta.oraInizio) &&
+      estraiOrarioFlessibile(spazio.oraFine) ===
+        estraiOrarioFlessibile(assegnazioneScelta.oraFine) &&
+      Boolean(spazio.doppioCampo) === Boolean(assegnazioneScelta.doppioCampo);
+
+    let spazioPerAssociazione = assegnazioneScelta;
+    let spazioNuovoDaCreare: AssegnazioneSpazioPalestra | null = null;
+    let metaSpazioNuovo: MetadatiProgrammazioneSpazio | null = null;
+    if (!spazioHaValiditaRichiesta(spazioPerAssociazione)) {
+      const spazioCompatibile = assegnazioniPalestre.find(
+        (spazio) =>
+          stessaDisponibilita(spazio) &&
+          spazioHaValiditaRichiesta(spazio)
+      );
+
+      if (spazioCompatibile) {
+        spazioPerAssociazione = spazioCompatibile;
+      } else {
+        const [annoTarget, meseTarget] = settimanaTargetIso
+          .split('-')
+          .map(Number);
+        const annoInizioStagione = meseTarget >= 8 ? annoTarget : annoTarget - 1;
+        const inizioStagioneIso = calcolaIntervalloSettimanaSicuro(
+          `${annoInizioStagione}-09-01`
+        ).inizioIso;
+        const ambitoSpazioNuovo: AmbitoApplicazioneSpazio =
+          ambitoAssociazione === 'settimanaSingola'
+            ? 'settimanaSingola'
+            : 'finoFineGiugno';
+        const metaNuova: MetadatiProgrammazioneSpazio = {
+          spazioId: crypto.randomUUID(),
+          settimanaInizioIso:
+            ambitoSpazioNuovo === 'settimanaSingola'
+              ? settimanaTargetIso
+              : inizioStagioneIso,
+          settimanaFineIso:
+            ambitoSpazioNuovo === 'finoFineGiugno'
+              ? calcolaUltimaSettimanaGiugnoSportivo(
+                  inizioStagioneIso
+                ).lunediFineGiugnoIso
+              : undefined,
+          ambito: ambitoSpazioNuovo,
+          aggiornatoIl: new Date().toISOString(),
+        };
+        spazioNuovoDaCreare = {
+          ...assegnazioneScelta,
+          id: metaNuova.spazioId,
+        };
+        metaSpazioNuovo = metaNuova;
+        spazioPerAssociazione = spazioNuovoDaCreare;
+      }
+    }
+
+    const assegnazioneUuid = normalizzaUuidNullable(spazioPerAssociazione.id);
+    if (!assegnazioneUuid) {
+      setSalvataggioAssociazioneInCorso(false);
       const msg =
-        ambitoAssociazione === 'settimanaSingola'
-          ? 'Lo spazio selezionato non è attivo nella settimana scelta.'
-          : 'Lo spazio selezionato non è attivo fino a fine giugno. Estendi prima la validità dello spazio oppure scegli una validità di una sola settimana.';
+        'Impossibile salvare su allenamenti_teams: assegnazioneId non è un UUID valido.';
       setErrorePopupAllenamenti(msg);
       onErrore(msg);
       return false;
     }
 
-    const campoEffettivo: 1 | 2 = assegnazioneScelta.doppioCampo ? campoAssociazione : 1;
+    const campoEffettivo: 1 | 2 = spazioPerAssociazione.doppioCampo
+      ? campoAssociazione
+      : 1;
     const coloreEffettivo = ottieniColoreTeam(
       squadraScelta.id,
       0,
@@ -4235,7 +4315,7 @@ export default function AllenamentiSection({
 
     setSalvataggioAssociazioneInCorso(true);
 
-    const slotsSpazio = estraiSlotOrariSpazio(assegnazioneScelta);
+    const slotsSpazio = estraiSlotOrariSpazio(spazioPerAssociazione);
     const slotCoperti = slotsSpazio.filter((sl) => {
       const slStart = orarioInMinuti(sl.oraInizioSlot);
       const slEnd = orarioInMinuti(sl.oraFineSlot);
@@ -4307,17 +4387,23 @@ export default function AllenamentiSection({
       });
     }
 
-    const esisteDuplicato = associazioniAllenamenti.some(
-      (associazione) =>
+    const esisteDuplicato = associazioniAllenamenti.some((associazione) => {
+      const spazioAssociazione = assegnazioniPalestre.find(
+        (spazio) => spazio.id === associazione.assegnazioneId
+      );
+      return (
         !idsVecchiDaRimuovere.has(associazione.id) &&
-        normalizzaUuidNullable(associazione.assegnazioneId) === assegnazioneUuid &&
+        (normalizzaUuidNullable(associazione.assegnazioneId) ===
+          assegnazioneUuid ||
+          Boolean(spazioAssociazione && stessaDisponibilita(spazioAssociazione))) &&
         normalizzaUuidNullable(associazione.teamId) === teamUuid &&
         (associazione.campo === 2 ? 2 : 1) === campoEffettivo &&
         segmentiDaSalvare.some(
           (segmento) =>
             estraiOrarioFlessibile(associazione.oraSlot) === segmento.oraSlot
         )
-    );
+      );
+    });
 
     if (esisteDuplicato) {
       setSalvataggioAssociazioneInCorso(false);
@@ -4326,6 +4412,36 @@ export default function AllenamentiSection({
       setErrorePopupAllenamenti(msg);
       onErrore(msg);
       return false;
+    }
+
+    if (spazioNuovoDaCreare && metaSpazioNuovo) {
+      const { error: erroreCreazioneSpazio } = await supabase
+        .from('Palestre_bollate')
+        .insert([
+          {
+            id: spazioNuovoDaCreare.id,
+            palestra: spazioNuovoDaCreare.palestraNome,
+            giorno: spazioNuovoDaCreare.giorno,
+            oraInizio: spazioNuovoDaCreare.oraInizio,
+            oraFine: spazioNuovoDaCreare.oraFine,
+            doppioCampo: spazioNuovoDaCreare.doppioCampo,
+            note: spazioNuovoDaCreare.note || null,
+          },
+        ]);
+
+      if (erroreCreazioneSpazio) {
+        setSalvataggioAssociazioneInCorso(false);
+        const msg = `Errore creazione spazio per l'associazione: ${erroreCreazioneSpazio.message}`;
+        setErrorePopupAllenamenti(msg);
+        onErrore(msg);
+        return false;
+      }
+
+      setAssegnazioniPalestre((prev) => [...prev, spazioNuovoDaCreare]);
+      setMetaSpaziProgrammazione((prev) => ({
+        ...prev,
+        [spazioNuovoDaCreare.id]: metaSpazioNuovo,
+      }));
     }
 
     const nuoviIdsSet = new Set(segmentiDaSalvare.map((seg) => seg.idSegmento));
@@ -7188,62 +7304,27 @@ export default function AllenamentiSection({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="selectSettimanaApplicazioneSpazio"
-                    className="mb-1 block text-xs font-medium text-slate-700"
-                  >
-                    A partire dalla settimana
-                  </label>
-                  <select
-                    id="selectSettimanaApplicazioneSpazio"
-                    value={settimanaApplicazioneSpazioIso}
-                    onChange={(e) =>
-                      setSettimanaApplicazioneSpazioIso(e.target.value)
-                    }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  >
-                    {opzioniSettimaneSelezione.map((sett) => (
-                      <option key={sett.inizioIso} value={sett.inizioIso}>
-                        {sett.etichettaIntervallo} ({sett.inizioIso})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="selectAmbitoApplicazioneSpazio"
-                    className="mb-1 block text-xs font-medium text-slate-700"
-                  >
-                    Applicazione nel tempo
-                  </label>
-                  <select
-                    id="selectAmbitoApplicazioneSpazio"
-                    value={ambitoApplicazioneSpazio}
-                    onChange={(e) =>
-                      setAmbitoApplicazioneSpazio(
-                        e.target.value as AmbitoApplicazioneSpazio
-                      )
-                    }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                  >
-                    <option value="finoFineGiugno">
-                      Fino all&apos;ultima settimana di giugno (
-                      {formattaIntervalloSettimanaBreve(
-                        infoFineGiugnoCorrente.lunediFineGiugnoIso
-                      )}
-                      )
-                    </option>
-                    <option value="settimaneRestanti">
-                      Dalla settimana scelta in poi
-                    </option>
-                    <option value="settimanaSingola">
-                      Solo settimana selezionata
-                    </option>
-                  </select>
-                </div>
+              <div className="rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+                {spazioInModificaId &&
+                spazioGeneratoDaMatrice(spazioInModificaId) ? (
+                  <>
+                    Eccezione tecnica creata da una matrice: resta limitata alla
+                    settimana{' '}
+                    {formattaIntervalloSettimanaBreve(
+                      metaSpaziProgrammazione[spazioInModificaId]
+                        ?.settimanaInizioIso || lunediCorrenteGrigliaIso
+                    )}
+                    .
+                  </>
+                ) : (
+                  <>
+                    Disponibilità valida per l&apos;intera stagione sportiva
+                    {` ${annoInizioStagioneTabellone}/${String(
+                      annoInizioStagioneTabellone + 1
+                    ).slice(-2)} `}(settembre–giugno). La validità delle singole
+                    squadre si sceglie in <em>Associa team agli spazi</em>.
+                  </>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -7306,19 +7387,12 @@ export default function AllenamentiSection({
                 <div className="divide-y divide-slate-200 rounded border border-slate-200">
                   {assegnazioniPalestre.map((spazio) => {
                     const metaSp = metaSpaziProgrammazione[spazio.id];
-                    const etichettaPeriodoSp = !metaSp
-                      ? 'Tutte le settimane'
-                      : metaSp.ambito === 'settimanaSingola'
-                      ? `Solo ${formattaIntervalloSettimanaBreve(
-                          metaSp.settimanaInizioIso
+                    const etichettaPeriodoSp = spazioGeneratoDaMatrice(spazio.id)
+                      ? `Eccezione matrice · ${formattaIntervalloSettimanaBreve(
+                          metaSp?.settimanaInizioIso ||
+                            lunediCorrenteGrigliaIso
                         )}`
-                      : metaSp.ambito === 'finoFineGiugno'
-                      ? `${formattaIntervalloSettimanaBreve(
-                          metaSp.settimanaInizioIso
-                        )} → fine giugno`
-                      : `Da ${formattaIntervalloSettimanaBreve(
-                          metaSp.settimanaInizioIso
-                        )} in poi`;
+                      : 'Intera stagione (settembre–giugno)';
 
                     return (
                       <div
@@ -7641,7 +7715,7 @@ export default function AllenamentiSection({
                     htmlFor="selectAmbitoAssociazione"
                     className="mb-1 block text-xs font-medium text-slate-700"
                   >
-                    Validità associazione
+                    Validità
                   </label>
                   <select
                     id="selectAmbitoAssociazione"
