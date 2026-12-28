@@ -163,6 +163,8 @@ export interface SlotOrarioAssegnato {
 export interface AssociazioneAllenamentoTeam {
   id: string;
   assegnazioneId: string;
+  validitaDa?: string;
+  validitaA?: string;
   oraSlot: string;
   oraFineSlot?: string;
   teamId: string;

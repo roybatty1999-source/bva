@@ -839,11 +839,23 @@ export function trovaConflittiConAllenamenti(
   squadreAnagrafica: OpzioneEntita[]
 ): SegnalazioneGara[] {
   const dataPulita = normalizzaDataGgMmAaaa(gara.data);
+  const dataIsoGara = dataGgMmAaaaInIso(dataPulita);
+  const dataGara = dataIsoGara
+    ? new Date(`${dataIsoGara}T00:00:00.000Z`)
+    : null;
+  if (dataGara && Number.isNaN(dataGara.valueOf())) return [];
+  if (dataGara && dataGara.toISOString().slice(0, 10) !== dataIsoGara) {
+    return [];
+  }
+  dataGara?.setUTCDate(
+    dataGara.getUTCDate() - ((dataGara.getUTCDay() + 6) % 7)
+  );
+  const lunediGaraIso = dataGara?.toISOString().slice(0, 10) || '';
   const giornoGara = normalizzaGiornoSettimana(
     gara.giorno || calcolaGiornoSettimana(dataPulita)
   );
   const oraPulita = formattaOrario(gara.orario);
-  if (!giornoGara || !oraPulita) return [];
+  if (!lunediGaraIso || !giornoGara || !oraPulita) return [];
 
   const squadraAnagraficaMatch = squadreAnagrafica.find(
     (sq) =>
@@ -855,6 +867,13 @@ export function trovaConflittiConAllenamenti(
   const giaSegnalate = new Set<string>();
 
   associazioniTeams.forEach((assocItem) => {
+    if (
+      (assocItem.validitaDa && lunediGaraIso < assocItem.validitaDa) ||
+      (assocItem.validitaA && lunediGaraIso > assocItem.validitaA)
+    ) {
+      return;
+    }
+
     const spazioCorrispondente = assegnazioniSpazi.find(
       (spazio) => spazio.id === assocItem.assegnazioneId
     );

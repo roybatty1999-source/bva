@@ -1159,17 +1159,23 @@ function associazioniVisibiliNellaSettimana(
   const matriceApplicata =
     Boolean(settimaneConMatriceApplicata[lunediIso]) ||
     associazioni.some(
-      (associazione) => settimanaDaIdAssociazione(associazione.id) === lunediIso
+      (associazione) =>
+        settimanaDaIdAssociazione(associazione.id) === lunediIso ||
+        (associazione.validitaDa === lunediIso &&
+          associazione.validitaA === lunediIso)
     );
 
   return associazioni.filter((associazione) => {
     const settimanaId = settimanaDaIdAssociazione(associazione.id);
-    if (settimanaId) return settimanaId === lunediIso;
     const ambito = ambitoAssociazioneDaId(associazione.id);
-    if (ambito) {
+    const validitaDa =
+      associazione.validitaDa || settimanaId || ambito?.settimanaInizioIso;
+    const validitaA =
+      associazione.validitaA || settimanaId || ambito?.settimanaFineIso;
+    if (validitaDa && validitaA) {
       return (
-        ambito.settimanaInizioIso <= lunediIso &&
-        lunediIso <= ambito.settimanaFineIso
+        validitaDa <= lunediIso &&
+        lunediIso <= validitaA
       );
     }
     return !matriceApplicata;
@@ -2597,6 +2603,9 @@ export default function AllenamentiSection({
 
     const mappate: AssociazioneAllenamentoTeam[] = righe
       .map((riga, idx) => {
+        const idVal = String(riga.id ?? `assoc-db-${idx}`);
+        const settimanaId = settimanaDaIdAssociazione(idVal);
+        const ambitoId = ambitoAssociazioneDaId(idVal);
         const campoVal: 1 | 2 = Number(riga.campo ?? 1) === 2 ? 2 : 1;
         const oraInizioEsatta = estraiOrarioFlessibile(
           estraiCampoTesto(riga, ['oraSlot', 'ora_slot', 'ora_inizio', 'ora', 'orario'])
@@ -2624,8 +2633,16 @@ export default function AllenamentiSection({
         const coloreEreditato = ottieniColoreTeam(teamIdVal, idx, teamNomeVal);
 
         return {
-          id: String(riga.id ?? `assoc-db-${idx}`),
+          id: idVal,
           assegnazioneId: assegnazioneIdVal,
+          validitaDa:
+            estraiCampoTesto(riga, ['validitaDa', 'validita_da']) ||
+            settimanaId ||
+            ambitoId?.settimanaInizioIso,
+          validitaA:
+            estraiCampoTesto(riga, ['validitaA', 'validita_a']) ||
+            settimanaId ||
+            ambitoId?.settimanaFineIso,
           oraSlot: oraInizioEsatta,
           oraFineSlot: oraFineEsatta || undefined,
           campo: campoVal,
@@ -2643,6 +2660,20 @@ export default function AllenamentiSection({
     }
 
     setAssociazioniAllenamenti(mappate);
+  }
+
+  async function verificaSchemaValiditaAssociazioni(): Promise<boolean> {
+    const { error } = await supabase
+      .from('allenamenti_teams')
+      .select('validitaDa,validitaA')
+      .limit(0);
+    if (!error) return true;
+
+    const messaggio =
+      'Il database non è ancora aggiornato per la validità settimanale delle associazioni. Applica la migrazione SQL prima di modificare o applicare le assegnazioni.';
+    setErrorePopupAllenamenti(messaggio);
+    onErrore(`${messaggio} Dettaglio: ${error.message}`);
+    return false;
   }
 
   function applicaColoreAdAllenatoreDiSquadra(
@@ -3704,6 +3735,8 @@ export default function AllenamentiSection({
           campo: voce.campo,
           oraSlot: voce.oraSlot,
           oraFineSlot: voce.oraFineSlot || null,
+          validitaDa: lunediDestinazioneIso,
+          validitaA: lunediDestinazioneIso,
         },
       ]);
 
@@ -3714,6 +3747,8 @@ export default function AllenamentiSection({
       nuoveAssociazioniCreate.push({
         id: idAssocNuovo,
         assegnazioneId: spazioDest.id,
+        validitaDa: lunediDestinazioneIso,
+        validitaA: lunediDestinazioneIso,
         oraSlot: voce.oraSlot,
         oraFineSlot: voce.oraFineSlot,
         teamId: teamIdEffettivo,
@@ -3758,6 +3793,8 @@ export default function AllenamentiSection({
       return;
     }
 
+    if (!(await verificaSchemaValiditaAssociazioni())) return;
+
     setOperazioneSettimanaInCorso(true);
     const esito = await inserisciVociInSettimanaTarget(
       destinazioneIso,
@@ -3795,6 +3832,8 @@ export default function AllenamentiSection({
       );
       return;
     }
+
+    if (!(await verificaSchemaValiditaAssociazioni())) return;
 
     setOperazioneSettimanaInCorso(true);
     const esito = await inserisciVociInSettimanaTarget(
@@ -3856,6 +3895,8 @@ export default function AllenamentiSection({
       onErrore('Nessuna settimana valida trovata nel periodo selezionato.');
       return;
     }
+
+    if (!(await verificaSchemaValiditaAssociazioni())) return;
 
     const dettaglioSostituzione = sostituisciAssociazioniVisibili
       ? 'Le associazioni team-spazio nel periodo verranno sostituite; gli spazi palestra annuali e le matrici salvate resteranno invariati.'
@@ -4548,6 +4589,8 @@ export default function AllenamentiSection({
       squadraScelta.name
     );
 
+    if (!(await verificaSchemaValiditaAssociazioni())) return false;
+
     setSalvataggioAssociazioneInCorso(true);
 
     const slotsSpazio = estraiSlotOrariSpazio(spazioPerAssociazione);
@@ -4683,6 +4726,8 @@ export default function AllenamentiSection({
       const payloadCamelBase = {
         id: seg.idSegmento,
         assegnazioneId: assegnazioneUuid,
+        validitaDa: settimanaTargetIso,
+        validitaA: settimanaFineAmbitoIso,
         teamId: teamUuid,
         teamNome: squadraScelta.name,
         colorePastello: coloreEffettivo,
@@ -4728,6 +4773,8 @@ export default function AllenamentiSection({
       nuoveAssociazioniCreate.push({
         id: String(rigaSalvata?.id ?? seg.idSegmento),
         assegnazioneId: assegnazioneUuid,
+        validitaDa: settimanaTargetIso,
+        validitaA: settimanaFineAmbitoIso,
         oraSlot: seg.oraSlot,
         oraFineSlot: seg.oraFineSlot,
         teamId: teamUuid,

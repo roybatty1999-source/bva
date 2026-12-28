@@ -224,6 +224,10 @@ export default function App() {
         return {
           id: String(riga.id ?? `assoc-db-${idx}`),
           assegnazioneId: String(riga.assegnazione_id ?? riga.assegnazioneId ?? ''),
+          validitaDa:
+            estraiCampoTesto(riga, ['validitaDa', 'validita_da']) || undefined,
+          validitaA:
+            estraiCampoTesto(riga, ['validitaA', 'validita_a']) || undefined,
           oraSlot: oraInizioEsatta,
           oraFineSlot: oraFineEsatta || undefined,
           campo: campoVal,
