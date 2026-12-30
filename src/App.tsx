@@ -22,6 +22,7 @@ import {
 import CalendarioSection from './services/CalendarioSection';
 import AllenamentiSection from './services/AllenamentiSection';
 import MagazzinoSection from './services/MagazzinoSection';
+import { caricaAssociazioniAllenamentiDaDb } from './services/allenamentiDb';
 
 type CapitoloHelp = 'copertina' | '1' | '2' | '3' | '4';
 
@@ -203,10 +204,18 @@ export default function App() {
   }
 
   async function caricaAssociazioniAllenamentiDb() {
-    const { data, error } = await supabase.from('allenamenti_teams').select('*');
-    if (error) return;
+    let righe: Record<string, unknown>[];
+    try {
+      righe = await caricaAssociazioniAllenamentiDaDb();
+    } catch (error) {
+      setErroreMessaggio(
+        error instanceof Error
+          ? error.message
+          : `Errore caricamento associazioni allenamenti: ${String(error)}`
+      );
+      return;
+    }
 
-    const righe = (data ?? []) as Record<string, unknown>[];
     const mappate: AssociazioneAllenamentoTeam[] = righe
       .map((riga, idx) => {
         const campoVal: 1 | 2 = Number(riga.campo ?? 1) === 2 ? 2 : 1;

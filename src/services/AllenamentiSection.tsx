@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { caricaAssociazioniAllenamentiDaDb } from './allenamentiDb';
 import type {
   ModalitaFiltroPeriodo,
   OpzioneEntita,
@@ -2587,15 +2588,21 @@ export default function AllenamentiSection({
   async function caricaAssociazioniAllenamentiDb(
     fallbackAssociazioni?: AssociazioneAllenamentoTeam[]
   ) {
-    const { data, error } = await supabase.from('allenamenti_teams').select('*');
-    if (error) {
+    let righe: Record<string, unknown>[];
+    try {
+      righe = await caricaAssociazioniAllenamentiDaDb();
+    } catch (error) {
       if (fallbackAssociazioni) {
         setAssociazioniAllenamenti(fallbackAssociazioni);
       }
+      onErrore(
+        error instanceof Error
+          ? error.message
+          : `Errore caricamento associazioni allenamenti: ${String(error)}`
+      );
       return;
     }
 
-    const righe = (data ?? []) as Record<string, unknown>[];
     if (righe.length === 0 && fallbackAssociazioni && fallbackAssociazioni.length > 0) {
       setAssociazioniAllenamenti(fallbackAssociazioni);
       return;
